@@ -3,6 +3,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { TicketQr, formatTicketCode } from "@/components/TicketQr";
 import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
 
 // Online payments are switched off for now (see payments-disabled/README.md).
@@ -51,6 +52,7 @@ function TicketsPageContent() {
   const [form, setForm] = useState({ name: "", email: "", phone: "" });
   const [submitted, setSubmitted] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [ticketCode, setTicketCode] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchEvents() {
@@ -110,6 +112,7 @@ function TicketsPageContent() {
         setError(data.error || "Something went wrong. Please try again.");
       } else {
         setEmailSent(Boolean(data.emailSent));
+        setTicketCode(typeof data.ticketCode === "string" ? data.ticketCode : null);
         setSubmitted(true);
       }
     } catch {
@@ -120,6 +123,7 @@ function TicketsPageContent() {
 
   function resetBooking() {
     setSubmitted(false);
+    setTicketCode(null);
     setStep(1);
     setQuantity(1);
     setSelectedEvent(null);
@@ -149,8 +153,8 @@ function TicketsPageContent() {
 
   if (submitted && selectedEvent) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center px-6">
-        <div className="bg-gray-50 border border-red-600/30 rounded-2xl p-12 text-center max-w-md w-full">
+      <div className="min-h-screen bg-white flex items-center justify-center px-6 py-12">
+        <div className="bg-white border border-gray-200 shadow-sm rounded-2xl p-8 md:p-12 text-center max-w-md w-full">
           <span className="text-6xl mb-6 block">🎟️</span>
           <h2 className="text-2xl font-bold text-red-600 mb-2">Spot Reserved!</h2>
           <p className="text-gray-600 text-sm mb-6 leading-relaxed">
@@ -161,6 +165,23 @@ function TicketsPageContent() {
               <>Your booking is saved under <span className="text-red-600">{form.email}</span>.</>
             )}
           </p>
+          {ticketCode && (
+            <div className="flex flex-col items-center mb-6">
+              <TicketQr code={ticketCode} size={200} />
+              <p className="text-gray-900 text-sm font-semibold mt-3">Your entry pass</p>
+              <p className="text-gray-500 text-xs mb-1">Show this QR code at the entrance.</p>
+              <p className="font-mono text-sm text-gray-700 tracking-wider mb-3">{formatTicketCode(ticketCode)}</p>
+              <a
+                href={"/api/ticket-qr?code=" + ticketCode}
+                download={"ticketwave-ticket-" + ticketCode.slice(0, 8) + ".png"}
+                className="text-xs font-bold border border-red-600/40 text-red-600 px-4 py-2 rounded-full hover:bg-red-50 transition">
+                ⬇ Save QR code to phone
+              </a>
+              <p className="text-gray-400 text-xs mt-3">
+                Tip: take a screenshot too. It&apos;s also under My Tickets if you log in with {form.email}.
+              </p>
+            </div>
+          )}
           <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-6 text-left">
             <div className="flex justify-between mb-2">
               <span className="text-gray-500 text-xs">Event</span>

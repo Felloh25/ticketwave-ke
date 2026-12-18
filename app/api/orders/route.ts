@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
       ticketCode: order?.ticket_code ?? null,
     });
 
-    return NextResponse.json({ success: true, emailSent });
+    return NextResponse.json({ success: true, emailSent, ticketCode: order?.ticket_code ?? null });
   } catch (err) {
     console.error("orders route error:", err);
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });

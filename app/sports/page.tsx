@@ -19,6 +19,7 @@ type Match = {
   status: string;
   home_score: number | null;
   away_score: number | null;
+  updated_at?: string;
 };
 
 type SportsEvent = {
@@ -124,7 +125,7 @@ export default function SportsPage() {
       const [mRes, eRes] = await Promise.all([
         supabase
           .from("sports_matches")
-          .select("id, competition, competition_code, competition_emblem, home_team, away_team, home_crest, away_crest, kickoff_at, status, home_score, away_score")
+          .select("id, competition, competition_code, competition_emblem, home_team, away_team, home_crest, away_crest, kickoff_at, status, home_score, away_score, updated_at")
           .order("kickoff_at", { ascending: true }),
         supabase
           .from("events")
@@ -142,6 +143,37 @@ export default function SportsPage() {
       cancelled = true;
     };
   }, []);
+
+  // While a match is being played: every minute, ask the server to refresh
+  // scores (it only really fetches once every 5 minutes), then re-read them.
+  const liveNow = matches.some((m) => {
+    const k = new Date(m.kickoff_at).getTime();
+    return m.status !== "FINISHED" && k <= loadedAt + 10 * 60 * 1000 && loadedAt - k < 150 * 60 * 1000;
+  });
+  useEffect(() => {
+    if (!liveNow) return;
+    let stopped = false;
+    const tick = async () => {
+      try {
+        await fetch("/api/sports/live", { method: "POST" });
+      } catch {}
+      const { data } = await supabase
+        .from("sports_matches")
+        .select("id, competition, competition_code, competition_emblem, home_team, away_team, home_crest, away_crest, kickoff_at, status, home_score, away_score, updated_at")
+        .order("kickoff_at", { ascending: true });
+      if (stopped || !data) return;
+      setMatches(data);
+      setLoadedAt(Date.now());
+    };
+    tick();
+    const timer = setInterval(tick, 60 * 1000);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [liveNow]);
+
+  const lastUpdate = matches.reduce((t, m) => Math.max(t, m.updated_at ? new Date(m.updated_at).getTime() : 0), 0);
 
   const { upcoming, results } = useMemo(() => {
     const inComp = matches.filter((m) => comp === "ALL" || m.competition_code === comp);
@@ -205,6 +237,18 @@ export default function SportsPage() {
               </button>
             ))}
           </div>
+        )}
+
+        {!loading && tab !== "kenya" && liveNow && (
+          <p className="flex items-center gap-2 text-xs text-gray-600 mb-6">
+            <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
+            Live — scores update automatically
+            {lastUpdate > 0 && (
+              <span className="text-gray-500">
+                · last update {new Date(lastUpdate).toLocaleTimeString("en-KE", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true })}
+              </span>
+            )}
+          </p>
         )}
 
         {loading && (
@@ -291,7 +335,7 @@ export default function SportsPage() {
           <a href="https://www.football-data.org/" target="_blank" rel="noopener noreferrer" className="underline hover:text-gray-900">
             Football-Data.org API
           </a>
-          . Scores update every few hours, so very recent results may take a little while to appear.
+          . During matches, scores refresh about every 5 minutes; on the free data plan they can run a few minutes behind.
         </p>
       </div>
     </div>

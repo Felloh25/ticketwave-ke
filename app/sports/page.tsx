@@ -329,14 +329,6 @@ export default function SportsPage() {
             ))}
           </div>
         )}
-
-        <p className="text-gray-500 text-xs mt-12 text-center">
-          Football data provided by the{" "}
-          <a href="https://www.football-data.org/" target="_blank" rel="noopener noreferrer" className="underline hover:text-gray-900">
-            Football-Data.org API
-          </a>
-          . During matches, scores refresh about every 5 minutes; on the free data plan they can run a few minutes behind.
-        </p>
       </div>
     </div>
   );

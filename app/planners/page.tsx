@@ -7,29 +7,29 @@ const benefits = [
     emoji: "🚀",
     title: "Reach Thousands",
     desc: "Get your event in front of thousands of young Kenyans actively looking for experiences.",
-    color: "border-green-400/20 hover:border-green-400/60",
-    accent: "text-green-400",
+    color: "border-red-600/20 hover:border-red-600/60",
+    accent: "text-red-600",
   },
   {
     emoji: "🎟️",
     title: "Free Reservations",
     desc: "Attendees can reserve spots at free events in a few taps. Online ticket sales for paid events are coming soon.",
-    color: "border-purple-400/20 hover:border-purple-400/60",
-    accent: "text-purple-400",
+    color: "border-green-600/20 hover:border-green-600/60",
+    accent: "text-green-700",
   },
   {
     emoji: "📣",
     title: "Free Promotion",
     desc: "We promote your event on our platform and social media channels at no extra cost.",
-    color: "border-green-400/20 hover:border-green-400/60",
-    accent: "text-green-400",
+    color: "border-red-600/20 hover:border-red-600/60",
+    accent: "text-red-600",
   },
   {
     emoji: "💬",
     title: "Dedicated Support",
     desc: "Our team is available to help you set up and manage your event from start to finish.",
-    color: "border-purple-400/20 hover:border-purple-400/60",
-    accent: "text-purple-400",
+    color: "border-green-600/20 hover:border-green-600/60",
+    accent: "text-green-700",
   },
 ];
 
@@ -38,25 +38,25 @@ const steps = [
     step: "01",
     title: "Apply below",
     desc: "Fill in the application form with your contact details. No setup fee required.",
-    color: "text-green-400",
+    color: "text-red-600",
   },
   {
     step: "02",
     title: "List your event",
     desc: "Add your event details — date, venue, ticket price, poster and description.",
-    color: "text-purple-400",
+    color: "text-green-700",
   },
   {
     step: "03",
     title: "Get approved",
     desc: "Our team reviews your event within 24 hours and publishes it live.",
-    color: "text-green-400",
+    color: "text-red-600",
   },
   {
     step: "04",
     title: "Go live",
     desc: "Your event appears on TicketWave KE for people across Kenya to discover.",
-    color: "text-purple-400",
+    color: "text-green-700",
   },
 ];
 
@@ -166,30 +166,30 @@ export default function PlannersPage() {
     setLoading(false);
   }
 
-  const inputClass = "bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-green-400/50 transition";
+  const inputClass = "bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-red-600/50 transition";
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-white">
 
       {/* HERO */}
-      <section className="relative overflow-hidden border-b border-white/10 px-6 py-24 text-center">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(74,222,128,0.16),_transparent_40%)]" />
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-green-400/10 blur-3xl" />
+      <section className="relative overflow-hidden border-b border-gray-200 px-6 py-24 text-center">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(220,38,38,0.10),_transparent_40%)]" />
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-600/10 blur-3xl" />
         <div className="relative z-10 mx-auto max-w-4xl">
-          <span className="mb-6 inline-block rounded-full border border-purple-400/30 bg-purple-400/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.3em] text-purple-400">
+          <span className="mb-6 inline-block rounded-full border border-green-600/30 bg-green-600/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.3em] text-green-700">
             For Event Planners
           </span>
-          <h1 className="mb-6 text-4xl font-bold leading-tight tracking-tight text-white md:text-6xl">
+          <h1 className="mb-6 text-4xl font-bold leading-tight tracking-tight text-gray-900 md:text-6xl">
             Plan Exceptional Events With Confidence
           </h1>
-          <p className="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-gray-400">
+          <p className="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-gray-600">
             Everything you need to organize, manage, promote, and sell tickets from one powerful platform.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <a href="#apply" className="rounded-full bg-green-400 px-8 py-3.5 text-sm font-bold text-black transition hover:bg-green-300">
+            <a href="#apply" className="rounded-full bg-red-600 px-8 py-3.5 text-sm font-bold text-white transition hover:bg-red-700">
               Apply as a Planner
             </a>
-            <a href="#how-it-works" className="rounded-full border border-white/20 px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-white/5">
+            <a href="#how-it-works" className="rounded-full border border-gray-300 px-8 py-3.5 text-sm font-semibold text-gray-900 transition hover:bg-gray-50">
               How it works
             </a>
           </div>
@@ -197,18 +197,18 @@ export default function PlannersPage() {
       </section>
 
       {/* BENEFITS */}
-      <section className="px-6 py-20 border-b border-white/10">
+      <section className="px-6 py-20 border-b border-gray-200">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
-            <h2 className="text-3xl font-bold text-white mb-2">Why list on TicketWave KE?</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">Why list on TicketWave KE?</h2>
             <p className="text-gray-500 text-sm">Everything you need to run a successful event</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {benefits.map((b) => (
-              <div key={b.title} className={"bg-white/5 border rounded-2xl p-6 transition " + b.color}>
+              <div key={b.title} className={"bg-gray-50 border rounded-2xl p-6 transition " + b.color}>
                 <span className="text-3xl mb-4 block">{b.emoji}</span>
                 <h3 className={"font-bold text-lg mb-2 " + b.accent}>{b.title}</h3>
-                <p className="text-gray-400 text-sm leading-relaxed">{b.desc}</p>
+                <p className="text-gray-600 text-sm leading-relaxed">{b.desc}</p>
               </div>
             ))}
           </div>
@@ -216,10 +216,10 @@ export default function PlannersPage() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how-it-works" className="px-6 py-20 border-b border-white/10">
+      <section id="how-it-works" className="px-6 py-20 border-b border-gray-200">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
-            <h2 className="text-3xl font-bold text-white mb-2">How it works</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">How it works</h2>
             <p className="text-gray-500 text-sm">Get your event live in 4 simple steps</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -228,7 +228,7 @@ export default function PlannersPage() {
                 <span className={"text-5xl font-bold mb-4 opacity-30 " + item.color}>
                   {item.step}
                 </span>
-                <h3 className="text-white font-bold mb-2">{item.title}</h3>
+                <h3 className="text-gray-900 font-bold mb-2">{item.title}</h3>
                 <p className="text-gray-500 text-sm leading-relaxed">{item.desc}</p>
               </div>
             ))}
@@ -237,26 +237,26 @@ export default function PlannersPage() {
       </section>
 
       {/* FAQ */}
-      <section className="px-6 py-20 border-b border-white/10">
+      <section className="px-6 py-20 border-b border-gray-200">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-14">
-            <h2 className="text-3xl font-bold text-white mb-2">Frequently asked questions</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">Frequently asked questions</h2>
             <p className="text-gray-500 text-sm">Everything you need to know</p>
           </div>
           <div className="flex flex-col gap-3">
             {faqs.map((faq, i) => (
-              <div key={i} className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+              <div key={i} className="bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden">
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                   className="w-full flex items-center justify-between px-6 py-4 text-left">
-                  <span className="text-white font-medium text-sm">{faq.q}</span>
-                  <span className="text-green-400 text-xl">
+                  <span className="text-gray-900 font-medium text-sm">{faq.q}</span>
+                  <span className="text-red-600 text-xl">
                     {openFaq === i ? "−" : "+"}
                   </span>
                 </button>
                 {openFaq === i && (
                   <div className="px-6 pb-5">
-                    <p className="text-gray-400 text-sm leading-relaxed">{faq.a}</p>
+                    <p className="text-gray-600 text-sm leading-relaxed">{faq.a}</p>
                   </div>
                 )}
               </div>
@@ -269,26 +269,26 @@ export default function PlannersPage() {
       <section id="apply" className="px-6 py-20">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-white mb-2">Apply as a Planner</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">Apply as a Planner</h2>
             <p className="text-gray-500 text-sm">Fill in the form and we will get back to you within 24 hours</p>
           </div>
 
           {submitted ? (
-            <div className="bg-green-400/10 border border-green-400/30 rounded-2xl p-10 text-center">
+            <div className="bg-red-600/10 border border-red-600/30 rounded-2xl p-10 text-center">
               <span className="text-5xl mb-4 block">🎉</span>
-              <h3 className="text-green-400 font-bold text-xl mb-2">Application Received!</h3>
-              <p className="text-gray-400 text-sm">
+              <h3 className="text-red-600 font-bold text-xl mb-2">Application Received!</h3>
+              <p className="text-gray-600 text-sm">
                 Thanks for applying! Our team will review your application and get back to you within 24 hours.
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="bg-white/5 border border-white/10 rounded-2xl p-8 flex flex-col gap-5">
+            <form onSubmit={handleSubmit} className="bg-gray-50 border border-gray-200 rounded-2xl p-8 flex flex-col gap-5">
 
-              <h3 className="text-white font-bold text-lg mb-2">Your Details</h3>
+              <h3 className="text-gray-900 font-bold text-lg mb-2">Your Details</h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs text-gray-400 font-medium uppercase tracking-wider">Full Name</label>
+                  <label className="text-xs text-gray-600 font-medium uppercase tracking-wider">Full Name</label>
                   <input
                     required
                     type="text"
@@ -299,7 +299,7 @@ export default function PlannersPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs text-gray-400 font-medium uppercase tracking-wider">Email</label>
+                  <label className="text-xs text-gray-600 font-medium uppercase tracking-wider">Email</label>
                   <input
                     required
                     type="email"
@@ -312,7 +312,7 @@ export default function PlannersPage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-xs text-gray-400 font-medium uppercase tracking-wider">Phone Number</label>
+                <label className="text-xs text-gray-600 font-medium uppercase tracking-wider">Phone Number</label>
                 <input
                   required
                   type="tel"
@@ -323,13 +323,13 @@ export default function PlannersPage() {
                 />
               </div>
 
-              <div className="border-t border-white/10 pt-5">
-                <h3 className="text-white font-bold text-lg mb-5">Event Details</h3>
+              <div className="border-t border-gray-200 pt-5">
+                <h3 className="text-gray-900 font-bold text-lg mb-5">Event Details</h3>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs text-gray-400 font-medium uppercase tracking-wider">Event Name</label>
+                  <label className="text-xs text-gray-600 font-medium uppercase tracking-wider">Event Name</label>
                   <input
                     required
                     type="text"
@@ -340,12 +340,12 @@ export default function PlannersPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs text-gray-400 font-medium uppercase tracking-wider">Event Type</label>
+                  <label className="text-xs text-gray-600 font-medium uppercase tracking-wider">Event Type</label>
                   <select
                     required
                     value={form.eventType}
                     onChange={(e) => setForm({ ...form, eventType: e.target.value })}
-                    className="bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-green-400/50 transition">
+                    className="bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-900 text-sm focus:outline-none focus:border-red-600/50 transition">
                     <option value="">Select type...</option>
                     <option>Music & Concert</option>
                     <option>Tech & Hackathon</option>
@@ -362,17 +362,17 @@ export default function PlannersPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs text-gray-400 font-medium uppercase tracking-wider">Event Date and Time</label>
+                  <label className="text-xs text-gray-600 font-medium uppercase tracking-wider">Event Date and Time</label>
                   <input
                     required
                     type="datetime-local"
                     value={form.eventDate}
                     onChange={(e) => setForm({ ...form, eventDate: e.target.value })}
-                    className="bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-green-400/50 transition"
+                    className="bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-900 text-sm focus:outline-none focus:border-red-600/50 transition"
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs text-gray-400 font-medium uppercase tracking-wider">Location / Venue</label>
+                  <label className="text-xs text-gray-600 font-medium uppercase tracking-wider">Location / Venue</label>
                   <input
                     required
                     type="text"
@@ -386,7 +386,7 @@ export default function PlannersPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs text-gray-400 font-medium uppercase tracking-wider">Ticket Price (KES)</label>
+                  <label className="text-xs text-gray-600 font-medium uppercase tracking-wider">Ticket Price (KES)</label>
                   <input
                     required
                     type="number"
@@ -398,7 +398,7 @@ export default function PlannersPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label className="text-xs text-gray-400 font-medium uppercase tracking-wider">Expected Attendance</label>
+                  <label className="text-xs text-gray-600 font-medium uppercase tracking-wider">Expected Attendance</label>
                   <input
                     required
                     type="number"
@@ -412,7 +412,7 @@ export default function PlannersPage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-xs text-gray-400 font-medium uppercase tracking-wider">Event Image</label>
+                <label className="text-xs text-gray-600 font-medium uppercase tracking-wider">Event Image</label>
                 <label
                   onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
                   onDragLeave={() => setIsDragging(false)}
@@ -423,8 +423,8 @@ export default function PlannersPage() {
                   }}
                   className={"flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-xl px-4 py-8 cursor-pointer transition text-center " +
                     (isDragging
-                      ? "border-green-400 bg-green-400/5"
-                      : "border-white/15 hover:border-white/30")}>
+                      ? "border-red-600 bg-red-600/5"
+                      : "border-gray-300 hover:border-gray-400")}>
                   <input
                     type="file"
                     accept="image/*"
@@ -435,12 +435,12 @@ export default function PlannersPage() {
                     <img
                       src={imagePreview}
                       alt="Event preview"
-                      className="w-full h-40 object-cover rounded-xl border border-white/10"
+                      className="w-full h-40 object-cover rounded-xl border border-gray-200"
                     />
                   ) : (
                     <>
                       <span className="text-3xl">📷</span>
-                      <p className="text-white text-sm font-medium">Drag & drop your event poster here</p>
+                      <p className="text-gray-900 text-sm font-medium">Drag & drop your event poster here</p>
                       <p className="text-gray-500 text-xs">or click to choose a file (JPG, PNG — max 5MB)</p>
                     </>
                   )}
@@ -449,15 +449,15 @@ export default function PlannersPage() {
                   <button
                     type="button"
                     onClick={() => { setImageFile(null); setImagePreview(""); }}
-                    className="text-xs text-gray-500 hover:text-white transition self-start">
+                    className="text-xs text-gray-500 hover:text-gray-900 transition self-start">
                     Remove image
                   </button>
                 )}
-                <p className="text-xs text-gray-600">If left empty, we will use a default image.</p>
+                <p className="text-xs text-gray-400">If left empty, we will use a default image.</p>
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-xs text-gray-400 font-medium uppercase tracking-wider">Event Description</label>
+                <label className="text-xs text-gray-600 font-medium uppercase tracking-wider">Event Description</label>
                 <textarea
                   required
                   rows={3}
@@ -469,7 +469,7 @@ export default function PlannersPage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-xs text-gray-400 font-medium uppercase tracking-wider">Additional Message</label>
+                <label className="text-xs text-gray-600 font-medium uppercase tracking-wider">Additional Message</label>
                 <textarea
                   rows={3}
                   placeholder="Anything else you want us to know..."
@@ -482,7 +482,7 @@ export default function PlannersPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-green-400 text-black py-3.5 rounded-full font-bold text-sm hover:bg-green-300 transition mt-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                className="bg-red-600 text-white py-3.5 rounded-full font-bold text-sm hover:bg-red-700 transition mt-2 disabled:opacity-50 disabled:cursor-not-allowed">
                 {loading ? "Submitting..." : "Submit Application"}
               </button>
 

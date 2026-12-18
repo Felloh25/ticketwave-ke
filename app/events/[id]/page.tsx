@@ -4,6 +4,8 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
+import { whatsappShareUrl } from "@/lib/event-social";
+import { FaWhatsapp } from "react-icons/fa";
 
 type Event = {
   id: number;
@@ -27,7 +29,7 @@ type Review = {
 };
 
 const tagColors: Record<string, string> = {
-  Music: "bg-green-400 text-black",
+  Music: "bg-green-600 text-white",
   Tech: "bg-purple-500 text-white",
   Food: "bg-orange-400 text-black",
   Sports: "bg-blue-400 text-white",
@@ -58,6 +60,7 @@ export default function EventDetailPage() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewForm, setReviewForm] = useState({ name: "", rating: 5, comment: "" });
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [reservedCount, setReservedCount] = useState(0);
 
   useEffect(() => {
     async function fetchAll() {
@@ -103,6 +106,14 @@ export default function EventDetailPage() {
         .eq("event_id", params.id)
         .order("created_at", { ascending: false });
       setReviews(reviewsData || []);
+
+      try {
+        const res = await fetch("/api/event-stats?ids=" + params.id);
+        if (res.ok) {
+          const json = await res.json();
+          setReservedCount(Number(json.reserved?.[String(params.id)]) || 0);
+        }
+      } catch {}
 
       setLoading(false);
     }
@@ -182,19 +193,19 @@ export default function EventDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-green-400 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center text-center px-6">
+      <div className="min-h-screen bg-white flex flex-col items-center justify-center text-center px-6">
         <span className="text-5xl mb-4 block">🔍</span>
-        <h1 className="text-white font-bold text-xl mb-2">Event not found</h1>
+        <h1 className="text-gray-900 font-bold text-xl mb-2">Event not found</h1>
         <p className="text-gray-500 text-sm mb-6">This event may have been removed or does not exist.</p>
-        <Link href="/events" className="bg-green-400 text-black px-6 py-3 rounded-full text-sm font-bold hover:bg-green-300 transition">
+        <Link href="/events" className="bg-red-600 text-white px-6 py-3 rounded-full text-sm font-bold hover:bg-red-700 transition">
           Browse All Events
         </Link>
       </div>
@@ -202,10 +213,10 @@ export default function EventDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-white">
 
       <div className="px-6 pt-6 max-w-4xl mx-auto">
-        <Link href="/events" className="text-gray-500 text-sm hover:text-white transition inline-flex items-center gap-1">
+        <Link href="/events" className="text-gray-500 text-sm hover:text-gray-900 transition inline-flex items-center gap-1">
           ← Back to Events
         </Link>
       </div>
@@ -220,25 +231,30 @@ export default function EventDetailPage() {
           <span className={"absolute top-4 left-4 text-xs font-bold px-3 py-1.5 rounded-full " + (tagColors[event.tag] || "bg-gray-400 text-black")}>
             {event.tag}
           </span>
-          <span className="absolute top-4 right-4 text-sm font-bold bg-black/70 backdrop-blur-sm text-green-400 px-4 py-2 rounded-full border border-green-400/30">
+          <span className="absolute top-4 right-4 text-sm font-bold bg-white/90 backdrop-blur-sm text-red-600 px-4 py-2 rounded-full border border-red-600/30">
             {event.price === 0 ? "Free Entry" : "KES " + event.price.toLocaleString()}
           </span>
         </div>
 
         {/* TITLE */}
-        <h1 className="text-2xl md:text-4xl font-bold text-white mb-4 leading-snug">
+        <h1 className="text-2xl md:text-4xl font-bold text-gray-900 mb-4 leading-snug">
           {event.title}
         </h1>
 
         <div className="flex flex-wrap gap-4 mb-6">
-          <div className="flex items-center gap-2 text-sm text-gray-300 bg-white/5 border border-white/10 rounded-full px-4 py-2">
+          <div className="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">
             <span>📅</span><span>{cleanEventDate(event.date)}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm text-gray-300 bg-white/5 border border-white/10 rounded-full px-4 py-2">
+          <div className="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">
             <span>📍</span><span>{event.location}</span>
           </div>
+          {counts.going + reservedCount > 0 && (
+            <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 border border-green-200 rounded-full px-4 py-2 font-medium">
+              <span>👥</span><span>{counts.going + reservedCount} {counts.going + reservedCount === 1 ? "person" : "people"} going</span>
+            </div>
+          )}
           {avgRating && (
-            <div className="flex items-center gap-2 text-sm text-gray-300 bg-white/5 border border-white/10 rounded-full px-4 py-2">
+            <div className="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">
               <span>⭐</span><span>{avgRating} ({reviews.length} reviews)</span>
             </div>
           )}
@@ -249,48 +265,48 @@ export default function EventDetailPage() {
           <button
             onClick={() => toggleReaction("like")}
             className={"flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border transition " +
-              (myReactions.has("like") ? "bg-green-400 text-black border-green-400" : "border-white/10 text-gray-400 hover:border-green-400/40 hover:text-green-400")}>
-            👍 Like <span className="opacity-70">{counts.like}</span>
+              (myReactions.has("like") ? "bg-red-600 text-white border-red-600" : "border-gray-200 text-gray-600 hover:border-red-600/40 hover:text-red-600")}>
+            ❤️ Save <span className="opacity-70">{counts.like}</span>
           </button>
           <button
             onClick={() => toggleReaction("dislike")}
             className={"flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border transition " +
-              (myReactions.has("dislike") ? "bg-red-400 text-black border-red-400" : "border-white/10 text-gray-400 hover:border-red-400/40 hover:text-red-400")}>
+              (myReactions.has("dislike") ? "bg-red-600 text-white border-red-600" : "border-gray-200 text-gray-600 hover:border-red-400/40 hover:text-red-400")}>
             👎 Dislike <span className="opacity-70">{counts.dislike}</span>
           </button>
           <button
             onClick={() => toggleReaction("going")}
             className={"flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border transition " +
-              (myReactions.has("going") ? "bg-purple-400 text-black border-purple-400" : "border-white/10 text-gray-400 hover:border-purple-400/40 hover:text-purple-400")}>
+              (myReactions.has("going") ? "bg-green-600 text-white border-green-600" : "border-gray-200 text-gray-600 hover:border-green-600/40 hover:text-green-700")}>
             🙋 Going <span className="opacity-70">{counts.going}</span>
           </button>
           <button
             onClick={() => toggleReaction("remind")}
             className={"flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border transition " +
-              (myReactions.has("remind") ? "bg-blue-400 text-black border-blue-400" : "border-white/10 text-gray-400 hover:border-blue-400/40 hover:text-blue-400")}>
+              (myReactions.has("remind") ? "bg-blue-600 text-white border-blue-600" : "border-gray-200 text-gray-600 hover:border-blue-400/40 hover:text-blue-400")}>
             🔔 Remind Me <span className="opacity-70">{counts.remind}</span>
           </button>
         </div>
 
         {/* DESCRIPTION */}
         {event.description && (
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6">
-            <h2 className="text-white font-bold text-sm mb-3 uppercase tracking-wider">About this event</h2>
-            <p className="text-gray-400 text-sm leading-relaxed whitespace-pre-line">
+          <div className="bg-gray-50 border border-gray-200 rounded-2xl p-6 mb-6">
+            <h2 className="text-gray-900 font-bold text-sm mb-3 uppercase tracking-wider">About this event</h2>
+            <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">
               {event.description}
             </p>
           </div>
         )}
 
         {/* LOCATION MAP */}
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6">
-          <h2 className="text-white font-bold text-sm mb-3 uppercase tracking-wider">Location</h2>
-          <p className="text-gray-400 text-sm mb-3">{event.location}</p>
+        <div className="bg-gray-50 border border-gray-200 rounded-2xl p-6 mb-6">
+          <h2 className="text-gray-900 font-bold text-sm mb-3 uppercase tracking-wider">Location</h2>
+          <p className="text-gray-600 text-sm mb-3">{event.location}</p>
           
           <a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(event.location)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-xs text-green-400 border border-green-400/30 px-4 py-2 rounded-full hover:bg-green-400/10 transition">
+            className="inline-flex items-center gap-2 text-xs text-red-600 border border-red-600/30 px-4 py-2 rounded-full hover:bg-red-600/10 transition">
             📍 View on Google Maps
           </a>
         </div>
@@ -303,39 +319,46 @@ export default function EventDetailPage() {
               href={event.ticket_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 text-center bg-green-400 text-black py-4 rounded-full font-bold text-sm hover:bg-green-300 hover:scale-105 transition-all shadow-lg shadow-green-400/20">
+              className="flex-1 text-center bg-red-600 text-white py-4 rounded-full font-bold text-sm hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20">
               Get Ticket from Organiser ↗
             </a>
           ) : event.source === "scraped" ? (
-            <span className="flex-1 text-center border border-white/10 text-gray-500 py-4 rounded-full text-sm">
+            <span className="flex-1 text-center border border-gray-200 text-gray-500 py-4 rounded-full text-sm">
               Tickets sold by the organiser
             </span>
           ) : event.price === 0 ? (
             <Link
               href={"/tickets?id=" + event.id}
-              className="flex-1 text-center bg-green-400 text-black py-4 rounded-full font-bold text-sm hover:bg-green-300 hover:scale-105 transition-all shadow-lg shadow-green-400/20">
+              className="flex-1 text-center bg-red-600 text-white py-4 rounded-full font-bold text-sm hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20">
               Reserve Free Ticket
             </Link>
           ) : (
-            <span className="flex-1 text-center border border-white/10 text-gray-400 py-4 rounded-full text-sm">
+            <span className="flex-1 text-center border border-gray-200 text-gray-600 py-4 rounded-full text-sm">
               KES {event.price.toLocaleString()} · Online sales coming soon
             </span>
           )}
+          <a
+            href={whatsappShareUrl(event)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 bg-green-600 text-white px-8 py-4 rounded-full text-sm font-semibold hover:bg-green-700 transition">
+            <FaWhatsapp className="text-lg" /> Share on WhatsApp
+          </a>
           <button
             onClick={handleShare}
-            className="border border-white/10 text-white px-8 py-4 rounded-full text-sm font-semibold hover:bg-white/5 transition">
+            className="border border-gray-200 text-gray-900 px-8 py-4 rounded-full text-sm font-semibold hover:bg-gray-50 transition">
             {copied ? "Copied!" : "Share Event"}
           </button>
         </div>
 
         {/* REVIEWS SECTION */}
         <div className="mb-10">
-          <h2 className="text-white font-bold text-lg mb-4">
+          <h2 className="text-gray-900 font-bold text-lg mb-4">
             Reviews {reviews.length > 0 && "(" + reviews.length + ")"}
           </h2>
 
           {/* Review form */}
-          <form onSubmit={handleReviewSubmit} className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-5 flex flex-col gap-3">
+          <form onSubmit={handleReviewSubmit} className="bg-gray-50 border border-gray-200 rounded-2xl p-5 mb-5 flex flex-col gap-3">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <input
                 required
@@ -343,12 +366,12 @@ export default function EventDetailPage() {
                 placeholder="Your name"
                 value={reviewForm.name}
                 onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
-                className="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-green-400/50 transition"
+                className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-red-600/50 transition"
               />
               <select
                 value={reviewForm.rating}
                 onChange={(e) => setReviewForm({ ...reviewForm, rating: parseInt(e.target.value) })}
-                className="bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-green-400/50 transition">
+                className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:border-red-600/50 transition">
                 <option value={5}>⭐⭐⭐⭐⭐ Excellent</option>
                 <option value={4}>⭐⭐⭐⭐ Good</option>
                 <option value={3}>⭐⭐⭐ Average</option>
@@ -362,28 +385,28 @@ export default function EventDetailPage() {
               placeholder="Share your thoughts about this event..."
               value={reviewForm.comment}
               onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
-              className="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-green-400/50 transition resize-none"
+              className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-red-600/50 transition resize-none"
             />
             <button
               type="submit"
               disabled={submittingReview}
-              className="self-start bg-green-400 text-black px-6 py-2.5 rounded-full text-sm font-bold hover:bg-green-300 transition disabled:opacity-50">
+              className="self-start bg-red-600 text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-red-700 transition disabled:opacity-50">
               {submittingReview ? "Posting..." : "Post Review"}
             </button>
           </form>
 
           {/* Reviews list */}
           {reviews.length === 0 ? (
-            <p className="text-gray-600 text-sm text-center py-6">No reviews yet. Be the first to share your thoughts!</p>
+            <p className="text-gray-400 text-sm text-center py-6">No reviews yet. Be the first to share your thoughts!</p>
           ) : (
             <div className="flex flex-col gap-3">
               {reviews.map((review) => (
-                <div key={review.id} className="bg-white/5 border border-white/10 rounded-2xl p-4">
+                <div key={review.id} className="bg-gray-50 border border-gray-200 rounded-2xl p-4">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-white font-medium text-sm">{review.name}</span>
+                    <span className="text-gray-900 font-medium text-sm">{review.name}</span>
                     <span className="text-yellow-400 text-xs">{"⭐".repeat(review.rating)}</span>
                   </div>
-                  <p className="text-gray-400 text-sm leading-relaxed">{review.comment}</p>
+                  <p className="text-gray-600 text-sm leading-relaxed">{review.comment}</p>
                 </div>
               ))}
             </div>
@@ -393,13 +416,13 @@ export default function EventDetailPage() {
         {/* SIMILAR EVENTS */}
         {similarEvents.length > 0 && (
           <div>
-            <h2 className="text-white font-bold text-lg mb-4">Similar Events</h2>
+            <h2 className="text-gray-900 font-bold text-lg mb-4">Similar Events</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {similarEvents.map((se) => (
                 <Link
                   key={se.id}
                   href={"/events/" + se.id}
-                  className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:border-green-400/40 transition group">
+                  className="bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden hover:border-red-600/40 transition group">
                   <div className="relative h-32 overflow-hidden">
                     <img src={eventImage(se.image_url, se.tag)}
                     onError={onEventImageError(se.tag)} alt={se.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
@@ -408,7 +431,7 @@ export default function EventDetailPage() {
                     </span>
                   </div>
                   <div className="p-3">
-                    <h3 className="text-white text-sm font-semibold mb-1 line-clamp-1">{se.title}</h3>
+                    <h3 className="text-gray-900 text-sm font-semibold mb-1 line-clamp-1">{se.title}</h3>
                     <p className="text-xs text-gray-500">{cleanEventDate(se.date)}</p>
                   </div>
                 </Link>

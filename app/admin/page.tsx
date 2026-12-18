@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
@@ -128,7 +129,7 @@ function orderStatusBadge(status: string | null) {
   if (status === "pending") {
     return <span className="text-xs bg-yellow-400/20 text-yellow-400 px-2 py-0.5 rounded-full">pending</span>;
   }
-  return <span className="text-xs bg-green-400/20 text-green-400 px-2 py-0.5 rounded-full">confirmed</span>;
+  return <span className="text-xs bg-red-600/20 text-red-600 px-2 py-0.5 rounded-full">confirmed</span>;
 }
 
 // Access control: proxy.ts only lets logged-in users with
@@ -229,50 +230,57 @@ export default function AdminPage() {
   const pendingApps = applications.filter((a) => a.status === "pending").length;
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-white">
 
-      <div className="border-b border-white/10 px-6 py-5 flex items-center justify-between">
+      <div className="border-b border-gray-200 px-6 py-5 flex items-center justify-between">
         <div>
-          <h1 className="text-white font-bold text-xl">Admin Dashboard</h1>
+          <h1 className="text-gray-900 font-bold text-xl">Admin Dashboard</h1>
           <p className="text-gray-500 text-xs mt-0.5">TicketWave KE — Management Panel</p>
         </div>
+        <div className="flex items-center gap-2">
+        <Link
+          href="/admin/checkin"
+          className="text-xs bg-red-600 text-white font-bold px-4 py-2 rounded-full hover:bg-red-700 transition">
+          📷 Check-in tickets
+        </Link>
         <button
           onClick={async () => {
             await supabase.auth.signOut();
             window.location.href = "/";
           }}
-          className="text-xs text-gray-500 border border-white/10 px-4 py-2 rounded-full hover:border-white/20 transition">
+          className="text-xs text-gray-500 border border-gray-200 px-4 py-2 rounded-full hover:border-gray-300 transition">
           Logout
         </button>
+        </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-8">
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
+          <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
             <p className="text-gray-500 text-xs mb-1">Total Events</p>
-            <p className="text-2xl font-bold text-white">{events.length}</p>
+            <p className="text-2xl font-bold text-gray-900">{events.length}</p>
             {pendingEvents > 0 && (
               <p className="text-xs text-yellow-400 mt-1">{pendingEvents} pending review</p>
             )}
           </div>
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
+          <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
             <p className="text-gray-500 text-xs mb-1">Total Orders</p>
-            <p className="text-2xl font-bold text-white">{orders.length}</p>
+            <p className="text-2xl font-bold text-gray-900">{orders.length}</p>
             {unconfirmedOrders > 0 ? (
               <p className="text-xs text-yellow-400 mt-1">{unconfirmedOrders} pending / failed</p>
             ) : (
-              <p className="text-xs text-green-400 mt-1">All confirmed</p>
+              <p className="text-xs text-red-600 mt-1">All confirmed</p>
             )}
           </div>
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
+          <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
             <p className="text-gray-500 text-xs mb-1">Tickets Booked</p>
-            <p className="text-2xl font-bold text-green-400">{ticketsBooked}</p>
+            <p className="text-2xl font-bold text-red-600">{ticketsBooked}</p>
             <p className="text-xs text-gray-500 mt-1">Confirmed orders only</p>
           </div>
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
+          <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
             <p className="text-gray-500 text-xs mb-1">Applications</p>
-            <p className="text-2xl font-bold text-white">{applications.length}</p>
+            <p className="text-2xl font-bold text-gray-900">{applications.length}</p>
             {pendingApps > 0 && (
               <p className="text-xs text-yellow-400 mt-1">{pendingApps} pending review</p>
             )}
@@ -286,11 +294,11 @@ export default function AdminPage() {
               onClick={() => setActiveTab(tab.id)}
               className={"px-5 py-2 rounded-full text-sm font-medium transition flex items-center gap-2 " +
                 (activeTab === tab.id
-                  ? "bg-green-400 text-black"
-                  : "border border-white/10 text-gray-400 hover:text-white")}>
+                  ? "bg-red-600 text-white"
+                  : "border border-gray-200 text-gray-600 hover:text-gray-900")}>
               {tab.label}
               <span className={"text-xs px-1.5 py-0.5 rounded-full " +
-                (activeTab === tab.id ? "bg-black/20" : "bg-white/10")}>
+                (activeTab === tab.id ? "bg-black/20" : "bg-gray-100")}>
                 {tab.count}
               </span>
             </button>
@@ -299,7 +307,7 @@ export default function AdminPage() {
 
         {loading && (
           <div className="text-center py-24">
-            <div className="w-8 h-8 border-2 border-green-400 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <div className="w-8 h-8 border-2 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-gray-500 text-sm">Loading data...</p>
           </div>
         )}
@@ -307,14 +315,14 @@ export default function AdminPage() {
         {!loading && activeTab === "events" && (
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-white font-bold">All Events</h2>
+              <h2 className="text-gray-900 font-bold">All Events</h2>
               <span className="text-gray-500 text-xs">{events.length} total</span>
             </div>
             {events.length === 0 && (
               <div className="text-center py-16 text-gray-500 text-sm">No events yet</div>
             )}
             {events.map((event) => (
-              <div key={event.id} className="bg-white/5 border border-white/10 rounded-2xl p-5 flex items-center justify-between gap-4">
+              <div key={event.id} className="bg-gray-50 border border-gray-200 rounded-2xl p-5 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4 flex-1 min-w-0">
                   {event.image_url && (
                     <img
@@ -327,16 +335,16 @@ export default function AdminPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className={"text-xs px-2 py-0.5 rounded-full font-medium " +
-                        (event.status === "approved" ? "bg-green-400/20 text-green-400" :
+                        (event.status === "approved" ? "bg-red-600/20 text-red-600" :
                         event.status === "rejected" ? "bg-red-400/20 text-red-400" :
                         "bg-yellow-400/20 text-yellow-400")}>
                         {event.status}
                       </span>
                       <span className="text-gray-500 text-xs">{event.tag}</span>
                     </div>
-                    <h3 className="text-white font-semibold text-sm truncate">{event.title}</h3>
+                    <h3 className="text-gray-900 font-semibold text-sm truncate">{event.title}</h3>
                     <p className="text-gray-500 text-xs mt-0.5">{cleanEventDate(event.date)} · {event.location}</p>
-                    <p className="text-green-400 text-xs mt-0.5 font-medium">
+                    <p className="text-red-600 text-xs mt-0.5 font-medium">
                       {event.price === 0 ? "Free" : "KES " + event.price.toLocaleString()}
                     </p>
                   </div>
@@ -345,7 +353,7 @@ export default function AdminPage() {
                   {event.status !== "approved" && (
                     <button
                       onClick={() => updateEventStatus(event.id, "approved")}
-                      className="text-xs bg-green-400 text-black px-3 py-1.5 rounded-full font-bold hover:bg-green-300 transition">
+                      className="text-xs bg-red-600 text-white px-3 py-1.5 rounded-full font-bold hover:bg-red-700 transition">
                       Approve
                     </button>
                   )}
@@ -358,7 +366,7 @@ export default function AdminPage() {
                   )}
                   <button
                     onClick={() => deleteEvent(event.id)}
-                    className="text-xs border border-white/10 text-gray-500 px-3 py-1.5 rounded-full hover:border-red-400/30 hover:text-red-400 transition">
+                    className="text-xs border border-gray-200 text-gray-500 px-3 py-1.5 rounded-full hover:border-red-400/30 hover:text-red-400 transition">
                     Delete
                   </button>
                 </div>
@@ -370,27 +378,27 @@ export default function AdminPage() {
         {!loading && activeTab === "orders" && (
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-white font-bold">All Orders</h2>
+              <h2 className="text-gray-900 font-bold">All Orders</h2>
               <span className="text-gray-500 text-xs">{orders.length} total</span>
             </div>
             {orders.length === 0 && (
               <div className="text-center py-16 text-gray-500 text-sm">No orders yet</div>
             )}
             {orders.map((order) => (
-              <div key={order.id} className="bg-white/5 border border-white/10 rounded-2xl p-5">
+              <div key={order.id} className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h3 className="text-white font-semibold text-sm mb-1">{order.event_title}</h3>
+                    <h3 className="text-gray-900 font-semibold text-sm mb-1">{order.event_title}</h3>
                     <p className="text-gray-500 text-xs mb-0.5">
                       {order.name} · {order.email} · {order.phone}
                     </p>
                     <p className="text-gray-500 text-xs mb-0.5">
                       {order.ticket_type} x{order.quantity} · via {order.payment_method}
                     </p>
-                    <p className="text-xs text-gray-600">{formatDate(order.created_at)}</p>
+                    <p className="text-xs text-gray-400">{formatDate(order.created_at)}</p>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <p className="text-green-400 font-bold text-sm">
+                    <p className="text-red-600 font-bold text-sm">
                       {order.total === 0 ? "Free" : "KES " + order.total.toLocaleString()}
                     </p>
                     {orderStatusBadge(order.payment_status)}
@@ -404,19 +412,19 @@ export default function AdminPage() {
         {!loading && activeTab === "applications" && (
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-white font-bold">Planner Applications</h2>
+              <h2 className="text-gray-900 font-bold">Planner Applications</h2>
               <span className="text-gray-500 text-xs">{applications.length} total</span>
             </div>
             {applications.length === 0 && (
               <div className="text-center py-16 text-gray-500 text-sm">No applications yet</div>
             )}
             {applications.map((app) => (
-              <div key={app.id} className="bg-white/5 border border-white/10 rounded-2xl p-5">
+              <div key={app.id} className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <span className={"text-xs px-2 py-0.5 rounded-full font-medium " +
-                        (app.status === "approved" ? "bg-green-400/20 text-green-400" :
+                        (app.status === "approved" ? "bg-red-600/20 text-red-600" :
                         app.status === "rejected" ? "bg-red-400/20 text-red-400" :
                         "bg-yellow-400/20 text-yellow-400")}>
                         {app.status}
@@ -432,7 +440,7 @@ export default function AdminPage() {
                         />
                       )}
                       <div>
-                        <h3 className="text-white font-semibold text-sm mb-1">{app.event_name}</h3>
+                        <h3 className="text-gray-900 font-semibold text-sm mb-1">{app.event_name}</h3>
                         <p className="text-gray-500 text-xs mb-0.5">
                           {app.name} · {app.email} · {app.phone}
                         </p>
@@ -442,9 +450,9 @@ export default function AdminPage() {
                         <p className="text-gray-500 text-xs mb-0.5">
                           {app.event_price === 0 ? "Free" : "KES " + app.event_price?.toLocaleString()} · {app.expected_attendance} expected attendees
                         </p>
-                        <p className="text-gray-400 text-xs mt-2 leading-relaxed">{app.description}</p>
-                        <p className="text-gray-400 text-xs mt-1 leading-relaxed">{app.message}</p>
-                        <p className="text-xs text-gray-600 mt-2">{formatDate(app.created_at)}</p>
+                        <p className="text-gray-600 text-xs mt-2 leading-relaxed">{app.description}</p>
+                        <p className="text-gray-600 text-xs mt-1 leading-relaxed">{app.message}</p>
+                        <p className="text-xs text-gray-400 mt-2">{formatDate(app.created_at)}</p>
                       </div>
                     </div>
                   </div>
@@ -452,7 +460,7 @@ export default function AdminPage() {
                     {app.status !== "approved" && (
                       <button
                         onClick={() => updateApplicationStatus(app.id, "approved")}
-                        className="text-xs bg-green-400 text-black px-3 py-1.5 rounded-full font-bold hover:bg-green-300 transition">
+                        className="text-xs bg-red-600 text-white px-3 py-1.5 rounded-full font-bold hover:bg-red-700 transition">
                         Approve
                       </button>
                     )}
@@ -473,25 +481,25 @@ export default function AdminPage() {
         {!loading && activeTab === "messages" && (
           <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-white font-bold">Contact Messages</h2>
+              <h2 className="text-gray-900 font-bold">Contact Messages</h2>
               <span className="text-gray-500 text-xs">{messages.length} total</span>
             </div>
             {messages.length === 0 && (
               <div className="text-center py-16 text-gray-500 text-sm">No messages yet</div>
             )}
             {messages.map((msg) => (
-              <div key={msg.id} className="bg-white/5 border border-white/10 rounded-2xl p-5">
+              <div key={msg.id} className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div>
-                    <h3 className="text-white font-semibold text-sm">{msg.name}</h3>
+                    <h3 className="text-gray-900 font-semibold text-sm">{msg.name}</h3>
                     <p className="text-gray-500 text-xs">{msg.email}</p>
                   </div>
-                  <span className="text-xs bg-purple-400/20 text-purple-400 px-2 py-0.5 rounded-full flex-shrink-0">
+                  <span className="text-xs bg-green-600/20 text-green-700 px-2 py-0.5 rounded-full flex-shrink-0">
                     {msg.subject}
                   </span>
                 </div>
-                <p className="text-gray-400 text-sm leading-relaxed">{msg.message}</p>
-                <p className="text-xs text-gray-600 mt-3">{formatDate(msg.created_at)}</p>
+                <p className="text-gray-600 text-sm leading-relaxed">{msg.message}</p>
+                <p className="text-xs text-gray-400 mt-3">{formatDate(msg.created_at)}</p>
               </div>
             ))}
           </div>

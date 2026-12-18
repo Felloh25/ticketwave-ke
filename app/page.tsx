@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
+import { useEventSocial } from "@/lib/event-social";
+import { LikeButton, GoingCount, WhatsAppButton } from "@/components/EventSocial";
 
 type Event = {
   id: string;
@@ -18,7 +20,7 @@ type Event = {
 };
 
 const tagColors: Record<string, string> = {
-  Music: "bg-green-400 text-black",
+  Music: "bg-green-600 text-white",
   Tech: "bg-purple-500 text-white",
   Food: "bg-orange-400 text-black",
   Sports: "bg-blue-400 text-white",
@@ -28,19 +30,20 @@ const tagColors: Record<string, string> = {
 };
 
 const categories = [
-  { name: "Music & Concerts", emoji: "🎵", desc: "Live shows & festivals", color: "hover:border-green-400" },
-  { name: "Tech & Hackathons", emoji: "💻", desc: "Meetups & build days", color: "hover:border-purple-400" },
+  { name: "Music & Concerts", emoji: "🎵", desc: "Live shows & festivals", color: "hover:border-red-600" },
+  { name: "Tech & Hackathons", emoji: "💻", desc: "Meetups & build days", color: "hover:border-green-600" },
   { name: "Food & Drinks", emoji: "🍔", desc: "Tastings & food fests", color: "hover:border-orange-400" },
   { name: "Sports & Fitness", emoji: "⚽", desc: "Games, runs & matches", color: "hover:border-blue-400" },
   { name: "Art & Culture", emoji: "🎨", desc: "Exhibitions & heritage", color: "hover:border-pink-400" },
   { name: "Comedy & Theatre", emoji: "🎭", desc: "Stand-up & stage plays", color: "hover:border-yellow-400" },
-  { name: "Family & Kids", emoji: "👨‍👩‍👧", desc: "Fun for all ages", color: "hover:border-purple-400" },
-  { name: "Education", emoji: "📚", desc: "Workshops & talks", color: "hover:border-green-400" },
+  { name: "Family & Kids", emoji: "👨‍👩‍👧", desc: "Fun for all ages", color: "hover:border-green-600" },
+  { name: "Education", emoji: "📚", desc: "Workshops & talks", color: "hover:border-red-600" },
 ];
 
 export default function Home() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const { stats, liked, toggleLike } = useEventSocial(events.map((e) => e.id));
 
   useEffect(() => {
     async function fetchEvents() {
@@ -64,49 +67,49 @@ export default function Home() {
   // flagged a delayed sign-up modal as putting the homepage "behind a login".
 
   return (
-    <div className="flex flex-col bg-[#0a0a0a]">
+    <div className="flex flex-col bg-white">
 
       {/* HERO SECTION */}
-      <section className="relative min-h-[90vh] flex flex-col items-center justify-center text-center px-6 overflow-hidden border-b border-white/10">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-green-400/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 left-1/4 w-[300px] h-[300px] bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
+      <section className="relative min-h-[90vh] flex flex-col items-center justify-center text-center px-6 overflow-hidden border-b border-gray-200">
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 left-1/4 w-[300px] h-[300px] bg-green-600/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-green-400 border border-green-400/30 bg-green-400/10 px-4 py-1.5 rounded-full mb-8">
+          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-red-600 border border-red-600/30 bg-red-600/10 px-4 py-1.5 rounded-full mb-8">
             Kenya&apos;s growing events platform
           </span>
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tight max-w-4xl leading-tight mb-6 text-white">
+          <h1 className="text-5xl md:text-7xl font-bold tracking-tight max-w-4xl leading-tight mb-6 text-gray-900">
             Discover Events.<br />
-            <span className="text-green-400">Create Memories.</span>
+            <span className="text-red-600">Create Memories.</span>
           </h1>
-          <p className="text-lg text-gray-400 max-w-xl mx-auto mb-10 leading-relaxed">
+          <p className="text-lg text-gray-600 max-w-xl mx-auto mb-10 leading-relaxed">
             Concerts, family days, hackathons, food festivals and more —
             discover events near you, for every age and every mood.
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
-            <Link href="/events" className="bg-green-400 text-black px-8 py-3.5 rounded-full text-sm font-bold hover:bg-green-300 transition shadow-lg shadow-green-400/20">
+            <Link href="/events" className="bg-red-600 text-white px-8 py-3.5 rounded-full text-sm font-bold hover:bg-red-700 transition shadow-lg shadow-red-600/20">
               Browse Events
             </Link>
-            <Link href="/register" className="border border-white/20 text-white px-8 py-3.5 rounded-full text-sm font-semibold hover:border-white/50 hover:bg-white/5 transition">
+            <Link href="/register" className="border border-gray-300 text-gray-900 px-8 py-3.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition">
               Sign Up 
             </Link>
           </div>
           <div className="flex flex-wrap gap-6 justify-center mt-12 text-xs text-gray-500 font-medium">
-            <span className="flex items-center gap-1"><span className="text-green-400">✓</span> Free to browse</span>
-            <span className="flex items-center gap-1"><span className="text-green-400">✓</span> Free event reservations</span>
-            <span className="flex items-center gap-1"><span className="text-green-400">✓</span> New events daily</span>
+            <span className="flex items-center gap-1"><span className="text-red-600">✓</span> Free to browse</span>
+            <span className="flex items-center gap-1"><span className="text-red-600">✓</span> Free event reservations</span>
+            <span className="flex items-center gap-1"><span className="text-red-600">✓</span> New events daily</span>
           </div>
         </div>
       </section>
 
       {/* CATEGORIES SECTION */}
-      <section className="px-6 py-20 w-full border-b border-white/10">
+      <section className="px-6 py-20 w-full border-b border-gray-200">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-end justify-between mb-10">
             <div>
-              <h2 className="text-2xl font-bold text-white mb-1">Browse by Category</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-1">Browse by Category</h2>
               <p className="text-gray-500 text-sm">Something for everyone, every age</p>
             </div>
-            <Link href="/events" className="text-sm font-medium text-green-400 hover:text-green-300 transition">
+            <Link href="/events" className="text-sm font-medium text-red-600 hover:text-red-700 transition">
               See all →
             </Link>
           </div>
@@ -115,9 +118,9 @@ export default function Home() {
               <Link
                 href="/events"
                 key={cat.name}
-                className={"border border-white/10 rounded-2xl p-5 hover:bg-white/5 transition group bg-white/5 " + cat.color}>
+                className={"border border-gray-200 rounded-2xl p-5 hover:bg-gray-50 transition group bg-gray-50 " + cat.color}>
                 <span className="text-3xl mb-3 block">{cat.emoji}</span>
-                <h3 className="font-semibold text-sm mb-1 text-white">{cat.name}</h3>
+                <h3 className="font-semibold text-sm mb-1 text-gray-900">{cat.name}</h3>
                 <p className="text-xs text-gray-500">{cat.desc}</p>
               </Link>
             ))}
@@ -126,21 +129,21 @@ export default function Home() {
       </section>
 
       {/* UPCOMING EVENTS SECTION */}
-      <section className="px-6 py-20 w-full border-b border-white/10">
+      <section className="px-6 py-20 w-full border-b border-gray-200">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-end justify-between mb-10">
             <div>
-              <h2 className="text-2xl font-bold text-white mb-1">Upcoming Events</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-1">Upcoming Events</h2>
               <p className="text-gray-500 text-sm">Don&apos;t miss out on these experiences</p>
             </div>
-            <Link href="/events" className="text-sm font-medium text-green-400 hover:text-green-300 transition">
+            <Link href="/events" className="text-sm font-medium text-red-600 hover:text-red-700 transition">
               View all →
             </Link>
           </div>
 
           {loading && (
             <div className="text-center py-24">
-              <div className="w-8 h-8 border-2 border-green-400 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+              <div className="w-8 h-8 border-2 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
               <p className="text-gray-500 text-sm">Loading events...</p>
             </div>
           )}
@@ -150,7 +153,7 @@ export default function Home() {
               {events.map((event) => (
                 <div
                   key={event.id}
-                  className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:border-green-400/40 hover:shadow-lg hover:shadow-green-400/5 transition group">
+                  className="bg-white border border-gray-200 rounded-2xl overflow-hidden hover:border-red-600/40 hover:shadow-lg hover:shadow-red-600/5 transition group">
                   <div className="relative h-44 overflow-hidden">
                     <img
                       src={eventImage(event.image_url, event.tag)}
@@ -162,25 +165,35 @@ export default function Home() {
                       {event.tag}
                     </span>
                     {event.price === 0 && (
-                      <span className="absolute top-3 right-3 text-xs font-bold bg-green-400 text-black px-3 py-1 rounded-full">
+                      <span className="absolute top-3 right-3 text-xs font-bold bg-red-600 text-white px-3 py-1 rounded-full">
                         Free
                       </span>
                     )}
+                    <LikeButton
+                      className="absolute bottom-3 right-3"
+                      liked={liked.has(String(event.id))}
+                      count={stats[String(event.id)]?.likes || 0}
+                      onToggle={() => toggleLike(event.id)}
+                    />
                   </div>
                   <div className="p-5">
-                    <h3 className="font-semibold text-white mb-2 group-hover:text-green-400 transition leading-snug">
+                    <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-red-600 transition leading-snug">
                       {event.title}
                     </h3>
                     <div className="flex items-center gap-1.5 mb-1">
-                      <span className="text-gray-600">📅</span>
+                      <span className="text-gray-400">📅</span>
                       <p className="text-xs text-gray-500">{cleanEventDate(event.date)}</p>
                     </div>
-                    <div className="flex items-center gap-1.5 mb-4">
-                      <span className="text-gray-600">📍</span>
+                    <div className="flex items-center gap-1.5 mb-3">
+                      <span className="text-gray-400">📍</span>
                       <p className="text-xs text-gray-500">{event.location}</p>
                     </div>
-                    <div className="flex items-center justify-between pt-3 border-t border-white/10">
-                      <span className="text-sm font-bold text-green-400">
+                    <div className="flex items-center gap-2 mb-4">
+                      <GoingCount count={stats[String(event.id)]?.going || 0} />
+                      <WhatsAppButton event={event} />
+                    </div>
+                    <div className="flex items-center justify-between pt-3 border-t border-gray-200">
+                      <span className="text-sm font-bold text-red-600">
                         {event.price === 0 ? "Free" : "KES " + event.price.toLocaleString()}
                       </span>
                       {event.ticket_url && /^https?:\/\//i.test(event.ticket_url) ? (
@@ -188,15 +201,15 @@ export default function Home() {
                           href={event.ticket_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs bg-green-400 text-black px-4 py-2 rounded-full hover:bg-green-300 transition font-bold">
+                          className="text-xs bg-red-600 text-white px-4 py-2 rounded-full hover:bg-red-700 transition font-bold">
                           Get Ticket ↗
                         </a>
                       ) : event.source !== "scraped" && event.price === 0 ? (
-                        <Link href={"/tickets?id=" + event.id} className="text-xs bg-green-400 text-black px-4 py-2 rounded-full hover:bg-green-300 transition font-bold">
+                        <Link href={"/tickets?id=" + event.id} className="text-xs bg-red-600 text-white px-4 py-2 rounded-full hover:bg-red-700 transition font-bold">
                           Reserve
                         </Link>
                       ) : (
-                        <Link href={"/events/" + event.id} className="text-xs border border-white/10 text-gray-300 px-4 py-2 rounded-full hover:border-green-400/40 hover:text-green-400 transition font-bold">
+                        <Link href={"/events/" + event.id} className="text-xs border border-gray-200 text-gray-700 px-4 py-2 rounded-full hover:border-red-600/40 hover:text-red-600 transition font-bold">
                           View Details
                         </Link>
                       )}
@@ -208,7 +221,7 @@ export default function Home() {
           )}
 
           <div className="text-center mt-12">
-            <Link href="/events" className="border border-green-400/50 text-green-400 px-8 py-3 rounded-full text-sm font-semibold hover:bg-green-400 hover:text-black transition">
+            <Link href="/events" className="border border-red-600/50 text-red-600 px-8 py-3 rounded-full text-sm font-semibold hover:bg-red-600 hover:text-white transition">
               View All Events
             </Link>
           </div>
@@ -216,19 +229,19 @@ export default function Home() {
       </section>
 
       {/* HOW IT WORKS SECTION */}
-      <section className="px-6 py-20 w-full border-b border-white/10">
+      <section className="px-6 py-20 w-full border-b border-gray-200">
         <div className="max-w-6xl mx-auto text-center">
-          <h2 className="text-2xl font-bold text-white mb-2">How it works</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">How it works</h2>
           <p className="text-gray-500 text-sm mb-14">Get your ticket in 3 simple steps</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
             {[
-              { step: "01", title: "Browse Events", desc: "Explore events happening across Kenya filtered by category, date or location.", color: "text-green-400" },
-              { step: "02", title: "Reserve Your Spot", desc: "Found something you love? Reserve your place at free events in a few taps.", color: "text-purple-400" },
-              { step: "03", title: "Show Up and Enjoy", desc: "Get your booking confirmation by email, show up and enjoy the experience.", color: "text-green-400" },
+              { step: "01", title: "Browse Events", desc: "Explore events happening across Kenya filtered by category, date or location.", color: "text-red-600" },
+              { step: "02", title: "Reserve Your Spot", desc: "Found something you love? Reserve your place at free events in a few taps.", color: "text-green-700" },
+              { step: "03", title: "Show Up and Enjoy", desc: "Get your booking confirmation by email, show up and enjoy the experience.", color: "text-red-600" },
             ].map((item) => (
               <div key={item.step} className="flex flex-col items-center">
                 <span className={"text-6xl font-bold mb-4 opacity-30 " + item.color}>{item.step}</span>
-                <h3 className="text-lg font-bold text-white mb-2">{item.title}</h3>
+                <h3 className="text-lg font-bold text-gray-900 mb-2">{item.title}</h3>
                 <p className="text-sm text-gray-500 leading-relaxed max-w-xs">{item.desc}</p>
               </div>
             ))}
@@ -238,15 +251,15 @@ export default function Home() {
 
       {/* CTA SECTION */}
       <section className="relative px-6 py-24 flex flex-col items-center text-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-green-400/10 via-transparent to-purple-600/10 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-red-600/10 via-transparent to-green-600/10 pointer-events-none" />
         <div className="relative z-10">
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4 text-white">
+          <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4 text-gray-900">
             Planning an event?
           </h2>
-          <p className="text-gray-400 max-w-md mb-8 leading-relaxed">
+          <p className="text-gray-600 max-w-md mb-8 leading-relaxed">
             List your event on TicketWave KE and reach people across Kenya looking for their next experience.
           </p>
-          <Link href="/planners" className="bg-green-400 text-black px-8 py-3.5 rounded-full text-sm font-bold hover:bg-green-300 transition shadow-lg shadow-green-400/20">
+          <Link href="/planners" className="bg-red-600 text-white px-8 py-3.5 rounded-full text-sm font-bold hover:bg-red-700 transition shadow-lg shadow-red-600/20">
             Get Started as a Planner
           </Link>
         </div>

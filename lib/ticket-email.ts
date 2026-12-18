@@ -1,5 +1,7 @@
 // Server-side only — sends the booking confirmation email via Resend.
 
+import { siteUrl } from "@/lib/ticket-code";
+
 export type TicketEmailData = {
   email: string;
   name: string;
@@ -9,6 +11,7 @@ export type TicketEmailData = {
   quantity: number;
   total: number;
   ticketType: string;
+  ticketCode?: string | null;
 };
 
 function escapeHtml(value: unknown): string {
@@ -23,34 +26,44 @@ function escapeHtml(value: unknown): string {
 function buildEmailHtml(data: TicketEmailData): string {
   const e = escapeHtml;
   const totalDisplay = data.total === 0 ? "Free" : `KES ${data.total.toLocaleString()}`;
+  const code = data.ticketCode && /^[a-f0-9]{16,64}$/i.test(data.ticketCode) ? data.ticketCode : null;
+  const qrBlock = code
+    ? `
+      <div style="text-align:center;margin-bottom:20px;">
+        <img src="${siteUrl()}/api/ticket-qr?code=${code}" width="200" height="200" alt="Your ticket QR code"
+             style="display:block;margin:0 auto;border:1px solid #e5e7eb;border-radius:12px;" />
+        <p style="color:#6b7280;font-size:12px;margin:10px 0 2px;">Show this QR code at the entrance</p>
+        <p style="color:#111827;font-size:13px;font-family:monospace;letter-spacing:1px;margin:0;">${e(code.slice(0, 4).toUpperCase())}-${e(code.slice(4, 8).toUpperCase())}-${e(code.slice(8, 12).toUpperCase())}</p>
+      </div>`
+    : "";
 
   return `
-  <div style="background:#0a0a0a;padding:40px 20px;font-family:Arial,Helvetica,sans-serif;">
-    <div style="max-width:480px;margin:0 auto;background:#111;border:1px solid rgba(255,255,255,0.1);border-radius:24px;padding:32px;">
+  <div style="background:#f3f4f6;padding:40px 20px;font-family:Arial,Helvetica,sans-serif;">
+    <div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:24px;padding:32px;">
       <div style="margin-bottom:24px;">
-        <div style="width:32px;height:32px;background:#4ADE80;border-radius:8px;display:inline-block;text-align:center;line-height:32px;font-weight:bold;color:#000;">TW</div>
-        <span style="color:#fff;font-size:18px;font-weight:bold;vertical-align:middle;margin-left:8px;">TicketWave<span style="color:#4ADE80;">KE</span></span>
+        <div style="width:32px;height:32px;background:#dc2626;border-radius:8px;display:inline-block;text-align:center;line-height:32px;font-weight:bold;color:#fff;">TW</div>
+        <span style="color:#111827;font-size:18px;font-weight:bold;vertical-align:middle;margin-left:8px;">TicketWave<span style="color:#dc2626;">KE</span></span>
       </div>
 
       <div style="text-align:center;margin-bottom:24px;">
         <div style="font-size:48px;">🎟️</div>
-        <h1 style="color:#fff;font-size:22px;margin:8px 0;">Booking Confirmed!</h1>
-        <p style="color:#9ca3af;font-size:14px;">Hi ${e(data.name)}, your spot is reserved.</p>
+        <h1 style="color:#111827;font-size:22px;margin:8px 0;">Booking Confirmed!</h1>
+        <p style="color:#4b5563;font-size:14px;">Hi ${e(data.name)}, your spot is reserved.</p>
       </div>
-
-      <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;margin-bottom:16px;">
-        <table style="width:100%;font-size:13px;color:#d1d5db;">
-          <tr><td style="padding:6px 0;color:#6b7280;">Event</td><td style="padding:6px 0;text-align:right;color:#fff;font-weight:600;">${e(data.eventTitle)}</td></tr>
+${qrBlock}
+      <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:16px;padding:20px;margin-bottom:16px;">
+        <table style="width:100%;font-size:13px;color:#374151;">
+          <tr><td style="padding:6px 0;color:#6b7280;">Event</td><td style="padding:6px 0;text-align:right;color:#111827;font-weight:600;">${e(data.eventTitle)}</td></tr>
           <tr><td style="padding:6px 0;color:#6b7280;">Date</td><td style="padding:6px 0;text-align:right;">${e(data.eventDate)}</td></tr>
           <tr><td style="padding:6px 0;color:#6b7280;">Location</td><td style="padding:6px 0;text-align:right;">${e(data.eventLocation)}</td></tr>
           <tr><td style="padding:6px 0;color:#6b7280;">Ticket Type</td><td style="padding:6px 0;text-align:right;">${e(data.ticketType)}</td></tr>
           <tr><td style="padding:6px 0;color:#6b7280;">Quantity</td><td style="padding:6px 0;text-align:right;">${e(data.quantity)}</td></tr>
-          <tr><td style="padding:10px 0 0;color:#6b7280;border-top:1px solid rgba(255,255,255,0.1);">Total</td><td style="padding:10px 0 0;text-align:right;color:#4ADE80;font-weight:bold;border-top:1px solid rgba(255,255,255,0.1);">${e(totalDisplay)}</td></tr>
+          <tr><td style="padding:10px 0 0;color:#6b7280;border-top:1px solid #e5e7eb;">Total</td><td style="padding:10px 0 0;text-align:right;color:#dc2626;font-weight:bold;border-top:1px solid #e5e7eb;">${e(totalDisplay)}</td></tr>
         </table>
       </div>
 
       <p style="color:#6b7280;font-size:12px;text-align:center;">
-        Please bring a valid ID to the event. See you there!
+        One QR code covers all ${e(data.quantity)} ticket(s) in this booking. You can also find it under My Tickets on the website.
       </p>
     </div>
   </div>`;

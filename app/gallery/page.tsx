@@ -16,7 +16,7 @@ type PastEvent = {
 };
 
 const tagColors: Record<string, string> = {
-  Music: "bg-green-400 text-black",
+  Music: "bg-green-600 text-white",
   Tech: "bg-purple-500 text-white",
   Food: "bg-orange-400 text-black",
   Sports: "bg-blue-400 text-white",
@@ -55,16 +55,16 @@ export default function GalleryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen bg-white">
 
       {/* HEADER */}
-      <section className="px-6 py-16 border-b border-white/10 text-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-purple-400/5 to-transparent pointer-events-none" />
+      <section className="px-6 py-16 border-b border-gray-200 text-center relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-green-600/5 to-transparent pointer-events-none" />
         <div className="relative z-10">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-purple-400 border border-purple-400/30 bg-purple-400/10 px-4 py-1.5 rounded-full mb-4">
+          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-green-700 border border-green-600/30 bg-green-600/10 px-4 py-1.5 rounded-full mb-4">
             Memory Lane
           </span>
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-3 tracking-tight">
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3 tracking-tight">
             Past Events Gallery
           </h1>
           <p className="text-gray-500 text-sm max-w-md mx-auto">
@@ -77,7 +77,7 @@ export default function GalleryPage() {
 
         {loading && (
           <div className="text-center py-24">
-            <div className="w-8 h-8 border-2 border-purple-400 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <div className="w-8 h-8 border-2 border-green-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-gray-500 text-sm">Loading past events...</p>
           </div>
         )}
@@ -85,7 +85,7 @@ export default function GalleryPage() {
         {!loading && pastEvents.length === 0 && (
           <div className="text-center py-24">
             <span className="text-5xl mb-4 block">🕰️</span>
-            <h3 className="text-white font-semibold mb-2">No past events yet</h3>
+            <h3 className="text-gray-900 font-semibold mb-2">No past events yet</h3>
             <p className="text-gray-500 text-sm">Once events finish, they will appear here for a week.</p>
           </div>
         )}
@@ -95,7 +95,7 @@ export default function GalleryPage() {
             {pastEvents.map((event) => (
               <div
                 key={event.id}
-                className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden opacity-80 hover:opacity-100 transition">
+                className="bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden opacity-80 hover:opacity-100 transition">
                 <div className="relative h-44 overflow-hidden">
                   <img
                     src={eventImage(event.image_url, event.tag)}
@@ -111,18 +111,18 @@ export default function GalleryPage() {
                   </span>
                 </div>
                 <div className="p-5">
-                  <h3 className="font-semibold text-white mb-2 leading-snug">
+                  <h3 className="font-semibold text-gray-900 mb-2 leading-snug">
                     {event.title}
                   </h3>
                   <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-gray-600">📅</span>
+                    <span className="text-gray-400">📅</span>
                     <p className="text-xs text-gray-500">{cleanEventDate(event.date)}</p>
                   </div>
                   <div className="flex items-center gap-1.5 mb-4">
-                    <span className="text-gray-600">📍</span>
+                    <span className="text-gray-400">📍</span>
                     <p className="text-xs text-gray-500">{event.location}</p>
                   </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                  <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                     <span className="text-xs text-gray-500">
                       {daysRemaining(event.archived_at)} days left in gallery
                     </span>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { sendTicketEmail } from "@/lib/ticket-email";
+import { cleanEventDate } from "@/lib/event-display";
 
 // Creates a booking for a FREE event. Everything that matters (which event,
 // whether it's free, whether it can be booked here) is checked on the server
@@ -66,7 +67,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { error: insertError } = await supabase.from("orders").insert([{
+    const { data: order, error: insertError } = await supabase.from("orders").insert([{
+      event_id: event.id,
       event_title: event.title,
       ticket_type: "Free",
       quantity,
@@ -76,7 +78,7 @@ export async function POST(request: NextRequest) {
       phone,
       payment_method: "free",
       payment_status: "completed",
-    }]);
+    }]).select("id, ticket_code").single();
 
     if (insertError) {
       console.error("Failed to save order:", insertError);
@@ -87,11 +89,12 @@ export async function POST(request: NextRequest) {
       email,
       name,
       eventTitle: event.title,
-      eventDate: event.date,
+      eventDate: cleanEventDate(event.date),
       eventLocation: event.location,
       quantity,
       total: 0,
       ticketType: "Free",
+      ticketCode: order?.ticket_code ?? null,
     });
 
     return NextResponse.json({ success: true, emailSent });

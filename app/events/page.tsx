@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
+import { useEventSocial } from "@/lib/event-social";
+import { LikeButton, GoingCount, WhatsAppButton } from "@/components/EventSocial";
 
 type Event = {
   id: number;
@@ -21,7 +23,7 @@ const areas = ["All Areas", "Nairobi", "Mombasa", "Kisumu", "Eldoret", "Nakuru",
 const timeFilters = ["Any Time", "Today", "This Weekend", "Next Week"];
 
 const tagColors: Record<string, string> = {
-  Music: "bg-green-400 text-black",
+  Music: "bg-green-600 text-white",
   Tech: "bg-purple-500 text-white",
   Food: "bg-orange-400 text-black",
   Sports: "bg-blue-400 text-white",
@@ -86,6 +88,7 @@ export default function EventsPage() {
   const [activeTime, setActiveTime] = useState("Any Time");
   const [search, setSearch] = useState("");
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const { stats, liked, toggleLike } = useEventSocial(events.map((e) => e.id));
 
   useEffect(() => {
     async function fetchEvents() {
@@ -132,12 +135,12 @@ export default function EventsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
-      <section className="px-6 py-16 border-b border-white/10 text-center">
-        <span className="inline-block text-xs font-semibold tracking-widest uppercase text-green-400 border border-green-400/30 bg-green-400/10 px-4 py-1.5 rounded-full mb-4">
+    <div className="min-h-screen bg-white">
+      <section className="px-6 py-16 border-b border-gray-200 text-center">
+        <span className="inline-block text-xs font-semibold tracking-widest uppercase text-red-600 border border-red-600/30 bg-red-600/10 px-4 py-1.5 rounded-full mb-4">
           All Events
         </span>
-        <h1 className="text-4xl md:text-5xl font-bold text-white mb-3 tracking-tight">
+        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3 tracking-tight">
           What is Happening in Kenya
         </h1>
         <p className="text-gray-500 text-sm max-w-md mx-auto">
@@ -153,7 +156,7 @@ export default function EventsPage() {
             placeholder="Search events or locations..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-white/5 border border-white/10 rounded-full py-3.5 pl-11 pr-6 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-green-400/50 transition"
+            className="w-full bg-gray-50 border border-gray-200 rounded-full py-3.5 pl-11 pr-6 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-red-600/50 transition"
           />
         </div>
 
@@ -164,8 +167,8 @@ export default function EventsPage() {
               onClick={() => setActiveCategory(cat)}
               className={"px-4 py-1.5 rounded-full text-xs font-medium transition " +
                 (activeCategory === cat
-                  ? "bg-green-400 text-black"
-                  : "border border-white/10 text-gray-400 hover:text-white")}>
+                  ? "bg-red-600 text-white"
+                  : "border border-gray-200 text-gray-600 hover:text-gray-900")}>
               {cat}
             </button>
           ))}
@@ -178,8 +181,8 @@ export default function EventsPage() {
               onClick={() => setActiveArea(area)}
               className={"px-4 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1 " +
                 (activeArea === area
-                  ? "bg-purple-400 text-black"
-                  : "border border-white/10 text-gray-400 hover:text-white")}>
+                  ? "bg-green-600 text-white"
+                  : "border border-gray-200 text-gray-600 hover:text-gray-900")}>
               📍 {area}
             </button>
           ))}
@@ -192,8 +195,8 @@ export default function EventsPage() {
               onClick={() => setActiveTime(tf)}
               className={"px-4 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1 " +
                 (activeTime === tf
-                  ? "bg-blue-400 text-black"
-                  : "border border-white/10 text-gray-400 hover:text-white")}>
+                  ? "bg-gray-900 text-white"
+                  : "border border-gray-200 text-gray-600 hover:text-gray-900")}>
               🕐 {tf}
             </button>
           ))}
@@ -201,21 +204,21 @@ export default function EventsPage() {
 
         {loading && (
           <div className="text-center py-24">
-            <div className="w-8 h-8 border-2 border-green-400 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <div className="w-8 h-8 border-2 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-gray-500 text-sm">Loading events...</p>
           </div>
         )}
 
         {!loading && (
           <p className="text-gray-500 text-sm mb-6">
-            Showing <span className="text-green-400 font-semibold">{filtered.length}</span> events
+            Showing <span className="text-red-600 font-semibold">{filtered.length}</span> events
           </p>
         )}
 
         {!loading && filtered.length === 0 && (
           <div className="text-center py-24">
             <span className="text-5xl mb-4 block">🔍</span>
-            <h3 className="text-white font-semibold mb-2">No events found</h3>
+            <h3 className="text-gray-900 font-semibold mb-2">No events found</h3>
             <p className="text-gray-500 text-sm">Try a different search, category, area or time</p>
           </div>
         )}
@@ -226,7 +229,7 @@ export default function EventsPage() {
               <Link
                 href={"/events/" + event.id}
                 key={event.id}
-                className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:border-green-400/40 transition group cursor-pointer block">
+                className="bg-white border border-gray-200 rounded-2xl overflow-hidden hover:border-red-600/40 hover:shadow-md transition group cursor-pointer block">
                 <div className="relative h-52 overflow-hidden">
                   <img
                     src={eventImage(event.image_url, event.tag)}
@@ -238,7 +241,7 @@ export default function EventsPage() {
                   <span className={"absolute top-3 left-3 text-xs font-bold px-3 py-1 rounded-full " + (tagColors[event.tag] || "bg-gray-400 text-black")}>
                     {event.tag}
                   </span>
-                  <span className="absolute top-3 right-3 text-xs font-bold bg-black/70 backdrop-blur-sm text-green-400 px-3 py-1.5 rounded-full border border-green-400/30">
+                  <span className="absolute top-3 right-3 text-xs font-bold bg-white/90 backdrop-blur-sm text-red-600 px-3 py-1.5 rounded-full border border-red-600/30">
                     {event.price === 0 ? "Free Entry" : "KES " + event.price.toLocaleString()}
                   </span>
                   <div className="absolute bottom-3 left-3 right-3">
@@ -249,20 +252,33 @@ export default function EventsPage() {
                 </div>
                 <div className="p-4">
                   <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-gray-600">📅</span>
+                    <span className="text-gray-400">📅</span>
                     <p className="text-xs text-gray-500">{cleanEventDate(event.date)}</p>
                   </div>
                   <div className="flex items-center gap-1.5 mb-3">
-                    <span className="text-gray-600">📍</span>
+                    <span className="text-gray-400">📍</span>
                     <p className="text-xs text-gray-500">{event.location}</p>
                   </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-white/10">
-                    <button
-                      onClick={(e) => handleShare(e, event)}
-                      className="flex items-center gap-1.5 text-xs text-gray-400 border border-white/10 px-3 py-1.5 rounded-full hover:border-green-400/40 hover:text-green-400 transition">
-                      {copiedId === event.id ? "Copied" : "Share"}
-                    </button>
-                    <span className="text-xs bg-green-400 text-black px-4 py-2 rounded-full font-bold">
+                  {(stats[String(event.id)]?.going || 0) > 0 && (
+                    <div className="mb-3">
+                      <GoingCount count={stats[String(event.id)]?.going || 0} />
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between pt-3 border-t border-gray-200">
+                    <div className="flex items-center gap-2">
+                      <LikeButton
+                        liked={liked.has(String(event.id))}
+                        count={stats[String(event.id)]?.likes || 0}
+                        onToggle={() => toggleLike(event.id)}
+                      />
+                      <WhatsAppButton event={event} />
+                      <button
+                        onClick={(e) => handleShare(e, event)}
+                        className="flex items-center gap-1.5 text-xs text-gray-600 border border-gray-200 px-3 py-1.5 rounded-full hover:border-red-600/40 hover:text-red-600 transition">
+                        {copiedId === event.id ? "Copied" : "Share"}
+                      </button>
+                    </div>
+                    <span className="text-xs bg-red-600 text-white px-4 py-2 rounded-full font-bold">
                       View Details
                     </span>
                   </div>

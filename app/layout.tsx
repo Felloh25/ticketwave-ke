@@ -21,6 +21,7 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/events", label: "Events" },
   { href: "/movies", label: "Movies" },
+  { href: "/sports", label: "Sports" },
   { href: "/gallery", label: "Gallery" },
   { href: "/saved", label: "Saved" },
   { href: "/planners", label: "Planners" },

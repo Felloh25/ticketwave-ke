@@ -1,8 +1,50 @@
 @import "tailwindcss";
 
+/*
+ * TicketWave KE colours: black background with bright green.
+ *
+ * The page code uses light-theme class names (bg-white, text-gray-900,
+ * bg-red-600 ...). Instead of rewriting every class, the palette below maps
+ * those names to the dark + green look:
+ *   white      -> page background (near-black)
+ *   gray-50..  -> dark surfaces and borders
+ *   gray-900   -> main text (white)
+ *   red-*      -> the green accent
+ * Real error states use rose-* (and red-400/500), which are NOT remapped.
+ * Use text-[#fff] where text must stay white on a photo or coloured tag.
+ */
+@theme {
+  --color-white: #0a0a0a;
+
+  --color-gray-50: #141414;
+  --color-gray-100: #1c1c1c;
+  --color-gray-200: #262626;
+  --color-gray-300: #333333;
+  --color-gray-400: #4b5563;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #9ca3af;
+  --color-gray-700: #d1d5db;
+  --color-gray-800: #e5e7eb;
+  --color-gray-900: #ffffff;
+
+  --color-red-50: rgba(74, 222, 128, 0.08);
+  --color-red-100: rgba(74, 222, 128, 0.15);
+  --color-red-200: rgba(74, 222, 128, 0.3);
+  --color-red-300: #86efac;
+  --color-red-600: #4ade80;
+  --color-red-700: #86efac;
+
+  --color-green-50: rgba(74, 222, 128, 0.1);
+  --color-green-100: rgba(74, 222, 128, 0.15);
+  --color-green-200: rgba(74, 222, 128, 0.3);
+  --color-green-700: #4ade80;
+  --color-green-800: #86efac;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -11,7 +53,6 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
-
 
 body {
   background: var(--background);

@@ -64,7 +64,7 @@ export default function MyTicketsPage() {
 
   function statusBadge(status: string | null) {
     if (status === "failed") {
-      return <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full">Failed</span>;
+      return <span className="text-xs bg-rose-500/15 text-rose-400 px-2 py-0.5 rounded-full">Failed</span>;
     }
     if (status === "pending") {
       return <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full">Pending</span>;

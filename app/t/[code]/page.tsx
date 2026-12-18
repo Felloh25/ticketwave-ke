@@ -89,7 +89,7 @@ export default function TicketPage() {
   if (state === "missing" || !ticket) {
     return (
       <main className="min-h-screen bg-white flex items-center justify-center px-6">
-        <div className="max-w-sm w-full text-center bg-red-600 text-white rounded-3xl p-8">
+        <div className="max-w-sm w-full text-center bg-rose-600 text-[#fff] rounded-3xl p-8">
           <p className="text-4xl mb-3">✗</p>
           <h1 className="text-xl font-bold mb-2">Ticket not found</h1>
           <p className="text-sm opacity-90">This QR code isn&apos;t a valid TicketWave KE ticket.</p>
@@ -100,10 +100,10 @@ export default function TicketPage() {
 
   const used = Boolean(ticket.checked_in_at);
   const banner = !ticket.valid
-    ? { cls: "bg-red-600 text-white", icon: "✗", title: ticket.reason === "unpaid" ? "Not paid — not valid" : "Not valid" }
+    ? { cls: "bg-rose-600 text-[#fff]", icon: "✗", title: ticket.reason === "unpaid" ? "Not paid — not valid" : "Not valid" }
     : used
-    ? { cls: "bg-yellow-400 text-gray-900", icon: "⚠", title: "Already used" }
-    : { cls: "bg-green-600 text-white", icon: "✓", title: "Valid ticket" };
+    ? { cls: "bg-yellow-400 text-black", icon: "⚠", title: "Already used" }
+    : { cls: "bg-green-600 text-[#fff]", icon: "✓", title: "Valid ticket" };
 
   return (
     <main className="min-h-screen bg-white px-6 py-10">

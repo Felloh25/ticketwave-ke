@@ -81,7 +81,7 @@ export default function DuplicatesPage() {
         </p>
 
         {done && <div className="bg-green-50 border border-green-200 text-green-800 rounded-2xl p-4 mb-6 text-sm font-medium">{done}</div>}
-        {error && <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 mb-6 text-sm">{error}</div>}
+        {error && <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-2xl p-4 mb-6 text-sm">{error}</div>}
 
         {!groups && !error && (
           <div className="w-8 h-8 border-2 border-red-600 border-t-transparent rounded-full animate-spin mx-auto my-20" />
@@ -154,7 +154,7 @@ export default function DuplicatesPage() {
                               </p>
                             </div>
                             <span className={"text-xs font-bold px-2.5 py-1 rounded-full flex-shrink-0 " +
-                              (kept ? "bg-green-600 text-white" : "bg-red-100 text-red-700")}>
+                              (kept ? "bg-green-600 text-white" : "bg-rose-500/15 text-rose-400")}>
                               {kept ? "KEEP" : "remove"}
                             </span>
                           </button>

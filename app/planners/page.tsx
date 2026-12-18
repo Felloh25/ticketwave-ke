@@ -173,7 +173,7 @@ export default function PlannersPage() {
 
       {/* HERO */}
       <section className="relative overflow-hidden border-b border-gray-200 px-6 py-24 text-center">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(220,38,38,0.10),_transparent_40%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(74,222,128,0.16),_transparent_40%)]" />
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-600/10 blur-3xl" />
         <div className="relative z-10 mx-auto max-w-4xl">
           <span className="mb-6 inline-block rounded-full border border-green-600/30 bg-green-600/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.3em] text-green-700">

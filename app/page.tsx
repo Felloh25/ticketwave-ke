@@ -22,15 +22,15 @@ type Event = {
 
 const tagColors: Record<string, string> = {
   Music: "bg-green-600 text-white",
-  Tech: "bg-purple-500 text-white",
+  Tech: "bg-purple-500 text-[#fff]",
   Food: "bg-orange-400 text-black",
-  Sports: "bg-blue-400 text-white",
-  Art: "bg-pink-400 text-white",
+  Sports: "bg-blue-400 text-[#fff]",
+  Art: "bg-pink-400 text-[#fff]",
   Comedy: "bg-yellow-400 text-black",
-  Networking: "bg-purple-400 text-white",
-  Family: "bg-teal-500 text-white",
-  Education: "bg-indigo-500 text-white",
-  Travel: "bg-sky-500 text-white",
+  Networking: "bg-purple-400 text-[#fff]",
+  Family: "bg-teal-500 text-[#fff]",
+  Education: "bg-indigo-500 text-[#fff]",
+  Travel: "bg-sky-500 text-[#fff]",
 };
 
 const categories = [

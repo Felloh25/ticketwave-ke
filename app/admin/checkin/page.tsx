@@ -97,10 +97,10 @@ export default function CheckInPage() {
 
   const banner =
     result?.status === "ok"
-      ? "bg-green-600 text-white"
+      ? "bg-green-600 text-[#fff]"
       : result?.status === "already_used"
-      ? "bg-yellow-400 text-gray-900"
-      : "bg-red-600 text-white";
+      ? "bg-yellow-400 text-black"
+      : "bg-rose-600 text-[#fff]";
 
   return (
     <main className="min-h-screen bg-white px-6 py-12">
@@ -129,7 +129,7 @@ export default function CheckInPage() {
             Stop camera
           </button>
         )}
-        {cameraError && <p className="text-sm text-red-600 mb-4">{cameraError}</p>}
+        {cameraError && <p className="text-sm text-rose-400 mb-4">{cameraError}</p>}
 
         {(result || checking) && (
           <div className={"rounded-2xl p-5 mb-6 " + (checking ? "bg-gray-100 text-gray-700" : banner)}>

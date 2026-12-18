@@ -26,15 +26,15 @@ const timeFilters = ["Any Time", "Today", "This Weekend", "Next Week"];
 
 const tagColors: Record<string, string> = {
   Music: "bg-green-600 text-white",
-  Tech: "bg-purple-500 text-white",
+  Tech: "bg-purple-500 text-[#fff]",
   Food: "bg-orange-400 text-black",
-  Sports: "bg-blue-400 text-white",
-  Art: "bg-pink-400 text-white",
+  Sports: "bg-blue-400 text-[#fff]",
+  Art: "bg-pink-400 text-[#fff]",
   Comedy: "bg-yellow-400 text-black",
-  Networking: "bg-purple-400 text-white",
-  Family: "bg-teal-500 text-white",
-  Education: "bg-indigo-500 text-white",
-  Travel: "bg-sky-500 text-white",
+  Networking: "bg-purple-400 text-[#fff]",
+  Family: "bg-teal-500 text-[#fff]",
+  Education: "bg-indigo-500 text-[#fff]",
+  Travel: "bg-sky-500 text-[#fff]",
 };
 
 function matchesTimeFilter(dateStr: string, filter: string): boolean {
@@ -235,7 +235,7 @@ function EventsPageContent() {
                     {priceLabel(event, "Free Entry")}
                   </span>
                   <div className="absolute bottom-3 left-3 right-3">
-                    <h3 className="font-bold text-white text-base leading-snug drop-shadow-lg line-clamp-2">
+                    <h3 className="font-bold text-[#fff] text-base leading-snug drop-shadow-lg line-clamp-2">
                       {event.title}
                     </h3>
                   </div>

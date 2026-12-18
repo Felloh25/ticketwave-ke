@@ -30,15 +30,15 @@ type Review = {
 
 const tagColors: Record<string, string> = {
   Music: "bg-green-600 text-white",
-  Tech: "bg-purple-500 text-white",
+  Tech: "bg-purple-500 text-[#fff]",
   Food: "bg-orange-400 text-black",
-  Sports: "bg-blue-400 text-white",
-  Art: "bg-pink-400 text-white",
+  Sports: "bg-blue-400 text-[#fff]",
+  Art: "bg-pink-400 text-[#fff]",
   Comedy: "bg-yellow-400 text-black",
-  Networking: "bg-purple-400 text-white",
-  Family: "bg-teal-500 text-white",
-  Education: "bg-indigo-500 text-white",
-  Travel: "bg-sky-500 text-white",
+  Networking: "bg-purple-400 text-[#fff]",
+  Family: "bg-teal-500 text-[#fff]",
+  Education: "bg-indigo-500 text-[#fff]",
+  Travel: "bg-sky-500 text-[#fff]",
 };
 
 function getVisitorId() {
@@ -274,7 +274,7 @@ export default function EventDetailPage() {
           <button
             onClick={() => toggleReaction("dislike")}
             className={"flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border transition " +
-              (myReactions.has("dislike") ? "bg-red-600 text-white border-red-600" : "border-gray-200 text-gray-600 hover:border-red-400/40 hover:text-red-400")}>
+              (myReactions.has("dislike") ? "bg-rose-600 text-[#fff] border-rose-600" : "border-gray-200 text-gray-600 hover:border-rose-400/40 hover:text-rose-400")}>
             👎 Dislike <span className="opacity-70">{counts.dislike}</span>
           </button>
           <button
@@ -286,7 +286,7 @@ export default function EventDetailPage() {
           <button
             onClick={() => toggleReaction("remind")}
             className={"flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border transition " +
-              (myReactions.has("remind") ? "bg-blue-600 text-white border-blue-600" : "border-gray-200 text-gray-600 hover:border-blue-400/40 hover:text-blue-400")}>
+              (myReactions.has("remind") ? "bg-blue-600 text-[#fff] border-blue-600" : "border-gray-200 text-gray-600 hover:border-blue-400/40 hover:text-blue-400")}>
             🔔 Remind Me <span className="opacity-70">{counts.remind}</span>
           </button>
         </div>

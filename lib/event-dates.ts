@@ -88,3 +88,14 @@ export function titlesLookSame(a: string, b: string): boolean {
   if (shared === Math.min(wa.size, wb.size) && shared >= 1 && Math.min(wa.size, wb.size) <= 2) return true;
   return shared >= 2 && shared / Math.min(wa.size, wb.size) >= 0.5;
 }
+
+/** Start time for Google's Event markup, in Kenyan time (UTC+3), e.g.
+ *  "2026-12-31T19:00:00+03:00", or just "2026-12-31" when no time is set. */
+export function eventStartISO(dateStr: string | null | undefined): string | null {
+  const d = parseEventDate(dateStr);
+  if (!d) return null;
+  const p = (n: number) => String(n).padStart(2, "0");
+  const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  const hasTime = /\s-\s*\d/.test(dateStr || "");
+  return hasTime ? `${day}T${p(d.getHours())}:${p(d.getMinutes())}:00+03:00` : day;
+}

@@ -34,8 +34,8 @@ export default function RegisterPage() {
 
     setLoading(true);
 
-    const { error: signUpError } = await supabase.auth.signUp({
-      email: form.email,
+    const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+      email: form.email.trim().toLowerCase(),
       password: form.password,
       options: {
         data: {
@@ -46,6 +46,17 @@ export default function RegisterPage() {
 
     if (signUpError) {
       setError(signUpError.message);
+      setLoading(false);
+      return;
+    }
+
+    // Supabase doesn't return an error when the email is already registered
+    // (e.g. through Google) — it returns a user with no identities and
+    // ignores the new password. Tell the person instead of saying "created".
+    if (signUpData?.user && (signUpData.user.identities?.length ?? 0) === 0) {
+      setError(
+        "An account with this email already exists. Log in instead — if you first signed up with Google, use “Continue with Google”, or reset your password with “Forgot password?”."
+      );
       setLoading(false);
       return;
     }

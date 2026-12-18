@@ -21,14 +21,17 @@ export default function LoginPage() {
     setLoading(true);
 
     const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: form.email,
+      email: form.email.trim().toLowerCase(),
       password: form.password,
     });
 
     if (signInError) {
+      const msg = signInError.message.toLowerCase();
       setError(
-        signInError.message === "Invalid login credentials"
-          ? "Incorrect email or password."
+        msg.includes("invalid login credentials")
+          ? "Incorrect email or password. If you signed up with Google, use “Continue with Google” below. Otherwise check the password, or tap “Forgot password?” to set a new one."
+          : msg.includes("email not confirmed")
+          ? "Please confirm your email first — open the link we sent to " + form.email + " (check Spam/Promotions too), then log in."
           : signInError.message
       );
       setLoading(false);

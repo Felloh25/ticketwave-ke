@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
 
 type Event = {
   id: string;
@@ -152,7 +153,8 @@ export default function Home() {
                   className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:border-green-400/40 hover:shadow-lg hover:shadow-green-400/5 transition group">
                   <div className="relative h-44 overflow-hidden">
                     <img
-                      src={event.image_url}
+                      src={eventImage(event.image_url, event.tag)}
+                    onError={onEventImageError(event.tag)}
                       alt={event.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500 brightness-90"
                     />
@@ -171,7 +173,7 @@ export default function Home() {
                     </h3>
                     <div className="flex items-center gap-1.5 mb-1">
                       <span className="text-gray-600">📅</span>
-                      <p className="text-xs text-gray-500">{event.date}</p>
+                      <p className="text-xs text-gray-500">{cleanEventDate(event.date)}</p>
                     </div>
                     <div className="flex items-center gap-1.5 mb-4">
                       <span className="text-gray-600">📍</span>
@@ -220,7 +222,7 @@ export default function Home() {
           <p className="text-gray-500 text-sm mb-14">Get your ticket in 3 simple steps</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
             {[
-              { step: "01", title: "Browse Events", desc: "Explore hundreds of events happening across Kenya filtered by category, date or location.", color: "text-green-400" },
+              { step: "01", title: "Browse Events", desc: "Explore events happening across Kenya filtered by category, date or location.", color: "text-green-400" },
               { step: "02", title: "Reserve Your Spot", desc: "Found something you love? Reserve your place at free events in a few taps.", color: "text-purple-400" },
               { step: "03", title: "Show Up and Enjoy", desc: "Get your booking confirmation by email, show up and enjoy the experience.", color: "text-green-400" },
             ].map((item) => (

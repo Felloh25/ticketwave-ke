@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
 
 type Event = {
   id: number;
@@ -27,16 +28,6 @@ const tagColors: Record<string, string> = {
   Art: "bg-pink-400 text-white",
   Comedy: "bg-yellow-400 text-black",
   Networking: "bg-purple-400 text-white",
-};
-
-const fallbackByTag: Record<string, string> = {
-  Music: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80",
-  Tech: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80",
-  Food: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80",
-  Sports: "https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=600&q=80",
-  Comedy: "https://images.unsplash.com/photo-1585699324551-f6c309eedeca?w=600&q=80",
-  Art: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=600&q=80",
-  Networking: "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=600&q=80",
 };
 
 const MONTHS: Record<string, number> = {
@@ -127,7 +118,7 @@ export default function EventsPage() {
     e.preventDefault();
     e.stopPropagation();
     const shareUrl = window.location.origin + "/events/" + event.id;
-    const shareText = "Check out " + event.title + " on " + event.date + " at " + event.location + " — book your ticket on TicketWave KE!";
+    const shareText = "Check out " + event.title + " on " + cleanEventDate(event.date) + " at " + event.location + " — book your ticket on TicketWave KE!";
 
     if (navigator.share) {
       try {
@@ -238,11 +229,9 @@ export default function EventsPage() {
                 className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:border-green-400/40 transition group cursor-pointer block">
                 <div className="relative h-52 overflow-hidden">
                   <img
-                    src={event.image_url}
+                    src={eventImage(event.image_url, event.tag)}
+                    onError={onEventImageError(event.tag)}
                     alt={event.title}
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = fallbackByTag[event.tag] || fallbackByTag["Networking"];
-                    }}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
@@ -261,7 +250,7 @@ export default function EventsPage() {
                 <div className="p-4">
                   <div className="flex items-center gap-1.5 mb-1">
                     <span className="text-gray-600">📅</span>
-                    <p className="text-xs text-gray-500">{event.date}</p>
+                    <p className="text-xs text-gray-500">{cleanEventDate(event.date)}</p>
                   </div>
                   <div className="flex items-center gap-1.5 mb-3">
                     <span className="text-gray-600">📍</span>

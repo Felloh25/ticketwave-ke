@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
+import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
 
 type Event = {
   id: number;
@@ -317,7 +318,8 @@ export default function AdminPage() {
                 <div className="flex items-center gap-4 flex-1 min-w-0">
                   {event.image_url && (
                     <img
-                      src={event.image_url}
+                      src={eventImage(event.image_url, event.tag)}
+                    onError={onEventImageError(event.tag)}
                       alt={event.title}
                       className="w-16 h-14 object-cover rounded-xl flex-shrink-0"
                     />
@@ -333,7 +335,7 @@ export default function AdminPage() {
                       <span className="text-gray-500 text-xs">{event.tag}</span>
                     </div>
                     <h3 className="text-white font-semibold text-sm truncate">{event.title}</h3>
-                    <p className="text-gray-500 text-xs mt-0.5">{event.date} · {event.location}</p>
+                    <p className="text-gray-500 text-xs mt-0.5">{cleanEventDate(event.date)} · {event.location}</p>
                     <p className="text-green-400 text-xs mt-0.5 font-medium">
                       {event.price === 0 ? "Free" : "KES " + event.price.toLocaleString()}
                     </p>

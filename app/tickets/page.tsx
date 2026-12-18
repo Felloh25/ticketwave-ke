@@ -3,6 +3,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
 
 // Online payments are switched off for now (see payments-disabled/README.md).
 // Free events can be booked here; paid events show "Sales coming soon".
@@ -167,7 +168,7 @@ function TicketsPageContent() {
             </div>
             <div className="flex justify-between mb-2">
               <span className="text-gray-500 text-xs">Date</span>
-              <span className="text-white text-xs font-medium">{selectedEvent.date}</span>
+              <span className="text-white text-xs font-medium">{cleanEventDate(selectedEvent.date)}</span>
             </div>
             <div className="flex justify-between pt-2 border-t border-white/10">
               <span className="text-gray-500 text-xs">Tickets</span>
@@ -250,7 +251,8 @@ function TicketsPageContent() {
                             : "border-white/10 hover:border-white/20") +
                           (bookable ? "" : " opacity-60")}>
                         <img
-                          src={event.image_url}
+                          src={eventImage(event.image_url, event.tag)}
+                    onError={onEventImageError(event.tag)}
                           alt={event.title}
                           className="w-20 h-16 object-cover rounded-xl flex-shrink-0"
                         />
@@ -259,7 +261,7 @@ function TicketsPageContent() {
                             {event.tag}
                           </span>
                           <h3 className="text-white font-semibold text-sm truncate">{event.title}</h3>
-                          <p className="text-gray-500 text-xs mt-0.5">{event.date}</p>
+                          <p className="text-gray-500 text-xs mt-0.5">{cleanEventDate(event.date)}</p>
                           <p className="text-gray-500 text-xs">{event.location}</p>
                         </div>
                         <span className={"text-[10px] font-bold px-2 py-1 rounded-full flex-shrink-0 " +
@@ -391,12 +393,13 @@ function TicketsPageContent() {
               <div className="bg-white/5 border border-white/10 rounded-2xl p-6 sticky top-24">
                 <h3 className="text-white font-bold mb-4">Booking Summary</h3>
                 <img
-                  src={selectedEvent.image_url}
+                  src={eventImage(selectedEvent.image_url, selectedEvent.tag)}
+                    onError={onEventImageError(selectedEvent.tag)}
                   alt={selectedEvent.title}
                   className="w-full h-32 object-cover rounded-xl mb-4"
                 />
                 <h4 className="text-white font-semibold text-sm mb-1">{selectedEvent.title}</h4>
-                <p className="text-gray-500 text-xs mb-0.5">{selectedEvent.date}</p>
+                <p className="text-gray-500 text-xs mb-0.5">{cleanEventDate(selectedEvent.date)}</p>
                 <p className="text-gray-500 text-xs mb-4">{selectedEvent.location}</p>
                 <div className="border-t border-white/10 pt-4 flex flex-col gap-2">
                   {isBookable(selectedEvent) ? (

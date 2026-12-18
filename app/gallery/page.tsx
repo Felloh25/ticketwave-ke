@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
+import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
 
 type PastEvent = {
   id: string;
@@ -97,7 +98,8 @@ export default function GalleryPage() {
                 className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden opacity-80 hover:opacity-100 transition">
                 <div className="relative h-44 overflow-hidden">
                   <img
-                    src={event.image_url}
+                    src={eventImage(event.image_url, event.tag)}
+                    onError={onEventImageError(event.tag)}
                     alt={event.title}
                     className="w-full h-full object-cover grayscale-[40%]"
                   />
@@ -114,7 +116,7 @@ export default function GalleryPage() {
                   </h3>
                   <div className="flex items-center gap-1.5 mb-1">
                     <span className="text-gray-600">📅</span>
-                    <p className="text-xs text-gray-500">{event.date}</p>
+                    <p className="text-xs text-gray-500">{cleanEventDate(event.date)}</p>
                   </div>
                   <div className="flex items-center gap-1.5 mb-4">
                     <span className="text-gray-600">📍</span>

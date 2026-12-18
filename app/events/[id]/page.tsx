@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
 
 type Event = {
   id: number;
@@ -143,7 +144,7 @@ export default function EventDetailPage() {
   async function handleShare() {
     if (!event) return;
     const shareUrl = window.location.href;
-    const shareText = "Check out " + event.title + " on " + event.date + " at " + event.location + " — book your ticket on TicketWave KE!";
+    const shareText = "Check out " + event.title + " on " + cleanEventDate(event.date) + " at " + event.location + " — book your ticket on TicketWave KE!";
     if (navigator.share) {
       try {
         await navigator.share({ title: event.title, text: shareText, url: shareUrl });
@@ -213,7 +214,8 @@ export default function EventDetailPage() {
 
         {/* POSTER */}
         <div className="relative h-72 md:h-96 rounded-3xl overflow-hidden mb-6">
-          <img src={event.image_url} alt={event.title} className="w-full h-full object-cover" />
+          <img src={eventImage(event.image_url, event.tag)}
+                    onError={onEventImageError(event.tag)} alt={event.title} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
           <span className={"absolute top-4 left-4 text-xs font-bold px-3 py-1.5 rounded-full " + (tagColors[event.tag] || "bg-gray-400 text-black")}>
             {event.tag}
@@ -230,7 +232,7 @@ export default function EventDetailPage() {
 
         <div className="flex flex-wrap gap-4 mb-6">
           <div className="flex items-center gap-2 text-sm text-gray-300 bg-white/5 border border-white/10 rounded-full px-4 py-2">
-            <span>📅</span><span>{event.date}</span>
+            <span>📅</span><span>{cleanEventDate(event.date)}</span>
           </div>
           <div className="flex items-center gap-2 text-sm text-gray-300 bg-white/5 border border-white/10 rounded-full px-4 py-2">
             <span>📍</span><span>{event.location}</span>
@@ -399,14 +401,15 @@ export default function EventDetailPage() {
                   href={"/events/" + se.id}
                   className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:border-green-400/40 transition group">
                   <div className="relative h-32 overflow-hidden">
-                    <img src={se.image_url} alt={se.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                    <img src={eventImage(se.image_url, se.tag)}
+                    onError={onEventImageError(se.tag)} alt={se.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
                     <span className={"absolute top-2 left-2 text-xs font-bold px-2 py-0.5 rounded-full " + (tagColors[se.tag] || "bg-gray-400 text-black")}>
                       {se.tag}
                     </span>
                   </div>
                   <div className="p-3">
                     <h3 className="text-white text-sm font-semibold mb-1 line-clamp-1">{se.title}</h3>
-                    <p className="text-xs text-gray-500">{se.date}</p>
+                    <p className="text-xs text-gray-500">{cleanEventDate(se.date)}</p>
                   </div>
                 </Link>
               ))}

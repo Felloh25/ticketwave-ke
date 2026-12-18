@@ -775,7 +775,7 @@ CATEGORY_MAP = {
     "Sports": "Sports",
     "Nightlife": "Music",
     "Comedy": "Comedy",
-    "Other": "Music",
+    "Other": "Networking",
 }
 
 FALLBACK_IMAGE_MIN_LENGTH = 30  # sanity check that image_url looks like a real URL, not empty/placeholder
@@ -855,16 +855,55 @@ def parse_price_to_kes(cost: str | None) -> int:
 def format_display_date(date_str: str | None, time_str: str | None) -> str:
     """Combine YYYY-MM-DD + time into TicketWave's 'Sat, Jul 12 - 4:00 PM' style."""
     if not date_str:
-        return time_str or ""
+        return clean_time(time_str)
     try:
         d = datetime.strptime(date_str, "%Y-%m-%d")
     except ValueError:
-        return f"{date_str} {time_str or ''}".strip()
+        return f"{date_str} {clean_time(time_str)}".strip()
 
     base = d.strftime("%a, %b %d")
-    if time_str:
-        return f"{base} - {time_str}"
+    if clean_time(time_str):
+        return f"{base} - {clean_time(time_str)}"
     return base
+
+
+def clean_time(time_str) -> str:
+    """Gemini sometimes returns the *word* "null" (or "TBA") instead of a real
+    null, which ended up on the site as "Thu, Dec 31 - null". Treat those as
+    no time at all."""
+    if not isinstance(time_str, str):
+        return ""
+    t = time_str.strip()
+    if t.lower() in {"", "null", "none", "undefined", "n/a", "na", "tba", "tbc", "unknown"}:
+        return ""
+    return t
+
+
+# Words too common to tell two event titles apart.
+_TITLE_STOPWORDS = {
+    "the", "a", "an", "and", "of", "at", "in", "on", "for", "with", "to",
+    "event", "events", "show", "party", "night", "live", "2025", "2026", "2027",
+    "festival", "fest", "celebration", "concert", "edition", "official",
+    "kenya", "nairobi", "mombasa", "kisumu", "nakuru", "eldoret", "machakos",
+}
+
+
+def _title_words(title: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]+", (title or "").lower())
+    return {w for w in words if w not in _TITLE_STOPWORDS and len(w) > 1}
+
+
+def titles_look_same(a: str, b: str) -> bool:
+    """True if two titles are probably the same event, e.g.
+    "Churchill Show Crossover - New Year Celebration" and
+    "31st Crossover (Churchill Show Crossover / Worship Night)"."""
+    wa, wb = _title_words(a), _title_words(b)
+    if not wa or not wb:
+        return False
+    if wa == wb:
+        return True
+    shared = len(wa & wb)
+    return shared >= 2 and shared / min(len(wa), len(wb)) >= 0.5
 
 
 def safe_http_url(value) -> str | None:
@@ -923,16 +962,18 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
 
         display_date = format_display_date(date_val, event.get("time"))
 
-        # Duplicate check: same title + same raw date already in the table.
-        existing = (
+        # Duplicate check: any event on the same day whose title looks like
+        # this one (catches the same event scraped from two sources under
+        # slightly different names, with or without a time).
+        day_prefix = format_display_date(date_val, None)
+        same_day = (
             client.table("events")
-            .select("id")
-            .eq("title", name)
-            .eq("date", display_date)
-            .limit(1)
+            .select("id, title")
+            .like("date", f"{day_prefix}%")
             .execute()
         )
-        if existing.data:
+        if any(titles_look_same(name, row.get("title", "")) for row in (same_day.data or [])):
+            print(f"  Skipped (duplicate): '{name}'")
             skipped += 1
             continue
 
@@ -942,7 +983,7 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
             "date": display_date,
             "location": event.get("location") or "TBA",
             "price": parse_price_to_kes(event.get("cost")),
-            "tag": CATEGORY_MAP.get(event.get("category") or "", "Music"),
+            "tag": CATEGORY_MAP.get(event.get("category") or "", "Networking"),
             "image_url": image_url,
             # Marks this as another organiser's event: the website never
             # books these itself, it links out to ticket_url when there is one.

@@ -1095,18 +1095,22 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
             continue
 
         image_url = event.get("image_url")
+        poster_optional = bool(event.get("kenya_sports"))
         if not has_real_poster(image_url):
-            print(f"  Rejected (no real poster): '{name}'")
-            rejected_no_poster += 1
-            continue
-
-        # Check the poster is flyer-sized and keep a permanent copy of it.
-        stored_url, poster_note = store_poster(client, image_url)
-        if not stored_url:
-            print(f"  Rejected (poster is {poster_note}): '{name}'")
-            rejected_no_poster += 1
-            continue
-        image_url = stored_url
+            if poster_optional:
+                image_url = ""  # site shows its Sports photo instead
+            else:
+                print(f"  Rejected (no real poster): '{name}'")
+                rejected_no_poster += 1
+                continue
+        else:
+            # Check the poster is flyer-sized and keep a permanent copy of it.
+            stored_url, poster_note = store_poster(client, image_url)
+            if not stored_url and not poster_optional:
+                print(f"  Rejected (poster is {poster_note}): '{name}'")
+                rejected_no_poster += 1
+                continue
+            image_url = stored_url or ""
 
         display_date = format_display_date(date_val, event.get("time"))
 
@@ -1157,6 +1161,77 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
     return inserted, skipped
 
 
+KENYA_SPORTS_QUERIES = [
+    "FKF Premier League Kenya fixtures this week",
+    "Harambee Stars next match date venue",
+    "Kenya Women's Premier League fixtures this week",
+    "Kenya rugby Kenya Cup fixtures this weekend",
+    "Kenya basketball volleyball league matches this weekend",
+    "marathon fun run cycling race Kenya {months}",
+    "Kenya athletics meeting cross country {months}",
+]
+
+
+def search_kenya_sports() -> list[dict]:
+    """Kenyan matches and sports events that no free sports API covers
+    (FKF Premier League, Harambee Stars, rugby, races...). The big European
+    leagues come from football-data.org instead (scripts/sports_sync.py)."""
+    scraper = EventScraper(city="Nairobi", country="Kenya")
+    months = f"{scraper.today.strftime('%B')} {(scraper.today + timedelta(days=31)).strftime('%B %Y')}"
+    found: list[dict] = []
+    seen: set[str] = set()
+    for q in KENYA_SPORTS_QUERIES:
+        query = q.format(months=months)
+        prompt = f"""
+Search Google for real upcoming sports fixtures and sports events in Kenya.
+Today is {scraper.current_date}. Only include ones between {scraper.current_date} and {scraper.end_date}.
+
+Search query to use: "{query}"
+
+For each match or sports event found, return a JSON object with:
+- name: for a match "Home Team vs Away Team" plus the competition in brackets, e.g. "Gor Mahia vs AFC Leopards (FKF Premier League)"; otherwise the event title
+- date: YYYY-MM-DD
+- time: kick-off/start time (24h or with AM/PM) or null
+- location: stadium/venue and town in Kenya
+- cost: ticket price e.g. "KES 200", "Free", or "TBD"
+- description: one sentence about the match/event
+- category: Sports
+- ticket_url: official link for tickets or details, or null
+- image_url: the official matchday poster or event flyer URL if one is published, else null
+
+IMPORTANT:
+- Only matches/events in Kenya with a confirmed date. Do NOT guess fixtures or invent dates.
+- Never return scores or results — only upcoming fixtures.
+- image_url must be an official poster, never a club logo, profile picture or avatar.
+Return a JSON array only. No markdown. Return [] if none found.
+"""
+        try:
+            raw, _ = generate_with_search(prompt)
+            raw = re.sub(r"^```(?:json)?", "", raw.strip()).rstrip("```").strip()
+            if not raw or raw == "[]":
+                continue
+            for event in json.loads(raw):
+                if not scraper._is_valid_date(event.get("date")):
+                    continue
+                key = re.sub(r"\s+", " ", event.get("name", "")).strip().lower()
+                if not key or key in seen:
+                    continue
+                seen.add(key)
+                event["category"] = "Sports"
+                event["kenya_sports"] = True
+                event["source"] = "Gemini Google Search (Kenya sports)"
+                event["city"] = "Kenya"
+                event["country"] = "Kenya"
+                event["scraped_at"] = datetime.now().isoformat()
+                found.append(event)
+            time.sleep(3)
+        except json.JSONDecodeError:
+            print(f"  Sports search JSON parse error: {query[:50]}")
+        except Exception as e:
+            print(f"  Sports search failed: {e}")
+    return found
+
+
 def main():
     cities = parse_cities()
     all_events: list[dict] = []
@@ -1177,6 +1252,14 @@ def main():
             print(f"   {len(city_events)} events collected from {city}")
         except Exception as e:
             print(f"   Failed to scrape {city}: {e}")
+
+    print("\n>> Searching Kenyan sports fixtures (FKF PL, Harambee Stars, rugby, races)")
+    try:
+        sports = search_kenya_sports()
+        all_events.extend(sports)
+        print(f"   {len(sports)} Kenyan sports fixtures/events collected")
+    except Exception as e:
+        print(f"   Kenyan sports search failed: {e}")
 
     events = deduplicate_global(all_events)
 

@@ -2,8 +2,9 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
+import { cleanEventDate, eventImage, isFreeOwnEvent, onEventImageError, priceLabel } from "@/lib/event-display";
 import { useEventSocial } from "@/lib/event-social";
+import { isUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { LikeButton, GoingCount, WhatsAppButton } from "@/components/EventSocial";
 
 type Event = {
@@ -27,17 +28,20 @@ const tagColors: Record<string, string> = {
   Art: "bg-pink-400 text-white",
   Comedy: "bg-yellow-400 text-black",
   Networking: "bg-purple-400 text-white",
+  Family: "bg-teal-500 text-white",
+  Education: "bg-indigo-500 text-white",
+  Travel: "bg-sky-500 text-white",
 };
 
 const categories = [
-  { name: "Music & Concerts", emoji: "🎵", desc: "Live shows & festivals", color: "hover:border-red-600" },
-  { name: "Tech & Hackathons", emoji: "💻", desc: "Meetups & build days", color: "hover:border-green-600" },
-  { name: "Food & Drinks", emoji: "🍔", desc: "Tastings & food fests", color: "hover:border-orange-400" },
-  { name: "Sports & Fitness", emoji: "⚽", desc: "Games, runs & matches", color: "hover:border-blue-400" },
-  { name: "Art & Culture", emoji: "🎨", desc: "Exhibitions & heritage", color: "hover:border-pink-400" },
-  { name: "Comedy & Theatre", emoji: "🎭", desc: "Stand-up & stage plays", color: "hover:border-yellow-400" },
-  { name: "Family & Kids", emoji: "👨‍👩‍👧", desc: "Fun for all ages", color: "hover:border-green-600" },
-  { name: "Education", emoji: "📚", desc: "Workshops & talks", color: "hover:border-red-600" },
+  { name: "Music & Concerts", tag: "Music", emoji: "🎵", desc: "Live shows & festivals", color: "hover:border-red-600" },
+  { name: "Tech & Hackathons", tag: "Tech", emoji: "💻", desc: "Meetups & build days", color: "hover:border-green-600" },
+  { name: "Food & Drinks", tag: "Food", emoji: "🍔", desc: "Tastings & food fests", color: "hover:border-orange-400" },
+  { name: "Sports & Fitness", tag: "Sports", emoji: "⚽", desc: "Games, runs & matches", color: "hover:border-blue-400" },
+  { name: "Art & Culture", tag: "Art", emoji: "🎨", desc: "Exhibitions & heritage", color: "hover:border-pink-400" },
+  { name: "Comedy & Theatre", tag: "Comedy", emoji: "🎭", desc: "Stand-up & stage plays", color: "hover:border-yellow-400" },
+  { name: "Family & Kids", tag: "Family", emoji: "👨‍👩‍👧", desc: "Fun for all ages", color: "hover:border-green-600" },
+  { name: "Education", tag: "Education", emoji: "📚", desc: "Workshops & talks", color: "hover:border-red-600" },
 ];
 
 export default function Home() {
@@ -52,11 +56,12 @@ export default function Home() {
         .select("*")
         .eq("status", "approved")
         .order("created_at", { ascending: false })
-        .limit(6);
+        .limit(200);
       if (error) {
         console.error("Error:", error);
       } else {
-        setEvents(data || []);
+        // Soonest upcoming events first.
+        setEvents(sortByEventDate((data || []).filter((e) => isUpcoming(e.date))).slice(0, 6));
       }
       setLoading(false);
     }
@@ -116,7 +121,7 @@ export default function Home() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {categories.map((cat) => (
               <Link
-                href="/events"
+                href={"/events?category=" + cat.tag}
                 key={cat.name}
                 className={"border border-gray-200 rounded-2xl p-5 hover:bg-gray-50 transition group bg-gray-50 " + cat.color}>
                 <span className="text-3xl mb-3 block">{cat.emoji}</span>
@@ -164,7 +169,7 @@ export default function Home() {
                     <span className={"absolute top-3 left-3 text-xs font-bold px-3 py-1 rounded-full " + (tagColors[event.tag] || "bg-gray-400 text-black")}>
                       {event.tag}
                     </span>
-                    {event.price === 0 && (
+                    {isFreeOwnEvent(event) && (
                       <span className="absolute top-3 right-3 text-xs font-bold bg-red-600 text-white px-3 py-1 rounded-full">
                         Free
                       </span>
@@ -194,7 +199,7 @@ export default function Home() {
                     </div>
                     <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                       <span className="text-sm font-bold text-red-600">
-                        {event.price === 0 ? "Free" : "KES " + event.price.toLocaleString()}
+                        {priceLabel(event)}
                       </span>
                       {event.ticket_url && /^https?:\/\//i.test(event.ticket_url) ? (
                         <a

@@ -1,9 +1,11 @@
 "use client";
-import { useState, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
+import { cleanEventDate, eventImage, onEventImageError, priceLabel } from "@/lib/event-display";
 import { useEventSocial } from "@/lib/event-social";
+import { isUpcoming, parseEventDate, sortByEventDate } from "@/lib/event-dates";
 import { LikeButton, GoingCount, WhatsAppButton } from "@/components/EventSocial";
 
 type Event = {
@@ -18,7 +20,7 @@ type Event = {
   status: string;
 };
 
-const categories = ["All", "Music", "Tech", "Food", "Sports", "Art", "Comedy", "Networking"];
+const categories = ["All", "Music", "Tech", "Food", "Sports", "Art", "Comedy", "Networking", "Family", "Education", "Travel"];
 const areas = ["All Areas", "Nairobi", "Mombasa", "Kisumu", "Eldoret", "Nakuru", "Machakos"];
 const timeFilters = ["Any Time", "Today", "This Weekend", "Next Week"];
 
@@ -30,27 +32,10 @@ const tagColors: Record<string, string> = {
   Art: "bg-pink-400 text-white",
   Comedy: "bg-yellow-400 text-black",
   Networking: "bg-purple-400 text-white",
+  Family: "bg-teal-500 text-white",
+  Education: "bg-indigo-500 text-white",
+  Travel: "bg-sky-500 text-white",
 };
-
-const MONTHS: Record<string, number> = {
-  Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
-  Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
-};
-
-function parseEventDate(dateStr: string): Date | null {
-  const match = dateStr.match(/([A-Za-z]{3})\s+(\d{1,2})/);
-  if (!match) return null;
-  const month = MONTHS[match[1]];
-  const day = parseInt(match[2]);
-  if (month === undefined || isNaN(day)) return null;
-  const now = new Date();
-  let year = now.getFullYear();
-  const candidate = new Date(year, month, day);
-  if (candidate.getTime() < now.getTime() - 1000 * 60 * 60 * 24 * 180) {
-    year += 1;
-  }
-  return new Date(year, month, day);
-}
 
 function matchesTimeFilter(dateStr: string, filter: string): boolean {
   if (filter === "Any Time") return true;
@@ -80,10 +65,14 @@ function matchesTimeFilter(dateStr: string, filter: string): boolean {
   return true;
 }
 
-export default function EventsPage() {
+function EventsPageContent() {
+  const searchParams = useSearchParams();
+  const linkedCategory = searchParams.get("category");
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState(
+    linkedCategory && categories.includes(linkedCategory) ? linkedCategory : "All"
+  );
   const [activeArea, setActiveArea] = useState("All Areas");
   const [activeTime, setActiveTime] = useState("Any Time");
   const [search, setSearch] = useState("");
@@ -100,7 +89,8 @@ export default function EventsPage() {
       if (error) {
         console.error("Error:", error);
       } else {
-        setEvents(data || []);
+        // Hide events that are over and show the soonest first.
+        setEvents(sortByEventDate((data || []).filter((e) => isUpcoming(e.date))));
       }
       setLoading(false);
     }
@@ -242,7 +232,7 @@ export default function EventsPage() {
                     {event.tag}
                   </span>
                   <span className="absolute top-3 right-3 text-xs font-bold bg-white/90 backdrop-blur-sm text-red-600 px-3 py-1.5 rounded-full border border-red-600/30">
-                    {event.price === 0 ? "Free Entry" : "KES " + event.price.toLocaleString()}
+                    {priceLabel(event, "Free Entry")}
                   </span>
                   <div className="absolute bottom-3 left-3 right-3">
                     <h3 className="font-bold text-white text-base leading-snug drop-shadow-lg line-clamp-2">
@@ -289,5 +279,15 @@ export default function EventsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+// useSearchParams (for links like /events?category=Music) needs a Suspense
+// boundary in this version of Next.js.
+export default function EventsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-white" />}>
+      <EventsPageContent />
+    </Suspense>
   );
 }

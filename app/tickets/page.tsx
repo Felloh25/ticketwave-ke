@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { TicketQr, formatTicketCode } from "@/components/TicketQr";
+import { isUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
 
 // Online payments are switched off for now (see payments-disabled/README.md).
@@ -31,6 +32,9 @@ const tagColors: Record<string, string> = {
   Art: "bg-pink-400 text-white",
   Comedy: "bg-yellow-400 text-black",
   Networking: "bg-purple-400 text-white",
+  Family: "bg-teal-500 text-white",
+  Education: "bg-indigo-500 text-white",
+  Travel: "bg-sky-500 text-white",
 };
 
 function isBookable(event: Event) {
@@ -67,8 +71,8 @@ function TicketsPageContent() {
       } else {
         // Scraped events and events with their own ticket link are sold by
         // their organisers elsewhere — they're never booked through us.
-        const list: Event[] = (data || []).filter(
-          (e) => e.source !== "scraped" && !e.ticket_url
+        const list: Event[] = sortByEventDate(
+          (data || []).filter((e) => e.source !== "scraped" && !e.ticket_url && isUpcoming(e.date))
         );
         setEvents(list);
 

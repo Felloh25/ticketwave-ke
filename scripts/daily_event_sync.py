@@ -270,7 +270,7 @@ For each event found, return a JSON object with:
 - location: venue name and area in {self.city}
 - cost: price in local currency of {self.country} e.g. "KES 1500", or "Free", or "TBD"
 - description: one compelling sentence about the event
-- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Other
+- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Travel | Family | Education | Other
 - vibe: Casual | Party | Educational | Networking | Creative | Active
 - age_group: "18+" | "21+" | "All ages" | "Students"
 - ticket_url: direct URL to buy tickets or RSVP, or null
@@ -434,7 +434,7 @@ Return a single JSON object with:
 - description: 2-3 compelling sentences — what happens, who performs/speaks, why attend
 - highlights: list of 2-4 bullet strings — performers, speakers, activities, special features
 - organizer: name of the organizer or promoter
-- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Other
+- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Travel | Family | Education | Other
 - vibe: Casual | Party | Educational | Networking | Creative | Active
 - age_group: "18+" | "21+" | "All ages" | "Students"
 - ticket_url: the direct URL to buy tickets or RSVP (use "{url}" if this page is the ticket page)
@@ -505,7 +505,7 @@ For each real event found, return a JSON object with:
 - location: venue name and area in {self.city}
 - cost: price in local currency of {self.country}, or "Free", or "TBD"
 - description: one compelling sentence about the event
-- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Other
+- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Travel | Family | Education | Other
 - vibe: Casual | Party | Educational | Networking | Creative | Active
 - age_group: "18+" | "21+" | "All ages" | "Students"
 - ticket_url: direct link to event/tickets from POST LINKS (not a profile URL). null if not found.
@@ -588,7 +588,7 @@ For each event extract a JSON object with:
 - location: venue name and area
 - cost: price in local currency of {self.country} e.g. "KES 500", or "Free", or "TBD"
 - description: one sentence on why it is worth attending
-- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Other
+- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Travel | Family | Education | Other
 - vibe: Casual | Party | Educational | Networking | Creative | Active
 - age_group: "18+" | "21+" | "All ages" | "Students"
 - ticket_url: the SPECIFIC event page URL from PAGE LINKS — must start with https, must not be a listing homepage. null if not found.
@@ -775,6 +775,9 @@ CATEGORY_MAP = {
     "Sports": "Sports",
     "Nightlife": "Music",
     "Comedy": "Comedy",
+    "Travel": "Travel",
+    "Family": "Family",
+    "Education": "Education",
     "Other": "Networking",
 }
 

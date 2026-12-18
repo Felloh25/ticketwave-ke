@@ -23,6 +23,9 @@ const tagColors: Record<string, string> = {
   Art: "bg-pink-400 text-white",
   Comedy: "bg-yellow-400 text-black",
   Networking: "bg-purple-400 text-white",
+  Family: "bg-teal-500 text-white",
+  Education: "bg-indigo-500 text-white",
+  Travel: "bg-sky-500 text-white",
 };
 
 export default function GalleryPage() {

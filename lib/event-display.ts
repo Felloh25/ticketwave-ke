@@ -5,9 +5,23 @@
 // card just shows the day.
 export function cleanEventDate(date: string | null | undefined): string {
   if (!date) return "";
-  return date
+  const cleaned = date
     .replace(/\s*-\s*(null|undefined|none|n\/a|tba|tbc)?\s*$/i, "")
     .trim();
+  // Show every time the same way: "22:00" and "10:00 PM" both become "10:00 PM",
+  // "07:00 PM" becomes "7:00 PM".
+  return cleaned.replace(/ - (\d{1,2}):(\d{2})(\s*[AaPp][Mm])?$/, (_m, h: string, min: string, ap?: string) => {
+    let hour = parseInt(h, 10);
+    let suffix = ap ? ap.trim().toUpperCase() : "";
+    if (!suffix) {
+      if (hour > 23) return " - " + h + ":" + min;
+      suffix = hour >= 12 ? "PM" : "AM";
+      hour = hour % 12 || 12;
+    } else {
+      hour = hour % 12 || 12;
+    }
+    return ` - ${hour}:${min} ${suffix}`;
+  });
 }
 
 // Stock photo per category, used when an event's own poster fails to load
@@ -39,4 +53,22 @@ export function onEventImageError(tag: string | null | undefined) {
     img.dataset.fallback = "1";
     img.src = fallbackImage(tag);
   };
+}
+
+type Priced = { price: number; source?: string | null; ticket_url?: string | null };
+
+/** Events listed from other organisers (scraped) can't be booked here. */
+export function isExternalEvent(e: Priced): boolean {
+  return e.source === "scraped" || Boolean(e.ticket_url);
+}
+
+/** Only our own free events say "Free". A scraped event with price 0 just
+ *  means the scraper couldn't find a price. */
+export function priceLabel(e: Priced, freeText = "Free"): string {
+  if (e.price > 0) return "KES " + e.price.toLocaleString();
+  return e.source === "scraped" ? "See organiser" : freeText;
+}
+
+export function isFreeOwnEvent(e: Priced): boolean {
+  return e.price === 0 && e.source !== "scraped";
 }

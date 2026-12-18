@@ -102,6 +102,9 @@ function plannerTypeToTag(type: string): string {
   if (t.startsWith("sports")) return "Sports";
   if (t.startsWith("art")) return "Art";
   if (t.startsWith("comedy")) return "Comedy";
+  if (t.startsWith("education")) return "Education";
+  if (t.startsWith("family")) return "Family";
+  if (t.startsWith("travel")) return "Travel";
   return "Networking";
 }
 
@@ -238,6 +241,11 @@ export default function AdminPage() {
           <p className="text-gray-500 text-xs mt-0.5">TicketWave KE — Management Panel</p>
         </div>
         <div className="flex items-center gap-2">
+        <Link
+          href="/admin/duplicates"
+          className="text-xs border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-full hover:bg-gray-50 transition">
+          🧹 Find duplicates
+        </Link>
         <Link
           href="/admin/checkin"
           className="text-xs bg-red-600 text-white font-bold px-4 py-2 rounded-full hover:bg-red-700 transition">

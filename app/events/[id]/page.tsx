@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
+import { cleanEventDate, eventImage, onEventImageError, priceLabel } from "@/lib/event-display";
 import { whatsappShareUrl } from "@/lib/event-social";
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -36,6 +36,9 @@ const tagColors: Record<string, string> = {
   Art: "bg-pink-400 text-white",
   Comedy: "bg-yellow-400 text-black",
   Networking: "bg-purple-400 text-white",
+  Family: "bg-teal-500 text-white",
+  Education: "bg-indigo-500 text-white",
+  Travel: "bg-sky-500 text-white",
 };
 
 function getVisitorId() {
@@ -232,7 +235,7 @@ export default function EventDetailPage() {
             {event.tag}
           </span>
           <span className="absolute top-4 right-4 text-sm font-bold bg-white/90 backdrop-blur-sm text-red-600 px-4 py-2 rounded-full border border-red-600/30">
-            {event.price === 0 ? "Free Entry" : "KES " + event.price.toLocaleString()}
+            {priceLabel(event, "Free Entry")}
           </span>
         </div>
 

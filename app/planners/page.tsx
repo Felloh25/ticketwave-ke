@@ -355,6 +355,8 @@ export default function PlannersPage() {
                     <option>Comedy & Theatre</option>
                     <option>Networking</option>
                     <option>Education</option>
+                    <option>Family & Kids</option>
+                    <option>Travel & Tours</option>
                     <option>Other</option>
                   </select>
                 </div>

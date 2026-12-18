@@ -3,8 +3,8 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { fetchRecentMatches, toRow } from "@/lib/football-data";
 
 // POST /api/sports/live — called by the Sports page while a match is being
-// played. Refreshes today's scores from football-data.org, but at most once
-// every 5 minutes for everyone (one API request each time).
+// played. Refreshes scores from football-data.org for the leagues with a
+// match on (usually 1–3 requests), at most once every 5 minutes for everyone.
 
 const MIN_GAP_MS = 5 * 60 * 1000;
 const LIVE_WINDOW_MS = 150 * 60 * 1000; // a match lasts ~2 hours incl. half-time
@@ -19,7 +19,7 @@ export async function POST() {
   // Anything kicking off soon or possibly still being played?
   const { data: live } = await db
     .from("sports_matches")
-    .select("id, updated_at")
+    .select("id, updated_at, competition_code")
     .neq("status", "FINISHED")
     .gte("kickoff_at", new Date(now - LIVE_WINDOW_MS).toISOString())
     .lte("kickoff_at", new Date(now + 10 * 60 * 1000).toISOString());
@@ -33,7 +33,8 @@ export async function POST() {
 
   try {
     const nowIso = new Date(now).toISOString();
-    const rows = (await fetchRecentMatches(token))
+    const codes = [...new Set(live.map((m: { competition_code: string }) => m.competition_code))];
+    const rows = (await fetchRecentMatches(token, codes))
       .map((m) => toRow(m, nowIso))
       .filter((r): r is NonNullable<typeof r> => r !== null);
     if (rows.length) await db.from("sports_matches").upsert(rows, { onConflict: "id" });

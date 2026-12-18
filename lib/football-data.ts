@@ -37,16 +37,21 @@ export function toRow(m: FdMatch, nowIso: string) {
   };
 }
 
-/** One request: every match yesterday→today (UTC) in our competitions. */
-export async function fetchRecentMatches(token: string): Promise<FdMatch[]> {
-  const today = new Date();
-  const yesterday = new Date(today.getTime() - 86400000);
-  const d = (x: Date) => x.toISOString().slice(0, 10);
-  const url =
-    `https://api.football-data.org/v4/matches?competitions=${COMPETITIONS.join(",")}` +
-    `&dateFrom=${d(yesterday)}&dateTo=${d(today)}`;
-  const res = await fetch(url, { headers: { "X-Auth-Token": token }, cache: "no-store" });
-  if (!res.ok) throw new Error(`football-data ${res.status}`);
-  const json = await res.json();
-  return json.matches || [];
+/** Matches from yesterday to tomorrow (UTC) for the given competitions,
+ *  using the same per-competition endpoint as scripts/sports_sync.py. */
+export async function fetchRecentMatches(token: string, codes: string[]): Promise<FdMatch[]> {
+  const now = Date.now();
+  const d = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const from = d(now - 86400000), to = d(now + 86400000);
+  const out: FdMatch[] = [];
+  for (const code of codes.filter((c) => COMPETITIONS.includes(c))) {
+    const res = await fetch(
+      `https://api.football-data.org/v4/competitions/${code}/matches?dateFrom=${from}&dateTo=${to}`,
+      { headers: { "X-Auth-Token": token }, cache: "no-store" }
+    );
+    if (!res.ok) throw new Error(`football-data ${code} ${res.status}`);
+    const json = await res.json();
+    out.push(...(json.matches || []));
+  }
+  return out;
 }

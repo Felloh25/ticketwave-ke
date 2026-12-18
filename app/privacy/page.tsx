@@ -30,8 +30,8 @@ export default function PrivacyPage() {
             <p>We use the information we collect to:</p>
             <ul className="list-disc list-inside mt-2 flex flex-col gap-1">
               <li>Process ticket purchases and send confirmations</li>
-              <li>Communicate with you about your orders, account, or events you've shown interest in</li>
-              <li>Verify M-Pesa payments through Safaricom's Daraja platform</li>
+              <li>Communicate with you about your orders, account, or events you&apos;ve shown interest in</li>
+              <li>Verify M-Pesa payments through Safaricom&apos;s Daraja platform</li>
               <li>Improve our platform and the events we recommend to you</li>
               <li>Respond to support requests submitted through our contact form</li>
             </ul>
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-white font-semibold text-lg mb-2">3. Payment Information</h2>
             <p>
-              Payments made via M-Pesa are processed directly through Safaricom's Daraja API. We do not
+              Payments made via M-Pesa are processed directly through Safaricom&apos;s Daraja API. We do not
               store your M-Pesa PIN or full financial account details — we only retain transaction references
               (such as the M-Pesa receipt number) needed to confirm your order.
             </p>
@@ -77,7 +77,7 @@ export default function PrivacyPage() {
             <h2 className="text-white font-semibold text-lg mb-2">7. Changes to This Policy</h2>
             <p>
               We may update this Privacy Policy from time to time. Significant changes will be reflected by
-              updating the "Last updated" date at the top of this page.
+              updating the &quot;Last updated&quot; date at the top of this page.
             </p>
           </section>
 

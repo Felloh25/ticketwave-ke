@@ -24,6 +24,7 @@ type Order = {
   email: string;
   phone: string;
   payment_method: string;
+  payment_status: string | null;
   created_at: string;
 };
 
@@ -89,15 +90,49 @@ const fallbackImages: Record<string, string[]> = {
   ],
 };
 
+// The planner form uses longer labels ("Music & Concert") than the tags the
+// rest of the site filters and colours by ("Music").
+function plannerTypeToTag(type: string): string {
+  const t = (type || "").toLowerCase();
+  if (t.startsWith("music")) return "Music";
+  if (t.startsWith("tech")) return "Tech";
+  if (t.startsWith("food")) return "Food";
+  if (t.startsWith("sports")) return "Sports";
+  if (t.startsWith("art")) return "Art";
+  if (t.startsWith("comedy")) return "Comedy";
+  return "Networking";
+}
+
+// Planner dates arrive as "2026-12-20T18:00" (datetime-local). Convert to the
+// "Sun, Dec 20 - 6:00 PM" style the scraper uses, which the events filters
+// and the cleanup cron know how to parse.
+function formatPlannerDate(value: string): string {
+  const d = new Date(value);
+  if (!value || isNaN(d.getTime())) return value;
+  const day = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "2-digit" });
+  if (!value.includes("T")) return day;
+  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return `${day} - ${time}`;
+}
+
 function getFallbackImage(tag: string): string {
   const options = fallbackImages[tag] || fallbackImages["Networking"];
   return options[Math.floor(Math.random() * options.length)];
 }
 
+function orderStatusBadge(status: string | null) {
+  if (status === "failed") {
+    return <span className="text-xs bg-red-400/20 text-red-400 px-2 py-0.5 rounded-full">failed</span>;
+  }
+  if (status === "pending") {
+    return <span className="text-xs bg-yellow-400/20 text-yellow-400 px-2 py-0.5 rounded-full">pending</span>;
+  }
+  return <span className="text-xs bg-green-400/20 text-green-400 px-2 py-0.5 rounded-full">confirmed</span>;
+}
+
+// Access control: proxy.ts only lets logged-in users with
+// app_metadata.role === "admin" reach this page.
 export default function AdminPage() {
-  const [password, setPassword] = useState("");
-  const [authed, setAuthed] = useState(false);
-  const [authLoading, setAuthLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("events");
   const [events, setEvents] = useState<Event[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -106,10 +141,8 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (authed) {
-      fetchAll();
-    }
-  }, [authed]);
+    fetchAll();
+  }, []);
 
   async function fetchAll() {
     setLoading(true);
@@ -124,22 +157,6 @@ export default function AdminPage() {
     setApplications(appsRes.data || []);
     setMessages(msgsRes.data || []);
     setLoading(false);
-  }
-
-  async function handleLogin() {
-    setAuthLoading(true);
-    const res = await fetch("/api/admin-auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
-    });
-    const data = await res.json();
-    if (data.success) {
-      setAuthed(true);
-    } else {
-      alert("Wrong password!");
-    }
-    setAuthLoading(false);
   }
 
   async function updateEventStatus(id: number, status: string) {
@@ -162,16 +179,20 @@ export default function AdminPage() {
         if (existing && existing.length > 0) {
           alert("An event with this title already exists and is approved. Skipping duplicate creation.");
         } else {
-          await supabase.from("events").insert([{
+          const tag = plannerTypeToTag(app.event_type);
+          const { error } = await supabase.from("events").insert([{
             title: app.event_name,
             description: app.description,
-            date: app.event_date,
+            date: formatPlannerDate(app.event_date),
             location: app.event_location,
             price: app.event_price || 0,
-            tag: app.event_type,
-            image_url: app.event_image || getFallbackImage(app.event_type),
+            tag,
+            image_url: app.event_image || getFallbackImage(tag),
             status: "approved",
           }]);
+          if (error) {
+            alert("Application approved, but publishing the event failed: " + error.message);
+          }
         }
       }
     }
@@ -193,32 +214,6 @@ export default function AdminPage() {
     });
   }
 
-  if (!authed) {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center px-6">
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-10 w-full max-w-sm text-center">
-          <span className="text-4xl mb-4 block">🔐</span>
-          <h1 className="text-white font-bold text-xl mb-2">Admin Access</h1>
-          <p className="text-gray-500 text-sm mb-6">Enter your admin password to continue</p>
-          <input
-            type="password"
-            placeholder="Enter password..."
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleLogin()}
-            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-green-400/50 transition mb-4"
-          />
-          <button
-            onClick={handleLogin}
-            disabled={authLoading}
-            className="bg-green-400 text-black px-8 py-3 rounded-full text-sm font-bold hover:bg-green-300 transition w-full disabled:opacity-50">
-            {authLoading ? "Checking..." : "Login"}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   const tabs = [
     { id: "events", label: "Events", count: events.length },
     { id: "orders", label: "Orders", count: orders.length },
@@ -226,7 +221,9 @@ export default function AdminPage() {
     { id: "messages", label: "Messages", count: messages.length },
   ];
 
-  const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
+  const confirmedOrders = orders.filter((o) => (o.payment_status ?? "completed") === "completed");
+  const ticketsBooked = confirmedOrders.reduce((sum, o) => sum + (o.quantity || 0), 0);
+  const unconfirmedOrders = orders.length - confirmedOrders.length;
   const pendingEvents = events.filter((e) => e.status === "pending").length;
   const pendingApps = applications.filter((a) => a.status === "pending").length;
 
@@ -239,7 +236,10 @@ export default function AdminPage() {
           <p className="text-gray-500 text-xs mt-0.5">TicketWave KE — Management Panel</p>
         </div>
         <button
-          onClick={() => setAuthed(false)}
+          onClick={async () => {
+            await supabase.auth.signOut();
+            window.location.href = "/";
+          }}
           className="text-xs text-gray-500 border border-white/10 px-4 py-2 rounded-full hover:border-white/20 transition">
           Logout
         </button>
@@ -258,13 +258,16 @@ export default function AdminPage() {
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
             <p className="text-gray-500 text-xs mb-1">Total Orders</p>
             <p className="text-2xl font-bold text-white">{orders.length}</p>
-            <p className="text-xs text-green-400 mt-1">All confirmed</p>
+            {unconfirmedOrders > 0 ? (
+              <p className="text-xs text-yellow-400 mt-1">{unconfirmedOrders} pending / failed</p>
+            ) : (
+              <p className="text-xs text-green-400 mt-1">All confirmed</p>
+            )}
           </div>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-            <p className="text-gray-500 text-xs mb-1">Total Revenue</p>
-            <p className="text-2xl font-bold text-green-400">
-              KES {totalRevenue.toLocaleString()}
-            </p>
+            <p className="text-gray-500 text-xs mb-1">Tickets Booked</p>
+            <p className="text-2xl font-bold text-green-400">{ticketsBooked}</p>
+            <p className="text-xs text-gray-500 mt-1">Confirmed orders only</p>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
             <p className="text-gray-500 text-xs mb-1">Applications</p>
@@ -388,9 +391,7 @@ export default function AdminPage() {
                     <p className="text-green-400 font-bold text-sm">
                       {order.total === 0 ? "Free" : "KES " + order.total.toLocaleString()}
                     </p>
-                    <span className="text-xs bg-green-400/20 text-green-400 px-2 py-0.5 rounded-full">
-                      confirmed
-                    </span>
+                    {orderStatusBadge(order.payment_status)}
                   </div>
                 </div>
               </div>

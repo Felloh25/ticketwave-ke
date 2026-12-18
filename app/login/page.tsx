@@ -35,7 +35,11 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/events");
+    // Send the user back to the page that asked them to log in (set by
+    // proxy.ts). Only same-site paths are allowed, to avoid open redirects.
+    const from = new URLSearchParams(window.location.search).get("redirectedFrom");
+    const safeFrom = from && from.startsWith("/") && !from.startsWith("//") ? from : "/events";
+    router.push(safeFrom);
   }
 
   async function handleGoogleLogin() {

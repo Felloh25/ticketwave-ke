@@ -35,10 +35,10 @@ export default function TermsPage() {
           <section>
             <h2 className="text-white font-semibold text-lg mb-2">3. Refunds and Cancellations</h2>
             <p>
-              Refund eligibility depends on the individual event organizer's policy. If an event is
+              Refund eligibility depends on the individual event organizer&apos;s policy. If an event is
               cancelled or rescheduled by the organizer, TicketWave KE will make reasonable efforts to
               notify ticket holders and assist with the refund process where applicable. TicketWave KE is
-              not responsible for losses resulting from an organizer's decision to cancel or change an event.
+              not responsible for losses resulting from an organizer&apos;s decision to cancel or change an event.
             </p>
           </section>
 
@@ -65,16 +65,16 @@ export default function TermsPage() {
             <p>You agree not to:</p>
             <ul className="list-disc list-inside mt-2 flex flex-col gap-1">
               <li>Use the platform for any unlawful purpose</li>
-              <li>Attempt to interfere with or disrupt the platform's security or functionality</li>
+              <li>Attempt to interfere with or disrupt the platform&apos;s security or functionality</li>
               <li>Submit false, misleading, or fraudulent event listings</li>
-              <li>Resell tickets in violation of an event organizer's stated policy</li>
+              <li>Resell tickets in violation of an event organizer&apos;s stated policy</li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-white font-semibold text-lg mb-2">7. Limitation of Liability</h2>
             <p>
-              TicketWave KE is provided "as is." We do our best to keep the platform accurate and available,
+              TicketWave KE is provided &quot;as is.&quot; We do our best to keep the platform accurate and available,
               but we are not liable for indirect or consequential damages arising from your use of the
               platform, including issues caused by third-party services such as Safaricom M-Pesa or Google
               sign-in.

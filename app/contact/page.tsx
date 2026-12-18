@@ -168,7 +168,7 @@ export default function ContactPage() {
                     <input
                       required
                       type="email"
-                      placeholder="mrfelloh254@gmail.com"
+                      placeholder="you@example.com"
                       value={form.email}
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
                       className={inputClass}
@@ -222,13 +222,13 @@ export default function ContactPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
               {
-                q: "How do I buy a ticket?",
-                a: "Browse events, click Get Ticket, choose your ticket type and pay via M-Pesa or card.",
+                q: "How do I get a ticket?",
+                a: "Browse events and open one you like. Free events can be reserved right away; online sales for paid events are coming soon.",
                 color: "text-green-400",
               },
               {
                 q: "Can I get a refund?",
-                a: "Refunds are available up to 48 hours before the event starts. Contact us to request one.",
+                a: "Refunds depend on each event organiser's policy. Contact us and we'll help you with your request.",
                 color: "text-purple-400",
               },
               {

@@ -4,7 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FaTiktok, FaXTwitter, FaInstagram, FaWhatsapp } from "react-icons/fa6";
+import { FaTiktok, FaXTwitter, FaInstagram, FaWhatsapp, FaTelegram } from "react-icons/fa6";
 import { supabase } from "@/lib/supabase";
 
 const geistSans = Geist({
@@ -21,7 +21,7 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/events", label: "Events" },
   { href: "/gallery", label: "Gallery" },
-  { href: "/planners", label: "For Planners" },
+  { href: "/planners", label: "Planners" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -70,9 +70,13 @@ export default function RootLayout({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
+  // Close the mobile menu after navigating (adjusting state during render
+  // when the path changes, instead of in an effect).
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
     setMenuOpen(false);
-  }, [pathname]);
+  }
 
   const closeWelcome = () => {
     localStorage.setItem("ticketwave-welcome", "true");
@@ -224,7 +228,7 @@ export default function RootLayout({
                   </span>
                 </div>
                 <p className="text-sm leading-relaxed text-gray-500 max-w-xs mb-6">
-                  Kenya's modern event ticketing platform. Discover events, book tickets securely, and create unforgettable memories — for every age, across all 47 counties.
+                  Kenya&apos;s modern events platform. Discover events, reserve your spot, and create unforgettable memories — for every age, across counties.
                 </p>
                 <div className="flex gap-3">
                   {[
@@ -232,6 +236,7 @@ export default function RootLayout({
                     { Icon: FaXTwitter, label: "Twitter" },
                     { Icon: FaInstagram, label: "Instagram" },
                     { Icon: FaWhatsapp, label: "WhatsApp" },
+                    { Icon: FaTelegram, label: "Telegram" },
                   ].map(({ Icon, label }) => (
                     
                      <a key={label}

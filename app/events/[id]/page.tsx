@@ -13,6 +13,8 @@ type Event = {
   price: number;
   tag: string;
   image_url: string;
+  ticket_url: string | null;
+  source: string | null;
 };
 
 type Review = {
@@ -58,7 +60,14 @@ export default function EventDetailPage() {
 
   useEffect(() => {
     async function fetchAll() {
-      const { data: eventData } = await supabase.from("events").select("*").eq("id", params.id).single();
+      // Only approved events are public — pending/rejected ones stay hidden
+      // even if someone guesses the ID.
+      const { data: eventData } = await supabase
+        .from("events")
+        .select("*")
+        .eq("id", params.id)
+        .eq("status", "approved")
+        .maybeSingle();
       setEvent(eventData);
 
       if (eventData) {
@@ -80,7 +89,7 @@ export default function EventDetailPage() {
       const newCounts = { like: 0, dislike: 0, going: 0, remind: 0 };
       const visitorId = getVisitorId();
       const mine = new Set<string>();
-      (reactionsData || []).forEach((r: any) => {
+      (reactionsData || []).forEach((r: { reaction_type: string; visitor_id: string }) => {
         newCounts[r.reaction_type as keyof typeof newCounts]++;
         if (r.visitor_id === visitorId) mine.add(r.reaction_type);
       });
@@ -287,11 +296,29 @@ export default function EventDetailPage() {
         {/* ACTIONS */}
         <div className="flex flex-col md:flex-row gap-3 mb-10">
           
-          <a
-            href={"/tickets?event=" + encodeURIComponent(event.title)}
-            className="flex-1 text-center bg-green-400 text-black py-4 rounded-full font-bold text-sm hover:bg-green-300 hover:scale-105 transition-all shadow-lg shadow-green-400/20">
-            Get Ticket — {event.price === 0 ? "Free" : "KES " + event.price.toLocaleString()}
-          </a>
+          {event.ticket_url && /^https?:\/\//i.test(event.ticket_url) ? (
+            <a
+              href={event.ticket_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 text-center bg-green-400 text-black py-4 rounded-full font-bold text-sm hover:bg-green-300 hover:scale-105 transition-all shadow-lg shadow-green-400/20">
+              Get Ticket from Organiser ↗
+            </a>
+          ) : event.source === "scraped" ? (
+            <span className="flex-1 text-center border border-white/10 text-gray-500 py-4 rounded-full text-sm">
+              Tickets sold by the organiser
+            </span>
+          ) : event.price === 0 ? (
+            <Link
+              href={"/tickets?id=" + event.id}
+              className="flex-1 text-center bg-green-400 text-black py-4 rounded-full font-bold text-sm hover:bg-green-300 hover:scale-105 transition-all shadow-lg shadow-green-400/20">
+              Reserve Free Ticket
+            </Link>
+          ) : (
+            <span className="flex-1 text-center border border-white/10 text-gray-400 py-4 rounded-full text-sm">
+              KES {event.price.toLocaleString()} · Online sales coming soon
+            </span>
+          )}
           <button
             onClick={handleShare}
             className="border border-white/10 text-white px-8 py-4 rounded-full text-sm font-semibold hover:bg-white/5 transition">

@@ -1,12 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-// Add any path here that should require the visitor to be logged in.
-// Currently just /admin — add more (e.g. "/account", "/my-tickets") as
-// those pages get built.
-const PROTECTED_PATHS = ["/admin"];
+// Paths that require the visitor to be logged in. /admin additionally
+// requires the "admin" role in the user's app_metadata (checked below).
+const PROTECTED_PATHS = ["/admin", "/my-tickets"];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const isProtected = PROTECTED_PATHS.some((path) =>
@@ -48,9 +47,17 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  // /admin specifically also requires the admin role, not just any login.
+  if (
+    request.nextUrl.pathname.startsWith("/admin") &&
+    user.app_metadata?.role !== "admin"
+  ) {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+
   return response;
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/my-tickets/:path*"],
 };

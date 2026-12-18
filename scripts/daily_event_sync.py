@@ -867,6 +867,14 @@ def format_display_date(date_str: str | None, time_str: str | None) -> str:
     return base
 
 
+def safe_http_url(value) -> str | None:
+    """Only keep real http(s) links — scraped text could contain javascript: URLs."""
+    url = (value or "").strip() if isinstance(value, str) else ""
+    if url.lower().startswith(("http://", "https://")):
+        return url
+    return None
+
+
 def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
     """Insert scraped events into TicketWave KE's Supabase `events` table.
 
@@ -936,6 +944,10 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
             "price": parse_price_to_kes(event.get("cost")),
             "tag": CATEGORY_MAP.get(event.get("category") or "", "Music"),
             "image_url": image_url,
+            # Marks this as another organiser's event: the website never
+            # books these itself, it links out to ticket_url when there is one.
+            "source": "scraped",
+            "ticket_url": safe_http_url(event.get("ticket_url")),
             # Auto-publishes straight away — Felix's call, since the whole
             # point of scraping is updating the site without him needing
             # to review each one. The content + poster filters above are

@@ -12,22 +12,8 @@ const benefits = [
   },
   {
     emoji: "🎟️",
-    title: "Sell Tickets Online",
-    desc: "Accept payments via M-Pesa, card and more. Get paid directly to your account.",
-    color: "border-purple-400/20 hover:border-purple-400/60",
-    accent: "text-purple-400",
-  },
-  {
-    emoji: "📊",
-    title: "Track Your Sales",
-    desc: "Real-time dashboard showing ticket sales, revenue and attendee numbers.",
-    color: "border-green-400/20 hover:border-green-400/60",
-    accent: "text-green-400",
-  },
-  {
-    emoji: "✅",
-    title: "Easy Verification",
-    desc: "Scan tickets at the gate with our mobile app. No printing needed.",
+    title: "Free Reservations",
+    desc: "Attendees can reserve spots at free events in a few taps. Online ticket sales for paid events are coming soon.",
     color: "border-purple-400/20 hover:border-purple-400/60",
     accent: "text-purple-400",
   },
@@ -50,14 +36,14 @@ const benefits = [
 const steps = [
   {
     step: "01",
-    title: "Create your account",
-    desc: "Sign up as an event planner in minutes. No setup fee required.",
+    title: "Apply below",
+    desc: "Fill in the application form with your contact details. No setup fee required.",
     color: "text-green-400",
   },
   {
     step: "02",
     title: "List your event",
-    desc: "Fill in your event details — date, venue, ticket price and description.",
+    desc: "Add your event details — date, venue, ticket price, poster and description.",
     color: "text-purple-400",
   },
   {
@@ -68,8 +54,8 @@ const steps = [
   },
   {
     step: "04",
-    title: "Start selling",
-    desc: "Your event goes live and tickets start selling. Watch the sales roll in.",
+    title: "Go live",
+    desc: "Your event appears on TicketWave KE for people across Kenya to discover.",
     color: "text-purple-400",
   },
 ];
@@ -77,11 +63,11 @@ const steps = [
 const faqs = [
   {
     q: "How much does it cost to list an event?",
-    a: "Listing your event on TicketWave KE is completely free. We only charge a small service fee on paid tickets sold.",
+    a: "Listing your event on TicketWave KE is completely free.",
   },
   {
-    q: "How do I receive my payments?",
-    a: "Payments are sent directly to your M-Pesa or bank account within 48 hours after your event ends.",
+    q: "Can attendees buy tickets on TicketWave KE?",
+    a: "Free events can be reserved on the site right now. Online payments for paid events are coming soon — until then, paid events are listed so people can discover them.",
   },
   {
     q: "How long does event approval take?",
@@ -89,7 +75,7 @@ const faqs = [
   },
   {
     q: "Can I edit my event after it goes live?",
-    a: "Yes, you can edit event details anytime from your planner dashboard. Major changes may require re-approval.",
+    a: "Yes — contact us through the Contact page with the changes and we'll update your listing. Major changes may require re-approval.",
   },
   {
     q: "What types of events can I list?",
@@ -210,22 +196,6 @@ export default function PlannersPage() {
         </div>
       </section>
 
-      {/* STATS */}
-      <section className="grid grid-cols-3 border-b border-white/10">
-        <div className="flex flex-col items-center justify-center py-12 border-r border-white/10">
-          <span className="text-4xl font-bold text-green-400">200+</span>
-          <span className="text-sm text-gray-500 mt-2">Active Planners</span>
-        </div>
-        <div className="flex flex-col items-center justify-center py-12 border-r border-white/10">
-          <span className="text-4xl font-bold text-green-400">50K+</span>
-          <span className="text-sm text-gray-500 mt-2">Tickets Sold</span>
-        </div>
-        <div className="flex flex-col items-center justify-center py-12">
-          <span className="text-4xl font-bold text-green-400">47</span>
-          <span className="text-sm text-gray-500 mt-2">Counties Covered</span>
-        </div>
-      </section>
-
       {/* BENEFITS */}
       <section className="px-6 py-20 border-b border-white/10">
         <div className="max-w-6xl mx-auto">
@@ -333,7 +303,7 @@ export default function PlannersPage() {
                   <input
                     required
                     type="email"
-                    placeholder="mrfelloh254@gmail.com"
+                    placeholder="you@example.com"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     className={inputClass}

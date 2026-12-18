@@ -1,10 +1,14 @@
 "use client";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
+// Online payments are switched off for now (see payments-disabled/README.md).
+// Free events can be booked here; paid events show "Sales coming soon".
+
 type Event = {
-  id: string;
+  id: number;
   title: string;
   description: string;
   date: string;
@@ -27,8 +31,13 @@ const tagColors: Record<string, string> = {
   Networking: "bg-purple-400 text-white",
 };
 
+function isBookable(event: Event) {
+  return event.price === 0;
+}
+
 function TicketsPageContent() {
   const searchParams = useSearchParams();
+  const preselectedId = searchParams.get("id");
   const preselectedTitle = searchParams.get("event");
 
   const [events, setEvents] = useState<Event[]>([]);
@@ -37,13 +46,10 @@ function TicketsPageContent() {
   const [quantity, setQuantity] = useState(1);
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    payment: "mpesa",
-  });
+  const [error, setError] = useState("");
+  const [form, setForm] = useState({ name: "", email: "", phone: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
 
   useEffect(() => {
     async function fetchEvents() {
@@ -56,20 +62,20 @@ function TicketsPageContent() {
       if (error) {
         console.error("Error fetching events:", error);
       } else {
-        // Scraped events (from Eventbrite, AllEvents, etc.) belong to
-        // another site — we don't have the right to sell those, so all of
-        // them are excluded here, whether or not we found their real link.
-        const list = (data || []).filter((e) => e.source !== "scraped");
+        // Scraped events and events with their own ticket link are sold by
+        // their organisers elsewhere — they're never booked through us.
+        const list: Event[] = (data || []).filter(
+          (e) => e.source !== "scraped" && !e.ticket_url
+        );
         setEvents(list);
 
-        // If we arrived via a "Get tickets" link from the events page,
-        // preselect that event and skip straight to ticket selection.
-        if (preselectedTitle) {
-          const match = list.find((e) => e.title === preselectedTitle);
-          if (match) {
-            setSelectedEvent(match);
-            setStep(2);
-          }
+        const match =
+          (preselectedId && list.find((e) => String(e.id) === preselectedId)) ||
+          (preselectedTitle && list.find((e) => e.title === preselectedTitle)) ||
+          null;
+        if (match) {
+          setSelectedEvent(match);
+          if (isBookable(match)) setStep(2);
         }
       }
       setLoadingEvents(false);
@@ -78,134 +84,45 @@ function TicketsPageContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const total = selectedEvent ? selectedEvent.price * quantity : 0;
-
-  const [paymentStage, setPaymentStage] = useState<
-    "idle" | "waiting" | "failed"
-  >("idle");
-  const [paymentError, setPaymentError] = useState("");
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!selectedEvent) return;
+    if (!selectedEvent || !isBookable(selectedEvent)) return;
 
     setLoading(true);
-    setPaymentError("");
+    setError("");
 
-    // Free events skip M-Pesa entirely — just confirm immediately.
-    if (total === 0) {
-      const { error } = await supabase.from("orders").insert([{
-        event_title: selectedEvent.title,
-        ticket_type: "Regular",
-        quantity: quantity,
-        total: total,
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
-        payment_method: form.payment,
-        payment_status: "completed",
-      }]);
-      setLoading(false);
-      if (error) {
-        alert("Something went wrong. Please try again.");
-      } else {
-        setSubmitted(true);
-      }
-      return;
-    }
-
-    if (form.payment === "card") {
-      alert("Card payments aren't available yet — please choose M-Pesa for now.");
-      setLoading(false);
-      return;
-    }
-
-    // 1. Create the order first (payment_status defaults to "pending"),
-    //    so we have an ID to link the M-Pesa transaction to.
-    const { data: order, error: insertError } = await supabase
-      .from("orders")
-      .insert([{
-        event_title: selectedEvent.title,
-        ticket_type: "Regular",
-        quantity: quantity,
-        total: total,
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
-        payment_method: form.payment,
-        payment_status: "pending",
-      }])
-      .select()
-      .single();
-
-    if (insertError || !order) {
-      console.error("Error saving order:", insertError);
-      alert("Something went wrong. Please try again.");
-      setLoading(false);
-      return;
-    }
-
-    // 2. Trigger the STK push — this makes the M-Pesa PIN prompt pop up
-    //    on the customer's phone.
     try {
-      const res = await fetch("/api/mpesa/stkpush", {
+      const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          orderId: order.id,
+          eventId: selectedEvent.id,
+          quantity,
+          name: form.name,
+          email: form.email,
           phone: form.phone,
-          amount: total,
-          eventTitle: selectedEvent.title,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        throw new Error(data.error || "Failed to start payment");
+        setError(data.error || "Something went wrong. Please try again.");
+      } else {
+        setEmailSent(Boolean(data.emailSent));
+        setSubmitted(true);
       }
-
-      setLoading(false);
-      setPaymentStage("waiting");
-      pollPaymentStatus(order.id);
-    } catch (err) {
-      console.error("STK push error:", err);
-      setPaymentError(
-        err instanceof Error ? err.message : "Failed to start payment"
-      );
-      setPaymentStage("failed");
-      setLoading(false);
+    } catch {
+      setError("Network error — please check your connection and try again.");
     }
+    setLoading(false);
   }
 
-  // 3. Poll our own /api/mpesa/status endpoint every 3s to see whether
-  //    Safaricom's callback has confirmed the payment yet. Gives up after
-  //    ~2 minutes (most STK prompts time out around then anyway).
-  function pollPaymentStatus(orderId: string) {
-    const maxAttempts = 40;
-    let attempts = 0;
-
-    const interval = setInterval(async () => {
-      attempts++;
-      try {
-        const res = await fetch(`/api/mpesa/status?orderId=${orderId}`);
-        const data = await res.json();
-
-        if (data.payment_status === "completed") {
-          clearInterval(interval);
-          setSubmitted(true);
-        } else if (data.payment_status === "failed") {
-          clearInterval(interval);
-          setPaymentError("Payment was cancelled or declined. Please try again.");
-          setPaymentStage("failed");
-        } else if (attempts >= maxAttempts) {
-          clearInterval(interval);
-          setPaymentError("We didn't receive confirmation in time. If money left your account, contact support — otherwise please try again.");
-          setPaymentStage("failed");
-        }
-      } catch (err) {
-        console.error("Status poll error:", err);
-      }
-    }, 3000);
+  function resetBooking() {
+    setSubmitted(false);
+    setStep(1);
+    setQuantity(1);
+    setSelectedEvent(null);
+    setError("");
   }
 
   const inputClass = "bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600 focus:outline-none focus:border-green-400/50 transition w-full";
@@ -229,49 +146,19 @@ function TicketsPageContent() {
     );
   }
 
-  if (paymentStage === "waiting" && selectedEvent) {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center px-6">
-        <div className="bg-white/5 border border-green-400/30 rounded-2xl p-12 text-center max-w-md w-full">
-          <div className="w-16 h-16 mx-auto mb-6 rounded-full border-4 border-green-400/20 border-t-green-400 animate-spin" />
-          <h2 className="text-2xl font-bold text-white mb-2">Check your phone</h2>
-          <p className="text-gray-400 text-sm mb-4 leading-relaxed">
-            We&apos;ve sent an M-Pesa prompt to <span className="text-green-400">{form.phone}</span>.
-            Enter your PIN to complete payment of{" "}
-            <span className="text-white font-medium">KES {total.toLocaleString()}</span>.
-          </p>
-          <p className="text-gray-600 text-xs">This page will update automatically once payment is confirmed.</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (paymentStage === "failed") {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center px-6">
-        <div className="bg-white/5 border border-red-500/30 rounded-2xl p-12 text-center max-w-md w-full">
-          <span className="text-5xl mb-4 block">⚠️</span>
-          <h2 className="text-2xl font-bold text-white mb-2">Payment Not Completed</h2>
-          <p className="text-gray-400 text-sm mb-6 leading-relaxed">{paymentError}</p>
-          <button
-            onClick={() => { setPaymentStage("idle"); setPaymentError(""); }}
-            className="bg-green-400 text-black px-8 py-3 rounded-full text-sm font-bold hover:bg-green-300 transition w-full">
-            Try Again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   if (submitted && selectedEvent) {
     return (
       <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center px-6">
         <div className="bg-white/5 border border-green-400/30 rounded-2xl p-12 text-center max-w-md w-full">
           <span className="text-6xl mb-6 block">🎟️</span>
-          <h2 className="text-2xl font-bold text-green-400 mb-2">Ticket Confirmed!</h2>
+          <h2 className="text-2xl font-bold text-green-400 mb-2">Spot Reserved!</h2>
           <p className="text-gray-400 text-sm mb-6 leading-relaxed">
-            Your ticket for <span className="text-white font-medium">{selectedEvent.title}</span> has been booked.
-            Check your email at <span className="text-green-400">{form.email}</span> for your e-ticket.
+            You&apos;re booked for <span className="text-white font-medium">{selectedEvent.title}</span>.{" "}
+            {emailSent ? (
+              <>A confirmation has been sent to <span className="text-green-400">{form.email}</span>.</>
+            ) : (
+              <>Your booking is saved under <span className="text-green-400">{form.email}</span>.</>
+            )}
           </p>
           <div className="bg-white/5 border border-white/10 rounded-xl p-4 mb-6 text-left">
             <div className="flex justify-between mb-2">
@@ -279,20 +166,18 @@ function TicketsPageContent() {
               <span className="text-white text-xs font-medium">{selectedEvent.title}</span>
             </div>
             <div className="flex justify-between mb-2">
-              <span className="text-gray-500 text-xs">Quantity</span>
-              <span className="text-white text-xs font-medium">{quantity}</span>
+              <span className="text-gray-500 text-xs">Date</span>
+              <span className="text-white text-xs font-medium">{selectedEvent.date}</span>
             </div>
             <div className="flex justify-between pt-2 border-t border-white/10">
-              <span className="text-gray-500 text-xs">Total Paid</span>
-              <span className="text-green-400 text-xs font-bold">
-                {total === 0 ? "Free" : "KES " + total.toLocaleString()}
-              </span>
+              <span className="text-gray-500 text-xs">Tickets</span>
+              <span className="text-green-400 text-xs font-bold">{quantity} × Free</span>
             </div>
           </div>
           <button
-            onClick={() => { setSubmitted(false); setStep(1); setQuantity(1); setSelectedEvent(null); }}
+            onClick={resetBooking}
             className="bg-green-400 text-black px-8 py-3 rounded-full text-sm font-bold hover:bg-green-300 transition w-full">
-            Book Another Ticket
+            Book Another Event
           </button>
         </div>
       </div>
@@ -313,7 +198,7 @@ function TicketsPageContent() {
             Book your experience
           </h1>
           <p className="text-gray-500 text-sm max-w-md mx-auto">
-            Secure your spot at the best events across Kenya. Instant e-ticket delivery.
+            Reserve your spot at free events across Kenya. Online sales for paid events are coming soon.
           </p>
         </div>
       </section>
@@ -321,7 +206,7 @@ function TicketsPageContent() {
       <div className="max-w-6xl mx-auto px-6 py-12">
 
         {/* STEP INDICATOR */}
-        <div className="flex items-center justify-center gap-4 mb-12">
+        <div className="flex flex-wrap items-center justify-center gap-4 mb-12">
           {["Select Event", "Quantity", "Your Details"].map((label, i) => (
             <div key={label} className="flex items-center gap-3">
               <div className="flex items-center gap-2">
@@ -349,42 +234,51 @@ function TicketsPageContent() {
               <div>
                 <h2 className="text-white font-bold text-lg mb-6">Select an event</h2>
                 <div className="flex flex-col gap-4">
-                  {events.map((event) => (
-                    <button
-                      key={event.id}
-                      onClick={() => {
-                        setSelectedEvent(event);
-                        setQuantity(1);
-                      }}
-                      className={"flex gap-4 items-center bg-white/5 border rounded-2xl p-4 text-left transition w-full " +
-                        (selectedEvent?.id === event.id
-                          ? "border-green-400/60 shadow-lg shadow-green-400/5"
-                          : "border-white/10 hover:border-white/20")}>
-                      <img
-                        src={event.image_url}
-                        alt={event.title}
-                        className="w-20 h-16 object-cover rounded-xl flex-shrink-0"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <span className={"text-xs font-bold px-2 py-0.5 rounded-full mb-1 inline-block " + (tagColors[event.tag] || "bg-gray-400 text-black")}>
-                          {event.tag}
+                  {events.map((event) => {
+                    const bookable = isBookable(event);
+                    const selected = selectedEvent?.id === event.id;
+                    return (
+                      <button
+                        key={event.id}
+                        onClick={() => {
+                          setSelectedEvent(event);
+                          setQuantity(1);
+                        }}
+                        className={"flex gap-4 items-center bg-white/5 border rounded-2xl p-4 text-left transition w-full " +
+                          (selected
+                            ? "border-green-400/60 shadow-lg shadow-green-400/5"
+                            : "border-white/10 hover:border-white/20") +
+                          (bookable ? "" : " opacity-60")}>
+                        <img
+                          src={event.image_url}
+                          alt={event.title}
+                          className="w-20 h-16 object-cover rounded-xl flex-shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <span className={"text-xs font-bold px-2 py-0.5 rounded-full mb-1 inline-block " + (tagColors[event.tag] || "bg-gray-400 text-black")}>
+                            {event.tag}
+                          </span>
+                          <h3 className="text-white font-semibold text-sm truncate">{event.title}</h3>
+                          <p className="text-gray-500 text-xs mt-0.5">{event.date}</p>
+                          <p className="text-gray-500 text-xs">{event.location}</p>
+                        </div>
+                        <span className={"text-[10px] font-bold px-2 py-1 rounded-full flex-shrink-0 " +
+                          (bookable ? "bg-green-400/20 text-green-400" : "bg-white/10 text-gray-400")}>
+                          {bookable ? "FREE" : "Sales coming soon"}
                         </span>
-                        <h3 className="text-white font-semibold text-sm truncate">{event.title}</h3>
-                        <p className="text-gray-500 text-xs mt-0.5">{event.date}</p>
-                        <p className="text-gray-500 text-xs">{event.location}</p>
-                      </div>
-                      <div className={"w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center " +
-                        (selectedEvent?.id === event.id ? "border-green-400 bg-green-400" : "border-white/20")}>
-                        {selectedEvent?.id === event.id && (
-                          <div className="w-2 h-2 rounded-full bg-black" />
-                        )}
-                      </div>
-                    </button>
-                  ))}
+                      </button>
+                    );
+                  })}
                 </div>
+                {selectedEvent && !isBookable(selectedEvent) && (
+                  <p className="mt-6 text-sm text-gray-400 bg-white/5 border border-white/10 rounded-xl px-4 py-3">
+                    Online ticket sales for <span className="text-white">{selectedEvent.title}</span> are coming soon.
+                    For now you can only reserve spots at free events.
+                  </p>
+                )}
                 <button
-                  onClick={() => selectedEvent && setStep(2)}
-                  disabled={!selectedEvent}
+                  onClick={() => selectedEvent && isBookable(selectedEvent) && setStep(2)}
+                  disabled={!selectedEvent || !isBookable(selectedEvent)}
                   className="mt-6 bg-green-400 text-black px-8 py-3 rounded-full text-sm font-bold hover:bg-green-300 transition w-full disabled:opacity-40 disabled:cursor-not-allowed">
                   Continue to Quantity
                 </button>
@@ -395,16 +289,14 @@ function TicketsPageContent() {
             {step === 2 && selectedEvent && (
               <div>
                 <button onClick={() => setStep(1)} className="text-gray-500 text-sm mb-6 flex items-center gap-2 hover:text-white transition">
-                  Back to events
+                  ← Back to events
                 </button>
                 <h2 className="text-white font-bold text-lg mb-6">How many tickets?</h2>
 
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mb-6">
                   <div className="flex justify-between items-center mb-4">
-                    <p className="text-white font-medium text-sm">Regular Ticket</p>
-                    <span className="text-green-400 font-bold text-sm">
-                      {selectedEvent.price === 0 ? "Free" : "KES " + selectedEvent.price.toLocaleString()}
-                    </span>
+                    <p className="text-white font-medium text-sm">Free Entry</p>
+                    <span className="text-green-400 font-bold text-sm">Free</span>
                   </div>
                   <p className="text-white font-medium text-sm mb-4">Quantity</p>
                   <div className="flex items-center gap-4">
@@ -435,9 +327,16 @@ function TicketsPageContent() {
             {step === 3 && selectedEvent && (
               <div>
                 <button onClick={() => setStep(2)} className="text-gray-500 text-sm mb-6 flex items-center gap-2 hover:text-white transition">
-                  Back to quantity
+                  ← Back to quantity
                 </button>
                 <h2 className="text-white font-bold text-lg mb-6">Your details</h2>
+
+                {error && (
+                  <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm px-4 py-3 rounded-xl mb-5">
+                    {error}
+                  </div>
+                )}
+
                 <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-2">
@@ -475,43 +374,11 @@ function TicketsPageContent() {
                     />
                   </div>
 
-                  <div className="flex flex-col gap-3">
-                    <label className="text-xs text-gray-400 uppercase tracking-wider">Payment Method</label>
-                    <div className="grid grid-cols-2 gap-3">
-                      {[
-                        { id: "mpesa", label: "M-Pesa", emoji: "📱", disabled: false },
-                        { id: "card", label: "Card", emoji: "💳", disabled: true },
-                      ].map((method) => (
-                        <button
-                          key={method.id}
-                          type="button"
-                          disabled={method.disabled}
-                          onClick={() => setForm({ ...form, payment: method.id })}
-                          className={"relative flex items-center gap-3 border rounded-xl p-4 transition " +
-                            (method.disabled
-                              ? "border-white/5 opacity-40 cursor-not-allowed"
-                              : form.payment === method.id
-                              ? "border-green-400/60 bg-green-400/5"
-                              : "border-white/10 hover:border-white/20")}>
-                          <span className="text-xl">{method.emoji}</span>
-                          <span className="text-white text-sm font-medium">{method.label}</span>
-                          {method.disabled && (
-                            <span className="absolute -top-2 -right-2 text-[10px] bg-white/10 text-gray-400 px-2 py-0.5 rounded-full">
-                              Soon
-                            </span>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
                   <button
                     type="submit"
                     disabled={loading}
                     className="bg-green-400 text-black py-3.5 rounded-full font-bold text-sm hover:bg-green-300 transition mt-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                    {loading ? "Processing..." : total === 0
-                      ? "Confirm Free Ticket"
-                      : "Pay KES " + total.toLocaleString() + " via " + (form.payment === "mpesa" ? "M-Pesa" : "Card")}
+                    {loading ? "Reserving..." : "Reserve Free Ticket"}
                   </button>
                 </form>
               </div>
@@ -522,7 +389,7 @@ function TicketsPageContent() {
           <div className="md:col-span-1">
             {selectedEvent ? (
               <div className="bg-white/5 border border-white/10 rounded-2xl p-6 sticky top-24">
-                <h3 className="text-white font-bold mb-4">Order Summary</h3>
+                <h3 className="text-white font-bold mb-4">Booking Summary</h3>
                 <img
                   src={selectedEvent.image_url}
                   alt={selectedEvent.title}
@@ -532,33 +399,32 @@ function TicketsPageContent() {
                 <p className="text-gray-500 text-xs mb-0.5">{selectedEvent.date}</p>
                 <p className="text-gray-500 text-xs mb-4">{selectedEvent.location}</p>
                 <div className="border-t border-white/10 pt-4 flex flex-col gap-2">
-                  <div className="flex justify-between">
-                    <span className="text-gray-500 text-xs">Price</span>
-                    <span className="text-white text-xs font-medium">
-                      {selectedEvent.price === 0 ? "Free" : "KES " + selectedEvent.price.toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-500 text-xs">Quantity</span>
-                    <span className="text-white text-xs font-medium">{quantity}</span>
-                  </div>
-                  <div className="flex justify-between pt-3 border-t border-white/10 mt-1">
-                    <span className="text-white text-sm font-bold">Total</span>
-                    <span className="text-green-400 text-sm font-bold">
-                      {total === 0 ? "Free" : "KES " + total.toLocaleString()}
-                    </span>
-                  </div>
-                </div>
-                <div className="mt-4 pt-4 border-t border-white/10">
-                  <div className="flex items-center gap-2 text-xs text-gray-500">
-                    <span className="text-green-400">🔒</span>
-                    Secure checkout — TicketWave KE
-                  </div>
+                  {isBookable(selectedEvent) ? (
+                    <>
+                      <div className="flex justify-between">
+                        <span className="text-gray-500 text-xs">Quantity</span>
+                        <span className="text-white text-xs font-medium">{quantity}</span>
+                      </div>
+                      <div className="flex justify-between pt-3 border-t border-white/10 mt-1">
+                        <span className="text-white text-sm font-bold">Total</span>
+                        <span className="text-green-400 text-sm font-bold">Free</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex justify-between">
+                        <span className="text-gray-500 text-xs">Price</span>
+                        <span className="text-white text-xs font-medium">KES {selectedEvent.price.toLocaleString()}</span>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-2">Online sales coming soon.</p>
+                    </>
+                  )}
                 </div>
               </div>
             ) : (
               <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center text-gray-500 text-sm">
-                Select an event to see your order summary
+                Select an event to see your booking summary
+                <Link href="/events" className="block mt-3 text-green-400 text-xs hover:underline">Browse all events</Link>
               </div>
             )}
           </div>

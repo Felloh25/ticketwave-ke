@@ -40,7 +40,9 @@ function releaseText(d: string | null, status: Movie["status"]) {
   if (!d) return status === "coming_soon" ? "Coming soon" : "In cinemas";
   const date = new Date(d + "T00:00:00");
   const nice = date.toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" });
-  return status === "coming_soon" ? "In cinemas " + nice : "Released " + nice;
+  // "Now showing" can include films opening in the next few days.
+  const notOutYet = date.getTime() > Date.parse(new Date().toDateString());
+  return status === "coming_soon" || notOutYet ? "In cinemas from " + nice : "Released " + nice;
 }
 
 function MovieCard({ m }: { m: Movie }) {

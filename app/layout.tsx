@@ -115,12 +115,12 @@ export default function RootLayout({
             </Link>
 
             {/* DESKTOP NAV */}
-            <div className="hidden items-center gap-1 md:flex">
+            <div className="hidden items-center gap-1 lg:flex">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={"px-4 py-2 rounded-full text-sm transition " + (isActive(link.href)
+                  className={"px-3 xl:px-4 py-2 rounded-full text-sm whitespace-nowrap transition " + (isActive(link.href)
                     ? "text-gray-900 bg-gray-100 font-medium"
                     : "text-gray-600 hover:text-gray-900 hover:bg-gray-50")}>
                   {link.label}
@@ -134,12 +134,12 @@ export default function RootLayout({
                 <>
                   <Link
                     href="/my-tickets"
-                    className="hidden md:block text-sm text-gray-600 hover:text-gray-900 transition px-3 py-2 rounded-full hover:bg-gray-50">
+                    className="hidden lg:block text-sm whitespace-nowrap text-gray-600 hover:text-gray-900 transition px-3 py-2 rounded-full hover:bg-gray-50">
                     My Tickets
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-white bg-red-600 px-4 py-2 rounded-full hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20">
+                    className="hidden lg:flex items-center gap-1.5 text-sm font-semibold text-white bg-red-600 px-4 py-2 rounded-full hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20">
                     Logout
                   </button>
                 </>
@@ -147,12 +147,12 @@ export default function RootLayout({
                 <>
                   <Link
                     href="/login"
-                    className="hidden md:block text-sm text-gray-600 hover:text-gray-900 transition px-3 py-2 rounded-full hover:bg-gray-50">
+                    className="hidden lg:block text-sm whitespace-nowrap text-gray-600 hover:text-gray-900 transition px-3 py-2 rounded-full hover:bg-gray-50">
                     Login
                   </Link>
                   <Link
                     href="/register"
-                    className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-white bg-red-600 px-4 py-2 rounded-full hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20">
+                    className="hidden lg:flex items-center gap-1.5 text-sm font-semibold text-white bg-red-600 px-4 py-2 rounded-full hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
                     Sign Up
                   </Link>
@@ -160,12 +160,12 @@ export default function RootLayout({
               )}
               <Link
                 href="/tickets"
-                className="text-xs md:text-sm font-bold text-white bg-red-600 px-3 md:px-4 py-2 rounded-full hover:bg-red-700 transition whitespace-nowrap md:hidden">
+                className="text-xs lg:text-sm font-bold text-white bg-red-600 px-3 lg:px-4 py-2 rounded-full hover:bg-red-700 transition whitespace-nowrap lg:hidden">
                 Tickets
               </Link>
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
-                className="md:hidden flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-gray-200 text-gray-900 hover:bg-gray-50 transition"
+                className="lg:hidden flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-gray-200 text-gray-900 hover:bg-gray-50 transition"
                 aria-label="Toggle navigation">
                 {menuOpen ? "✕" : "☰"}
               </button>
@@ -174,7 +174,7 @@ export default function RootLayout({
 
           {/* MOBILE MENU */}
           {menuOpen && (
-            <div className="mx-auto mt-3 flex max-w-7xl flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-2 md:hidden shadow-xl">
+            <div className="mx-auto mt-3 flex max-w-7xl flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-2 lg:hidden shadow-xl">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}

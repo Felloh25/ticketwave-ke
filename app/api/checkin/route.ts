@@ -1,31 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
+import { isAdminRequest } from "@/lib/admin-auth";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { parseTicketCode } from "@/lib/ticket-code";
 
 // POST /api/checkin  { code }
 // Admin-only: checks a ticket in at the door. A ticket can only be used once.
 
-async function isAdmin(): Promise<boolean> {
-  const cookieStore = await cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll() {
-          // Read-only here; the proxy refreshes sessions.
-        },
-      },
-    }
-  );
-  const { data: { user } } = await supabase.auth.getUser();
-  return user?.app_metadata?.role === "admin";
-}
 
 type OrderRow = {
   id: string;
@@ -38,7 +18,7 @@ type OrderRow = {
 };
 
 export async function POST(request: NextRequest) {
-  if (!(await isAdmin())) {
+  if (!(await isAdminRequest())) {
     return NextResponse.json({ status: "error", message: "Only admins can check tickets in." }, { status: 403 });
   }
 

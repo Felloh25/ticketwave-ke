@@ -12,7 +12,11 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.pathname.startsWith(path)
   );
 
-  if (!isProtected) {
+  // Ticket pages (/t/<code>) are public, but we still refresh the login
+  // session there so an admin who scans a ticket gets the "Check in" button.
+  const isTicketPage = request.nextUrl.pathname.startsWith("/t/");
+
+  if (!isProtected && !isTicketPage) {
     return response;
   }
 
@@ -41,6 +45,10 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  if (isTicketPage) {
+    return response;
+  }
+
   if (!user) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirectedFrom", request.nextUrl.pathname);
@@ -59,5 +67,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/my-tickets/:path*"],
+  matcher: ["/admin/:path*", "/my-tickets/:path*", "/t/:path*"],
 };

@@ -6,7 +6,7 @@ import { ticketQrText } from "@/lib/ticket-code";
 export function TicketQr({ code, size = 160 }: { code: string; size?: number }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
-    QRCode.toDataURL(ticketQrText(code), { width: size * 2, margin: 1, color: { dark: "#111827", light: "#ffffff" } })
+    QRCode.toDataURL(ticketQrText(code, window.location.origin), { width: size * 2, margin: 1, color: { dark: "#111827", light: "#ffffff" } })
       .then(setSrc)
       .catch(() => setSrc(null));
   }, [code, size]);

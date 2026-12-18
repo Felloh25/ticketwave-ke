@@ -10,7 +10,7 @@ export function cleanEventDate(date: string | null | undefined): string {
     .trim();
   // Show every time the same way: "22:00" and "10:00 PM" both become "10:00 PM",
   // "07:00 PM" becomes "7:00 PM".
-  return cleaned.replace(/ - (\d{1,2}):(\d{2})(\s*[AaPp][Mm])?$/, (_m, h: string, min: string, ap?: string) => {
+  return cleaned.replace(/ - (\d{1,2}):(\d{2})(?::\d{2})?(\s*[AaPp][Mm])?$/, (_m, h: string, min: string, ap?: string) => {
     let hour = parseInt(h, 10);
     let suffix = ap ? ap.trim().toUpperCase() : "";
     if (!suffix) {

@@ -938,6 +938,24 @@ PRIVATE_EVENT_PATTERNS = [
 ]
 
 
+# Events outside Kenya that sometimes come back from search results
+# (e.g. US Eventbrite/Meetup pages: "Phoenix, AZ 85004").
+FOREIGN_PATTERNS = [
+    r",\s*(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b(\s+\d{5})?",
+    r"\b\d{5}(-\d{4})?\s*$",
+    r"\b(usa|united states|u\.s\.a|united kingdom|england|canada|australia)\b",
+    r"\b(phoenix|arizona|texas|california|florida|new york|los angeles|chicago|houston|atlanta|seattle|london|manchester uk|toronto|dubai)\b",
+    r"\b(lagos|accra|kampala|dar es salaam|kigali|johannesburg|cape town|addis ababa)\b",
+]
+
+
+def is_outside_kenya(name: str, location: str, description: str = "") -> bool:
+    text = f"{name} | {location}"
+    if any(re.search(p, location or "", re.I) for p in FOREIGN_PATTERNS[:2]):
+        return True
+    return any(re.search(p, text, re.I) for p in FOREIGN_PATTERNS[2:])
+
+
 def is_private_event(title: str, description: str) -> bool:
     text = f"{title} {description}".lower()
     return any(re.search(p, text) for p in PRIVATE_EVENT_PATTERNS)
@@ -1009,7 +1027,7 @@ def clean_time(time_str) -> str:
     t = time_str.strip()
     if t.lower() in {"", "null", "none", "undefined", "n/a", "na", "tba", "tbc", "unknown"}:
         return ""
-    return t
+    return re.sub(r"^(\d{1,2}:\d{2}):\d{2}", r"\1", t)
 
 
 # Words too common to tell two event titles apart.
@@ -1088,6 +1106,12 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
         # No fallback stock photos — if the scraper didn't find a genuine
         # poster on the source page, the event is skipped rather than
         # published with a generic placeholder.
+        # Only events in Kenya.
+        if is_outside_kenya(name, str(event.get("location") or ""), description):
+            print(f"  Rejected (outside Kenya): '{name}' @ {event.get('location')}")
+            rejected_private += 1
+            continue
+
         # Private gatherings (weddings, funerals, birthdays...) are never listed.
         if is_private_event(name, description):
             print(f"  Rejected (private event): '{name}'")
@@ -1157,7 +1181,7 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
 
     print(f"  Rejected (content policy): {rejected_content}")
     print(f"  Rejected (no real poster): {rejected_no_poster}")
-    print(f"  Rejected (private event): {rejected_private}")
+    print(f"  Rejected (private or outside Kenya): {rejected_private}")
     return inserted, skipped
 
 

@@ -10,10 +10,10 @@ import { CITIES } from "@/lib/cities";
 
 const navLinks = [
   { href: "/", label: "Home" },
+  { href: "/this-weekend", label: "This Weekend" },
   { href: "/events", label: "Events" },
   { href: "/movies", label: "Movies" },
   { href: "/sports", label: "Sports" },
-  { href: "/gallery", label: "Gallery" },
   { href: "/saved", label: "Saved" },
   { href: "/planners", label: "Planners" },
   { href: "/contact", label: "Contact" },

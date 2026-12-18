@@ -243,6 +243,11 @@ export default function AdminPage() {
         </div>
         <div className="flex items-center gap-2">
         <Link
+          href="/admin/broadcast"
+          className="text-xs border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-full hover:bg-gray-50 transition">
+          📣 Weekly post
+        </Link>
+        <Link
           href="/admin/duplicates"
           className="text-xs border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-full hover:bg-gray-50 transition">
           🧹 Find duplicates

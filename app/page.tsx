@@ -92,7 +92,10 @@ export default function Home() {
             discover events near you, for every age and every mood.
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
-            <Link href="/events" className="bg-red-600 text-white px-8 py-3.5 rounded-full text-sm font-bold hover:bg-red-700 transition shadow-lg shadow-red-600/20">
+            <Link href="/this-weekend" className="bg-red-600 text-white px-8 py-3.5 rounded-full text-sm font-bold hover:bg-red-700 transition shadow-lg shadow-red-600/20">
+              🔥 This Weekend
+            </Link>
+            <Link href="/events" className="border border-gray-300 text-gray-900 px-8 py-3.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition">
               Browse Events
             </Link>
             <Link href="/register" className="border border-gray-300 text-gray-900 px-8 py-3.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition">

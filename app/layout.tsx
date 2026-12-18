@@ -20,6 +20,7 @@ const geistMono = Geist_Mono({
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/events", label: "Events" },
+  { href: "/movies", label: "Movies" },
   { href: "/gallery", label: "Gallery" },
   { href: "/saved", label: "Saved" },
   { href: "/planners", label: "Planners" },

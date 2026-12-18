@@ -105,6 +105,7 @@ function plannerTypeToTag(type: string): string {
   if (t.startsWith("education")) return "Education";
   if (t.startsWith("family")) return "Family";
   if (t.startsWith("travel")) return "Travel";
+  if (t.startsWith("movie") || t.includes("film")) return "Movies";
   return "Networking";
 }
 

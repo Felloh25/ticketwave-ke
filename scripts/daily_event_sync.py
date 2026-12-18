@@ -108,13 +108,28 @@ HASHTAGS: dict[str, list[str]] = {
     "nakuru": ["nakuruevents"],
     "eldoret": ["eldoretevents"],
     "machakos": ["machakosevents"],
+    "thika": ["thikaevents", "jujaevents"],
+    "nyeri": ["nyerievents"],
+    "meru": ["meruevents"],
+    "kakamega": ["kakamegaevents"],
+    "kisii": ["kisiievents"],
+    "naivasha": ["naivashaevents"],
+    "nanyuki": ["nanyukievents"],
+    "malindi": ["malindievents"],
+    "diani": ["dianievents", "dianibeach"],
 }
+
+# Kenya-wide tags checked on every run, whatever the city.
+KENYA_WIDE_HASHTAGS = [
+    "kenyaevents", "eventsinkenya", "campuslifekenya", "kenyanightlife",
+    "nairobimovienight", "kenyafestivals",
+]
 
 
 def _hashtag_sources(city_slug: str) -> list[tuple[str, str]]:
     """Build Instagram hashtag URLs for a city. TikTok removed — Felix's call,
     Instagram content is more reliably event-poster-driven."""
-    tags = HASHTAGS.get(city_slug, [])
+    tags = HASHTAGS.get(city_slug, []) + (KENYA_WIDE_HASHTAGS if city_slug == "nairobi" else [])
     sources: list[tuple[str, str]] = []
     for tag in tags:
         sources.append(
@@ -247,10 +262,13 @@ class EventScraper:
 
     def _search_events_via_gemini(self) -> list[dict]:
         """Use Gemini Google Search grounding to discover events. Requires billing."""
+        months = f"{self.today.strftime('%B')} {(self.today + timedelta(days=31)).strftime('%B %Y')}"
         queries = [
             f"upcoming events in {self.city} {self.country} {self.current_date} concerts parties festivals",
-            f"things to do in {self.city} this weekend nightlife music food",
-            f"{self.city} events April May 2026 tickets",
+            f"things to do in {self.city} this weekend for young people nightlife music",
+            f"{self.city} campus events students hangouts gaming comedy {months}",
+            f"{self.city} movie night outdoor cinema {months}",
+            f"{self.city} events {months} tickets",
         ]
 
         all_events: list[dict] = []
@@ -258,7 +276,7 @@ class EventScraper:
 
         for query in queries:
             prompt = f"""
-Search Google for real upcoming events in {self.city}, {self.country}.
+Search Google for real upcoming events in {self.city}, {self.country}, especially ones young people (18–35) would go to.
 Today is {self.current_date}. Only include events between {self.current_date} and {self.end_date}.
 
 Search query to use: "{query}"
@@ -270,7 +288,7 @@ For each event found, return a JSON object with:
 - location: venue name and area in {self.city}
 - cost: price in local currency of {self.country} e.g. "KES 1500", or "Free", or "TBD"
 - description: one compelling sentence about the event
-- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Travel | Family | Education | Other
+- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Movies | Travel | Family | Education | Other
 - vibe: Casual | Party | Educational | Networking | Creative | Active
 - age_group: "18+" | "21+" | "All ages" | "Students"
 - ticket_url: direct URL to buy tickets or RSVP, or null
@@ -434,7 +452,7 @@ Return a single JSON object with:
 - description: 2-3 compelling sentences — what happens, who performs/speaks, why attend
 - highlights: list of 2-4 bullet strings — performers, speakers, activities, special features
 - organizer: name of the organizer or promoter
-- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Travel | Family | Education | Other
+- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Movies | Travel | Family | Education | Other
 - vibe: Casual | Party | Educational | Networking | Creative | Active
 - age_group: "18+" | "21+" | "All ages" | "Students"
 - ticket_url: the direct URL to buy tickets or RSVP (use "{url}" if this page is the ticket page)
@@ -505,7 +523,7 @@ For each real event found, return a JSON object with:
 - location: venue name and area in {self.city}
 - cost: price in local currency of {self.country}, or "Free", or "TBD"
 - description: one compelling sentence about the event
-- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Travel | Family | Education | Other
+- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Movies | Travel | Family | Education | Other
 - vibe: Casual | Party | Educational | Networking | Creative | Active
 - age_group: "18+" | "21+" | "All ages" | "Students"
 - ticket_url: direct link to event/tickets from POST LINKS (not a profile URL). null if not found.
@@ -514,6 +532,7 @@ For each real event found, return a JSON object with:
 - organizer: account name or promoter if visible
 
 IMPORTANT:
+- Focus on events young people (about 18–35: students, young professionals) would want to go to: concerts, parties, festivals, campus events, comedy, gaming, tech meetups, sports, food fests, movie nights, trips
 - Only PUBLIC events that anyone can attend or book. Skip private/personal events: weddings, funerals, burials, memorials, birthdays, baby/bridal showers, dowry/ruracio, send-offs, class reunions, political rallies
 - image_url must be the event's own poster/flyer, never a profile picture, avatar, logo or letter icon
 - Only extract events with enough detail to be useful (at minimum: name + approximate date)
@@ -590,7 +609,7 @@ For each event extract a JSON object with:
 - location: venue name and area
 - cost: price in local currency of {self.country} e.g. "KES 500", or "Free", or "TBD"
 - description: one sentence on why it is worth attending
-- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Travel | Family | Education | Other
+- category: Music | Gaming | Food | Art | Social | Tech | University | Sports | Nightlife | Comedy | Movies | Travel | Family | Education | Other
 - vibe: Casual | Party | Educational | Networking | Creative | Active
 - age_group: "18+" | "21+" | "All ages" | "Students"
 - ticket_url: the SPECIFIC event page URL from PAGE LINKS — must start with https, must not be a listing homepage. null if not found.
@@ -598,6 +617,7 @@ For each event extract a JSON object with:
 - status: "confirmed" | "tentative" | "to_be_confirmed"
 
 IMPORTANT:
+- Focus on events young people (about 18–35: students, young professionals) would want to go to: concerts, parties, festivals, campus events, comedy, gaming, tech meetups, sports, food fests, movie nights, trips
 - Only PUBLIC events that anyone can attend or book. Skip private/personal events: weddings, funerals, burials, memorials, birthdays, baby/bridal showers, dowry/ruracio, send-offs, class reunions, political rallies
 - image_url must be the event's own poster/flyer, never a profile picture, avatar, logo or letter icon
 - ticket_url must link to a SPECIFIC event, not the site homepage
@@ -715,30 +735,42 @@ Content from {source}:
 # Format: comma-separated "City:Country" pairs
 # e.g. EVENT_CITIES="Nairobi:Kenya,Lagos:Nigeria,London:United Kingdom"
 DEFAULT_CITIES = [
-    # Kenya — multiple cities
-    ("Nairobi",       "Kenya"),
-    ("Mombasa",       "Kenya"),
-    ("Kisumu",        "Kenya"),
-    ("Nakuru",        "Kenya"),
-    ("Eldoret",       "Kenya"),
-    ("Machakos",      "Kenya"),
-    # International sources removed — TicketWave KE only lists Kenyan events.
-    # ("Lagos", "Nigeria"), ("Accra", "Ghana"), ("Cape Town", "South Africa"),
-    # ("Johannesburg", "South Africa"), ("London", "United Kingdom"),
-    # ("New York", "United States"), ("Dubai", "United Arab Emirates"),
+    ("Nairobi", "Kenya"),
+    ("Mombasa", "Kenya"),
+    ("Kisumu", "Kenya"),
+    ("Nakuru", "Kenya"),
+    ("Eldoret", "Kenya"),
+    ("Machakos", "Kenya"),
 ]
+
+# The rest of Kenya, mostly university/college towns. A few are added to each
+# day's run in rotation, so the whole country is covered every week or so
+# without blowing through the free Gemini limits.
+REGIONAL_TOWNS = [
+    ("Thika", "Kenya"), ("Nyeri", "Kenya"), ("Meru", "Kenya"), ("Kakamega", "Kenya"),
+    ("Kisii", "Kenya"), ("Naivasha", "Kenya"), ("Nanyuki", "Kenya"), ("Malindi", "Kenya"),
+    ("Diani", "Kenya"), ("Kericho", "Kenya"), ("Embu", "Kenya"), ("Kitale", "Kenya"),
+    ("Bungoma", "Kenya"), ("Kitui", "Kenya"), ("Kilifi", "Kenya"), ("Lamu", "Kenya"),
+]
+TOWNS_PER_RUN = 2
+
+
+def todays_regional_towns(today=None) -> list[tuple[str, str]]:
+    day = (today or datetime.now()).timetuple().tm_yday
+    start = (day * TOWNS_PER_RUN) % len(REGIONAL_TOWNS)
+    return [REGIONAL_TOWNS[(start + i) % len(REGIONAL_TOWNS)] for i in range(TOWNS_PER_RUN)]
 
 
 def parse_cities() -> list[tuple[str, str]]:
     raw = os.getenv("EVENT_CITIES", "").strip()
     if not raw:
-        return DEFAULT_CITIES
+        return DEFAULT_CITIES + todays_regional_towns()
     cities = []
     for entry in raw.split(","):
         parts = entry.strip().split(":", 1)
         if len(parts) == 2:
             cities.append((parts[0].strip(), parts[1].strip()))
-    return cities or DEFAULT_CITIES
+    return cities or (DEFAULT_CITIES + todays_regional_towns())
 
 
 def deduplicate_global(events: list[dict]) -> list[dict]:
@@ -780,6 +812,7 @@ CATEGORY_MAP = {
     "Nightlife": "Music",
     "Comedy": "Comedy",
     "Travel": "Travel",
+    "Movies": "Movies",
     "Family": "Family",
     "Education": "Education",
     "Other": "Networking",

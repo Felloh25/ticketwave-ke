@@ -20,7 +20,7 @@ type Event = {
   status: string;
 };
 
-const categories = ["All", "Music", "Tech", "Food", "Sports", "Art", "Comedy", "Networking", "Family", "Education", "Travel"];
+const categories = ["All", "Music", "Tech", "Food", "Sports", "Art", "Comedy", "Networking", "Family", "Education", "Travel", "Movies"];
 const areas = ["All Areas", "Nairobi", "Mombasa", "Kisumu", "Eldoret", "Nakuru", "Machakos"];
 const timeFilters = ["Any Time", "Today", "This Weekend", "Next Week"];
 
@@ -35,6 +35,7 @@ const tagColors: Record<string, string> = {
   Family: "bg-teal-500 text-[#fff]",
   Education: "bg-indigo-500 text-[#fff]",
   Travel: "bg-sky-500 text-[#fff]",
+  Movies: "bg-fuchsia-500 text-[#fff]",
 };
 
 function matchesTimeFilter(dateStr: string, filter: string): boolean {

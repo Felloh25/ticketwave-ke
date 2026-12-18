@@ -26,6 +26,7 @@ const tagColors: Record<string, string> = {
   Family: "bg-teal-500 text-[#fff]",
   Education: "bg-indigo-500 text-[#fff]",
   Travel: "bg-sky-500 text-[#fff]",
+  Movies: "bg-fuchsia-500 text-[#fff]",
 };
 
 export default function GalleryPage() {

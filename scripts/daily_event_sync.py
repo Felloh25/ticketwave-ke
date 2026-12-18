@@ -278,7 +278,7 @@ For each event found, return a JSON object with:
 - status: "confirmed" | "tentative"
 - organizer: organizer name or null
 
-Only include events with at minimum a name and approximate date. Do NOT fabricate — only include what you find via search.
+Only include PUBLIC events anyone can attend (no weddings, funerals, memorials, birthdays or other private gatherings). Only include events with at minimum a name and approximate date. Do NOT fabricate — only include what you find via search.
 Return a JSON array only. No markdown. Return [] if none found.
 """
             try:
@@ -514,6 +514,8 @@ For each real event found, return a JSON object with:
 - organizer: account name or promoter if visible
 
 IMPORTANT:
+- Only PUBLIC events that anyone can attend or book. Skip private/personal events: weddings, funerals, burials, memorials, birthdays, baby/bridal showers, dowry/ruracio, send-offs, class reunions, political rallies
+- image_url must be the event's own poster/flyer, never a profile picture, avatar, logo or letter icon
 - Only extract events with enough detail to be useful (at minimum: name + approximate date)
 - Do NOT fabricate events — if a post is vague or not about an event, skip it
 - Each image_url must be unique across events
@@ -596,6 +598,8 @@ For each event extract a JSON object with:
 - status: "confirmed" | "tentative" | "to_be_confirmed"
 
 IMPORTANT:
+- Only PUBLIC events that anyone can attend or book. Skip private/personal events: weddings, funerals, burials, memorials, birthdays, baby/bridal showers, dowry/ruracio, send-offs, class reunions, political rallies
+- image_url must be the event's own poster/flyer, never a profile picture, avatar, logo or letter icon
 - ticket_url must link to a SPECIFIC event, not the site homepage
 - Each image_url must be unique — do not reuse the same image URL across multiple events
 - If the same event appears multiple times, extract it only once
@@ -784,6 +788,28 @@ CATEGORY_MAP = {
 FALLBACK_IMAGE_MIN_LENGTH = 30  # sanity check that image_url looks like a real URL, not empty/placeholder
 
 
+# Image addresses that are profile pictures / avatars, not event posters.
+# e.g. lh3.googleusercontent.com/a/... is a Google account picture (the big
+# coloured letter images that showed up as "posters").
+AVATAR_URL_PATTERNS = [
+    r"googleusercontent\.com/a/",
+    r"googleusercontent\.com/a-/",
+    r"/t51\.2885-19/",            # Instagram profile pictures
+    r"[/_]s150x150[/_]",
+    r"gravatar\.com",
+    r"ui-avatars\.com",
+    r"graph\.facebook\.com/.+/picture",
+    r"avatar",
+    r"profile[_-]?pic",
+    r"default[_-]?(user|profile)",
+]
+
+
+def is_avatar_url(url: str) -> bool:
+    u = (url or "").lower()
+    return any(re.search(p, u) for p in AVATAR_URL_PATTERNS)
+
+
 def has_real_poster(image_url: str | None) -> bool:
     """True only if the event has an actual scraped image — no fallback
     stock photos are used. Felix wants every auto-published event to have
@@ -795,7 +821,62 @@ def has_real_poster(image_url: str | None) -> bool:
         return False
     if not url.startswith("http"):
         return False
+    if is_avatar_url(url):
+        return False
     return True
+
+
+POSTER_BUCKET = "event-images"
+MIN_POSTER_SIDE = 300        # px — anything smaller is an icon, not a flyer
+MIN_POSTER_BYTES = 12_000    # letter avatars are only a few KB
+
+
+def store_poster(client, image_url: str) -> tuple[str | None, str]:
+    """Download the poster, check it's a real flyer-sized image, and save a
+    permanent copy in Supabase Storage (Instagram/Facebook links expire after
+    a few days). Returns (url_to_use, reason). url is None when the image is
+    clearly not a poster."""
+    import requests
+    try:
+        resp = requests.get(
+            image_url,
+            timeout=20,
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"},
+        )
+    except Exception as e:  # network trouble: keep the original link
+        return image_url, f"download failed ({e.__class__.__name__}), kept original link"
+    if resp.status_code != 200:
+        return image_url, f"download HTTP {resp.status_code}, kept original link"
+
+    content_type = resp.headers.get("Content-Type", "").split(";")[0].strip().lower()
+    data = resp.content
+    if not content_type.startswith("image/"):
+        return None, f"not an image ({content_type or 'unknown type'})"
+    if len(data) < MIN_POSTER_BYTES:
+        return None, f"too small to be a poster ({len(data)} bytes)"
+
+    try:
+        from PIL import Image
+        import io
+        with Image.open(io.BytesIO(data)) as img:
+            w, h = img.size
+        if min(w, h) < MIN_POSTER_SIDE:
+            return None, f"too small to be a poster ({w}x{h})"
+    except Exception:
+        pass  # Pillow missing or unusual format — size check above still applies
+
+    ext = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}.get(content_type, "jpg")
+    path = f"scraped/{hashlib.sha1(data).hexdigest()}.{ext}"
+    try:
+        client.storage.from_(POSTER_BUCKET).upload(
+            path, data, {"content-type": content_type, "upsert": "true"}
+        )
+    except Exception as e:
+        # Already uploaded (same image) or storage not writable — fall through.
+        if "exists" not in str(e).lower() and "duplicate" not in str(e).lower():
+            return image_url, f"upload failed ({e}), kept original link"
+    public = client.storage.from_(POSTER_BUCKET).get_public_url(path)
+    return (public.rstrip("?") if isinstance(public, str) else image_url), "saved permanent copy"
 
 
 # ---------------------------------------------------------------------------
@@ -811,6 +892,22 @@ SHENG_MARKERS = [
     "sherehe ya mtaa", "vibaz", "noma", "mzinga", "manzi", "buda",
     "chapaa", "doo", "hustle bash", "raundi", "kuchill", "mzee wa area",
 ]
+
+
+# Private / personal gatherings — never listed, even if found publicly.
+PRIVATE_EVENT_PATTERNS = [
+    r"\bwedding\b", r"\bfuneral\b", r"\bburial\b", r"\bmemorial\b",
+    r"\bremembrance\b", r"\brequiem\b", r"\bin loving memory\b", r"\brip\b",
+    r"\bbirthday\b(?!\s+bash)", r"\bbaby shower\b", r"\bbridal shower\b", r"\bgender reveal\b",
+    r"\bruracio\b", r"\bdowry\b", r"\bsend[- ]?off\b", r"\bengagement party\b",
+    r"\bclass reunion\b", r"\bfamily reunion\b",
+    r"\bpolitical rally\b", r"\bcampaign rally\b",
+]
+
+
+def is_private_event(title: str, description: str) -> bool:
+    text = f"{title} {description}".lower()
+    return any(re.search(p, text) for p in PRIVATE_EVENT_PATTERNS)
 
 
 def fails_content_policy(title: str, description: str) -> bool:
@@ -938,6 +1035,7 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
     skipped = 0
     rejected_content = 0
     rejected_no_poster = 0
+    rejected_private = 0
 
     for event in events:
         name = (event.get("name") or "").strip()
@@ -957,11 +1055,25 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
         # No fallback stock photos — if the scraper didn't find a genuine
         # poster on the source page, the event is skipped rather than
         # published with a generic placeholder.
+        # Private gatherings (weddings, funerals, birthdays...) are never listed.
+        if is_private_event(name, description):
+            print(f"  Rejected (private event): '{name}'")
+            rejected_private += 1
+            continue
+
         image_url = event.get("image_url")
         if not has_real_poster(image_url):
             print(f"  Rejected (no real poster): '{name}'")
             rejected_no_poster += 1
             continue
+
+        # Check the poster is flyer-sized and keep a permanent copy of it.
+        stored_url, poster_note = store_poster(client, image_url)
+        if not stored_url:
+            print(f"  Rejected (poster is {poster_note}): '{name}'")
+            rejected_no_poster += 1
+            continue
+        image_url = stored_url
 
         display_date = format_display_date(date_val, event.get("time"))
 
@@ -1008,6 +1120,7 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
 
     print(f"  Rejected (content policy): {rejected_content}")
     print(f"  Rejected (no real poster): {rejected_no_poster}")
+    print(f"  Rejected (private event): {rejected_private}")
     return inserted, skipped
 
 

@@ -40,8 +40,24 @@ export function fallbackImage(tag: string | null | undefined): string {
   return fallbackByTag[tag || ""] || fallbackByTag.Networking;
 }
 
+// Profile pictures/avatars that the scraper once saved as "posters"
+// (e.g. Google's big coloured-letter account pictures).
+const AVATAR_PATTERNS = [
+  /googleusercontent\.com\/a-?\//i,
+  /\/t51\.2885-19\//i,
+  /[/_]s150x150[/_]/i,
+  /gravatar\.com/i,
+  /ui-avatars\.com/i,
+  /avatar/i,
+  /profile[_-]?pic/i,
+];
+
+export function isAvatarImage(url: string | null | undefined): boolean {
+  return Boolean(url) && AVATAR_PATTERNS.some((p) => p.test(url!));
+}
+
 export function eventImage(url: string | null | undefined, tag: string | null | undefined): string {
-  return url && /^https?:\/\//i.test(url.trim()) ? url : fallbackImage(tag);
+  return url && /^https?:\/\//i.test(url.trim()) && !isAvatarImage(url) ? url : fallbackImage(tag);
 }
 
 // onError handler: swap a broken poster for the category photo, once only

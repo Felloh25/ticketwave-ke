@@ -3,3 +3,4 @@ playwright
 python-dotenv
 supabase
 requests
+Pillow

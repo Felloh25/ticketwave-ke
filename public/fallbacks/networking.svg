@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#1a0b33"/>
+    </linearGradient>
+    <radialGradient id="r" cx="0.8" cy="0.2" r="0.7">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#g)"/>
+  <rect width="800" height="500" fill="url(#r)"/>
+  <circle cx="660" cy="110" r="180" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="40"/>
+  <circle cx="120" cy="460" r="140" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="30"/>
+  <text x="400" y="250" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="120" fill="#ffffff" fill-opacity="0.92">◎</text>
+  <text x="400" y="335" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="34" letter-spacing="8" fill="#ffffff">NETWORKING</text>
+  <text x="400" y="460" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="3" fill="#ffffff" fill-opacity="0.6">TICKETWAVE KE</text>
+</svg>

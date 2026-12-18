@@ -24,20 +24,14 @@ export function cleanEventDate(date: string | null | undefined): string {
   });
 }
 
-// Stock photo per category, used when an event's own poster fails to load
-// (scraped Instagram/CDN image links often expire after a few days).
-export const fallbackByTag: Record<string, string> = {
-  Music: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80",
-  Tech: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80",
-  Food: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80",
-  Sports: "https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=600&q=80",
-  Comedy: "https://images.unsplash.com/photo-1585699324551-f6c309eedeca?w=600&q=80",
-  Art: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=600&q=80",
-  Networking: "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=600&q=80",
-};
+// Branded card per category (public/fallbacks/*.svg), shown when an event
+// has no poster or its poster won't load. Hosted on our own site so the
+// backup itself can never break.
+const FALLBACK_TAGS = ["Music", "Tech", "Food", "Sports", "Art", "Comedy", "Networking", "Family", "Education", "Travel", "Movies"];
 
 export function fallbackImage(tag: string | null | undefined): string {
-  return fallbackByTag[tag || ""] || fallbackByTag.Networking;
+  const t = FALLBACK_TAGS.includes(tag || "") ? (tag as string) : "Networking";
+  return "/fallbacks/" + t.toLowerCase() + ".svg";
 }
 
 // Profile pictures/avatars that the scraper once saved as "posters"
@@ -60,12 +54,20 @@ export function eventImage(url: string | null | undefined, tag: string | null | 
   return url && /^https?:\/\//i.test(url.trim()) && !isAvatarImage(url) ? url : fallbackImage(tag);
 }
 
-// onError handler: swap a broken poster for the category photo, once only
-// (so a failing fallback can't loop forever).
+// onError handler: try the poster once more (it may have just been
+// uploaded, or the network hiccupped), then swap to the category card.
 export function onEventImageError(tag: string | null | undefined) {
   return (e: { currentTarget: HTMLImageElement }) => {
     const img = e.currentTarget;
     if (img.dataset.fallback) return;
+    if (!img.dataset.retried) {
+      img.dataset.retried = "1";
+      const original = img.src;
+      setTimeout(() => {
+        img.src = original + (original.includes("?") ? "&" : "?") + "r=1";
+      }, 1500);
+      return;
+    }
     img.dataset.fallback = "1";
     img.src = fallbackImage(tag);
   };

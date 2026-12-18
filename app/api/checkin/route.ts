@@ -68,6 +68,9 @@ export async function POST(request: NextRequest) {
   if (rows.length !== 1 || rows[0].payment_status === "failed") {
     return NextResponse.json({ status: "not_found", message: "No valid ticket found for this code." });
   }
+  if (rows[0].payment_status === "pending") {
+    return NextResponse.json({ status: "not_found", message: "This booking was never paid for, so the ticket isn't valid." });
+  }
 
   const order = rows[0];
   const ticket = { name: order.name, event_title: order.event_title, quantity: order.quantity };

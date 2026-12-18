@@ -123,7 +123,7 @@ export default function MyTicketsPage() {
                     {statusBadge(order.payment_status)}
                   </div>
                 </div>
-                {order.ticket_code && order.payment_status !== "failed" && (
+                {order.ticket_code && order.payment_status !== "failed" && order.payment_status !== "pending" && (
                   <div className="mt-4 pt-4 border-t border-gray-200 flex items-center gap-4">
                     <TicketQr code={order.ticket_code} size={120} />
                     <div>

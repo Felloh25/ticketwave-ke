@@ -107,7 +107,7 @@ export async function GET(request: NextRequest) {
         <div style={{ display: "flex", fontSize: 30, color: "#fff", fontWeight: 800 }}>
           {more > 0 ? `+ ${more} more event${more === 1 ? "" : "s"}` : "Plan your weekend"}
         </div>
-        <div style={{ display: "flex", fontSize: 26, color: "#a3a3a3", marginTop: 4 }}>ticketwave-ke.vercel.app/this-weekend</div>
+        <div style={{ display: "flex", fontSize: 26, color: "#a3a3a3", marginTop: 4 }}>ticketwave.co.ke/this-weekend</div>
       </div>
       <div style={{ display: "flex", background: GREEN, color: BG, fontSize: 28, fontWeight: 800, padding: "16px 28px", borderRadius: 999 }}>
         {format === "story" ? "Link in bio" : "Save this post"}

@@ -193,7 +193,7 @@ def parse_ical(ics: str, uni: str, default_town: str) -> list[dict]:
 
 def fetch_university_events(robots_allows=lambda url: True, log=print) -> list[dict]:
     import requests
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; TicketWaveKE-events/1.0; +https://ticketwave-ke.vercel.app)"}
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; TicketWaveKE-events/1.0; +https://www.ticketwave.co.ke)"}
     today = datetime.now(EAT).date()
     found: list[dict] = []
     for uni, site, town in UNIVERSITIES:

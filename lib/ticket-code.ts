@@ -4,7 +4,7 @@
 export const TICKET_PREFIX = "TWKE:";
 
 export function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://ticketwave-ke.vercel.app").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://www.ticketwave.co.ke").replace(/\/$/, "");
 }
 
 export function ticketUrl(code: string, origin?: string): string {

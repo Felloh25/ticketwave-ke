@@ -17,7 +17,7 @@ import requests
 from PIL import Image
 from supabase import create_client
 
-UA = {"User-Agent": "TicketWaveKE/1.0 (https://ticketwave-ke.vercel.app; photo import)"}
+UA = {"User-Agent": "TicketWaveKE/1.0 (https://www.ticketwave.co.ke; photo import)"}
 API = "https://commons.wikimedia.org/w/api.php"
 
 

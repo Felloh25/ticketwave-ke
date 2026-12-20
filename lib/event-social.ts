@@ -103,7 +103,7 @@ export function useEventSocial(eventIds: (string | number)[]) {
 type ShareableEvent = { id: string | number; title: string; date: string; location: string };
 
 export function whatsappShareUrl(event: ShareableEvent): string {
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://ticketwave-ke.vercel.app";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://www.ticketwave.co.ke";
   const text =
     `${event.title}\n📅 ${cleanEventDate(event.date)}\n📍 ${event.location}\n\n` +
     `See details on TicketWave KE: ${origin}/events/${event.id}`;

@@ -2,16 +2,19 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventImage, isExternalSource, isFreeOwnEvent, onEventImageError, priceLabel } from "@/lib/event-display";
+import { cleanEventDate, eventDateRange, eventImage, isExternalSource, isFreeOwnEvent, onEventImageError, priceLabel } from "@/lib/event-display";
 import { useEventSocial } from "@/lib/event-social";
-import { isUpcoming, sortByEventDate } from "@/lib/event-dates";
+import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { LikeButton, GoingCount, WhatsAppButton } from "@/components/EventSocial";
+import { ExperienceCard } from "@/components/ExperienceCard";
+import { EXPERIENCE_COLUMNS, type Experience } from "@/lib/experiences";
 
 type Event = {
   id: string;
   title: string;
   description: string;
   date: string;
+  end_date?: string | null;
   location: string;
   price: number;
   tag: string;
@@ -48,6 +51,7 @@ const categories = [
 export default function Home() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const [experiences, setExperiences] = useState<Experience[]>([]);
   const { stats, liked, toggleLike } = useEventSocial(events.map((e) => e.id));
 
   useEffect(() => {
@@ -62,11 +66,22 @@ export default function Home() {
         console.error("Error:", error);
       } else {
         // Soonest upcoming events first.
-        setEvents(sortByEventDate((data || []).filter((e) => isUpcoming(e.date))).slice(0, 6));
+        setEvents(sortByEventDate((data || []).filter((e) => isEventUpcoming(e))).slice(0, 6));
       }
       setLoading(false);
     }
     fetchEvents();
+    supabase
+      .from("experiences")
+      .select(EXPERIENCE_COLUMNS)
+      .eq("status", "approved")
+      .eq("featured", true)
+      .limit(12)
+      .then(({ data }) => {
+        // A different handful each visit
+        const list = ((data || []) as Experience[]).sort(() => Math.random() - 0.5).slice(0, 4);
+        setExperiences(list);
+      });
   }, []);
 
   // Note: no auto-popup here on purpose — Google's OAuth verification review
@@ -191,7 +206,7 @@ export default function Home() {
                     </h3>
                     <div className="flex items-center gap-1.5 mb-1">
                       <span className="text-gray-400">📅</span>
-                      <p className="text-xs text-gray-500">{cleanEventDate(event.date)}</p>
+                      <p className="text-xs text-gray-500">{eventDateRange(event.date, event.end_date)}</p>
                     </div>
                     <div className="flex items-center gap-1.5 mb-3">
                       <span className="text-gray-400">📍</span>
@@ -236,6 +251,26 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* THINGS TO DO ANY DAY */}
+      {experiences.length > 0 && (
+        <section className="px-6 py-20 w-full border-b border-gray-200">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex items-end justify-between mb-10">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-1">Things to do, any day</h2>
+                <p className="text-gray-500 text-sm">No plans? Go-karting, hikes, water parks and more across Kenya</p>
+              </div>
+              <Link href="/experiences" className="text-sm font-medium text-red-600 hover:text-red-700 transition">
+                See all →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
+              {experiences.map((x) => <ExperienceCard key={x.id} exp={x} />)}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* HOW IT WORKS SECTION */}
       <section className="px-6 py-20 w-full border-b border-gray-200">

@@ -3,9 +3,9 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventImage, onEventImageError, priceLabel } from "@/lib/event-display";
+import { cleanEventDate, eventDateRange, eventImage, onEventImageError, priceLabel } from "@/lib/event-display";
 import { useEventSocial } from "@/lib/event-social";
-import { isUpcoming, parseEventDate, sortByEventDate } from "@/lib/event-dates";
+import { isEventUpcoming, parseEventDate, sortByEventDate } from "@/lib/event-dates";
 import { LikeButton, GoingCount, WhatsAppButton } from "@/components/EventSocial";
 
 type Event = {
@@ -13,6 +13,7 @@ type Event = {
   title: string;
   description: string;
   date: string;
+  end_date?: string | null;
   location: string;
   price: number;
   tag: string;
@@ -91,7 +92,7 @@ function EventsPageContent() {
         console.error("Error:", error);
       } else {
         // Hide events that are over and show the soonest first.
-        setEvents(sortByEventDate((data || []).filter((e) => isUpcoming(e.date))));
+        setEvents(sortByEventDate((data || []).filter((e) => isEventUpcoming(e))));
       }
       setLoading(false);
     }
@@ -247,7 +248,7 @@ function EventsPageContent() {
                 <div className="p-4">
                   <div className="flex items-center gap-1.5 mb-1">
                     <span className="text-gray-400">📅</span>
-                    <p className="text-xs text-gray-500">{cleanEventDate(event.date)}</p>
+                    <p className="text-xs text-gray-500">{eventDateRange(event.date, event.end_date)}</p>
                   </div>
                   <div className="flex items-center gap-1.5 mb-3">
                     <span className="text-gray-400">📍</span>

@@ -99,3 +99,39 @@ export function eventStartISO(dateStr: string | null | undefined): string | null
   const hasTime = /\s-\s*\d/.test(dateStr || "");
   return hasTime ? `${day}T${p(d.getHours())}:${p(d.getMinutes())}:00+03:00` : day;
 }
+
+// ---- Multi-day events ("end_date" uses the same text format as "date") ----
+
+type Dated = { date: string; end_date?: string | null };
+
+/** When the event ends: the end date if there is one (end of that day when no
+ *  time is given), otherwise the end of the start day. */
+export function eventEnd(e: Dated, now: Date = new Date()): Date | null {
+  const start = parseEventDate(e.date, now);
+  const raw = parseEventDate(e.end_date, now);
+  const base = raw && start && raw.getTime() >= start.getTime() ? raw : start;
+  if (!base) return null;
+  if (raw && base === raw && /\s-\s*\d/.test(e.end_date || "")) return raw;
+  return new Date(base.getFullYear(), base.getMonth(), base.getDate(), 23, 59, 59);
+}
+
+/** Upcoming or still going on (a festival that started yesterday still counts). */
+export function isEventUpcoming(e: Dated, now: Date = new Date()): boolean {
+  if (!parseEventDate(e.date, now)) return true;
+  const end = eventEnd(e, now);
+  return !end || end.getTime() >= now.getTime();
+}
+
+/** Every calendar day the event runs on, e.g. ["2027-03-04", ..., "2027-03-07"] (max 31). */
+export function eventDayKeys(e: Dated): string[] {
+  const start = parseEventDate(e.date);
+  if (!start) return [];
+  const end = eventEnd(e) || start;
+  const keys: string[] = [];
+  const d = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  while (d.getTime() <= end.getTime() && keys.length < 31) {
+    keys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+    d.setDate(d.getDate() + 1);
+  }
+  return keys;
+}

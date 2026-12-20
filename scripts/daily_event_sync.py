@@ -1348,6 +1348,23 @@ def safe_http_url(value) -> str | None:
     return None
 
 
+def end_display(event: dict, start_day) -> str | None:
+    """'Sun, Mar 07 - 8:00 PM' for multi-day events (or a same-day end time),
+    in the same format as the start date. None when there's no sensible end."""
+    raw = event.get("end_date")
+    if not raw:
+        return None
+    try:
+        end_day = datetime.strptime(str(raw)[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return None
+    if end_day < start_day or end_day > start_day + timedelta(days=60):
+        return None
+    if end_day == start_day and not event.get("end_time"):
+        return None
+    return format_display_date(str(raw)[:10], event.get("end_time"))
+
+
 def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
     """Insert scraped events into TicketWave KE's Supabase `events` table.
 
@@ -1457,6 +1474,7 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
             "title": name,
             "description": description,
             "date": display_date,
+            "end_date": end_display(event, event_day),
             "location": event.get("location") or "TBA",
             "price": parse_price_to_kes(event.get("cost")),
             "tag": CATEGORY_MAP.get(event.get("category") or "", "Networking"),

@@ -249,6 +249,11 @@ export default function AdminPage() {
           📣 Weekly post
         </Link>
         <Link
+          href="/admin/experiences"
+          className="text-xs border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-full hover:bg-gray-50 transition">
+          🧗 Experiences
+        </Link>
+        <Link
           href="/admin/duplicates"
           className="text-xs border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-full hover:bg-gray-50 transition">
           🧹 Find duplicates

@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 const TOWNS = ["nairobi", "mombasa", "kisumu", "nakuru", "eldoret"];
 
-type Row = { id: number; title: string; date: string; location: string };
+type Row = { id: number; title: string; date: string; end_date: string | null; location: string };
 
 export default async function BroadcastPage({ searchParams }: { searchParams: Promise<{ city?: string }> }) {
   if (!(await isAdminRequest())) notFound();
@@ -24,7 +24,7 @@ export default async function BroadcastPage({ searchParams }: { searchParams: Pr
   const db = getSupabasePublic();
 
   const [evRes, mRes] = await Promise.all([
-    db.from("events").select("id, title, date, location").eq("status", "approved"),
+    db.from("events").select("id, title, date, end_date, location").eq("status", "approved"),
     db
       .from("sports_matches")
       .select("home_team, away_team, kickoff_at, competition, competition_code")
@@ -34,7 +34,7 @@ export default async function BroadcastPage({ searchParams }: { searchParams: Pr
       .order("kickoff_at", { ascending: true }),
   ]);
   const events = sortByEventDate(
-    ((evRes.data || []) as Row[]).filter((e) => eventWeekendDay(e.date, days) && (!city || inCity(e.location, city)))
+    ((evRes.data || []) as Row[]).filter((e) => eventWeekendDay(e.date, days, e.end_date) && (!city || inCity(e.location, city)))
   );
   const site = siteUrl();
   const message = weekendMessage({ site, days, events, matches: mRes.data || [], cityName: city?.name });

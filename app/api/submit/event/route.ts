@@ -29,6 +29,8 @@ export async function POST(request: NextRequest) {
   const title = str(b.title, 150);
   const date = str(b.date, 10);
   const time = str(b.time, 20) || null;
+  const endDateRaw = str(b.end_date, 10);
+  const endTime = str(b.end_time, 20) || null;
   const venue = str(b.venue, 120);
   const town = str(b.town, 60);
   const description = str(b.description, 600);
@@ -45,6 +47,10 @@ export async function POST(request: NextRequest) {
   const yearAhead = new Date(Date.now() + 366 * 86400000).toISOString().slice(0, 10);
   if (date < today) return NextResponse.json({ error: "That date has already passed." }, { status: 400 });
   if (date > yearAhead) return NextResponse.json({ error: "We only list events in the next 12 months." }, { status: 400 });
+  if (endDateRaw) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(endDateRaw) || endDateRaw < date) return NextResponse.json({ error: "The end date is before the start date." }, { status: 400 });
+    if (new Date(endDateRaw).getTime() - new Date(date).getTime() > 60 * 86400000) return NextResponse.json({ error: "Events can run for at most 60 days." }, { status: 400 });
+  }
   if (!venue && !town) return NextResponse.json({ error: "Please add where the event is." }, { status: 400 });
   if (FOREIGN.test(`${venue} ${town}`)) return NextResponse.json({ error: "We only list events in Kenya." }, { status: 400 });
   if (b.confirm !== true) return NextResponse.json({ error: "Please confirm this is a public event." }, { status: 400 });
@@ -77,6 +83,8 @@ export async function POST(request: NextRequest) {
     title,
     description,
     date: displayed,
+    // Multi-day events, or a known finishing time on the same day
+    end_date: endDateRaw && (endDateRaw > date || endTime) ? displayDate(endDateRaw, endTime) : !endDateRaw && endTime ? displayDate(date, endTime) : null,
     location,
     price,
     tag: category,

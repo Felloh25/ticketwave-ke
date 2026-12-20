@@ -24,6 +24,21 @@ export function cleanEventDate(date: string | null | undefined): string {
   });
 }
 
+/** "Thu, Mar 04 – Sun, Mar 07 · 11:00 AM – 8:00 PM" for multi-day events,
+ *  "Sat, Jan 09 · 7:00 PM – 11:00 PM" when only an end time is known,
+ *  or the plain date otherwise. */
+export function eventDateRange(date: string | null | undefined, end: string | null | undefined): string {
+  const start = cleanEventDate(date);
+  const fin = cleanEventDate(end);
+  if (!fin) return start;
+  const [sDay, sTime] = start.split(" - ");
+  const [eDay, eTime] = fin.split(" - ");
+  const times = sTime && eTime ? `${sTime} – ${eTime}` : sTime || (eTime ? `until ${eTime}` : "");
+  const sameDay = sDay.replace(/,?\s*\d{4}$/, "") === eDay.replace(/,?\s*\d{4}$/, "");
+  const days = sameDay ? sDay : `${sDay} – ${eDay}`;
+  return times ? `${days} · ${times}` : days;
+}
+
 // Branded card per category (public/fallbacks/*.svg), shown when an event
 // has no poster or its poster won't load. Hosted on our own site so the
 // backup itself can never break.

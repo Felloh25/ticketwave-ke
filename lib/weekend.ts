@@ -1,7 +1,7 @@
 // "This weekend" helpers: which days count as the weekend (in Kenyan time),
 // and the ready-to-post WhatsApp/Telegram message.
 import { cleanEventDate } from "@/lib/event-display";
-import { eventDayKey } from "@/lib/event-dates";
+import { eventDayKeys } from "@/lib/event-dates";
 
 const TZ = "Africa/Nairobi";
 
@@ -43,12 +43,14 @@ export function weekendRangeLabel(days: WeekendDay[]): string {
   return days.length === 1 ? fmt(days[0].key) : `${fmt(days[0].key)} – ${fmt(days[days.length - 1].key)}`;
 }
 
-export function eventWeekendDay(date: string, days: WeekendDay[]): WeekendDay | undefined {
-  const k = eventDayKey(date);
-  return days.find((d) => d.key === k);
+/** The first weekend day the event is on (multi-day events count from the
+ *  day they start or from Friday, whichever is later). */
+export function eventWeekendDay(date: string, days: WeekendDay[], endDate?: string | null): WeekendDay | undefined {
+  const keys = new Set(eventDayKeys({ date, end_date: endDate }));
+  return days.find((d) => keys.has(d.key));
 }
 
-type MsgEvent = { id: number; title: string; date: string; location: string };
+type MsgEvent = { id: number; title: string; date: string; end_date?: string | null; location: string };
 type MsgMatch = { home_team: string; away_team: string; kickoff_at: string; competition: string };
 
 /** The weekly post for a WhatsApp Channel / Telegram channel / Status. */
@@ -69,7 +71,7 @@ export function weekendMessage(opts: {
     lines.push("New events are being added — check what's on:");
   }
   for (const d of days) {
-    const today = picked.filter((e) => eventDayKey(e.date) === d.key);
+    const today = picked.filter((e) => eventWeekendDay(e.date, days, e.end_date)?.key === d.key);
     if (!today.length) continue;
     lines.push(`*${d.label}*`);
     for (const e of today) {

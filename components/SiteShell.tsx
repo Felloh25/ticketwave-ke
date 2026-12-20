@@ -12,6 +12,7 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/this-weekend", label: "This Weekend" },
   { href: "/events", label: "Events" },
+  { href: "/experiences", label: "Things to do" },
   { href: "/movies", label: "Movies" },
   { href: "/sports", label: "Sports" },
   { href: "/saved", label: "Saved" },
@@ -244,6 +245,7 @@ export default function SiteShell({
                   <div className="flex flex-col gap-2">
                     <Link href="/" className="text-gray-500 text-sm hover:text-gray-900 transition">Home</Link>
                     <Link href="/events" className="text-gray-500 text-sm hover:text-gray-900 transition">Events</Link>
+                    <Link href="/experiences" className="text-gray-500 text-sm hover:text-gray-900 transition">Things to do</Link>
                     <Link href="/gallery" className="text-gray-500 text-sm hover:text-gray-900 transition">Gallery</Link>
                     <Link href="/tickets" className="text-gray-500 text-sm hover:text-gray-900 transition">Get Tickets</Link>
                   </div>

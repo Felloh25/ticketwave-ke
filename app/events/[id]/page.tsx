@@ -3,7 +3,12 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventImage, isExternalSource, onEventImageError, priceLabel } from "@/lib/event-display";
+import { eventDateRange, eventImage, isExternalSource, onEventImageError, priceLabel } from "@/lib/event-display";
+import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
+import { CITIES, inCity } from "@/lib/cities";
+import { EXPERIENCE_COLUMNS, sameTown, type Experience } from "@/lib/experiences";
+import { ExperienceCard } from "@/components/ExperienceCard";
+import { Countdown } from "@/components/Countdown";
 import { whatsappShareUrl } from "@/lib/event-social";
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -12,6 +17,7 @@ type Event = {
   title: string;
   description: string;
   date: string;
+  end_date?: string | null;
   location: string;
   price: number;
   tag: string;
@@ -55,6 +61,9 @@ export default function EventDetailPage() {
   const params = useParams();
   const [event, setEvent] = useState<Event | null>(null);
   const [similarEvents, setSimilarEvents] = useState<Event[]>([]);
+  const [nearbyEvents, setNearbyEvents] = useState<Event[]>([]);
+  const [nearbyThings, setNearbyThings] = useState<Experience[]>([]);
+  const [townName, setTownName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
 
@@ -79,14 +88,27 @@ export default function EventDetailPage() {
       setEvent(eventData);
 
       if (eventData) {
-        const { data: similar } = await supabase
-          .from("events")
-          .select("*")
-          .eq("tag", eventData.tag)
-          .eq("status", "approved")
-          .neq("id", eventData.id)
-          .limit(3);
-        setSimilarEvents(similar || []);
+        const city = CITIES.find((c) => inCity(eventData.location, c));
+        const [similarRes, townRes, thingsRes] = await Promise.all([
+          supabase.from("events").select("*").eq("tag", eventData.tag).eq("status", "approved").neq("id", eventData.id).limit(40),
+          city
+            ? supabase.from("events").select("*").eq("status", "approved").neq("id", eventData.id).ilike("location", "%" + city.name + "%").limit(60)
+            : Promise.resolve({ data: [] as Event[] }),
+          supabase.from("experiences").select(EXPERIENCE_COLUMNS).eq("status", "approved"),
+        ]);
+        const upcoming = (list: Event[] | null) => sortByEventDate((list || []).filter((e) => isEventUpcoming(e)));
+        const similar = upcoming(similarRes.data as Event[]).slice(0, 3);
+        setSimilarEvents(similar);
+        const shownIds = new Set(similar.map((e) => e.id));
+        setNearbyEvents(upcoming(townRes.data as Event[]).filter((e) => !shownIds.has(e.id)).slice(0, 3));
+        // Things to do in the same town: the town is named in the event's
+        // location ("Dunga Hill Camp, Kisumu"), or both are in the same city.
+        const things = ((thingsRes.data || []) as Experience[]).filter(
+          (x) => sameTown(eventData.location, x.town) || (city && inCity(x.town, city))
+        );
+        things.sort((a, b) => Number(b.featured) - Number(a.featured));
+        setNearbyThings(things.slice(0, 4));
+        setTownName(city?.name || things[0]?.town || null);
       }
 
       const { data: reactionsData } = await supabase
@@ -159,7 +181,7 @@ export default function EventDetailPage() {
   async function handleShare() {
     if (!event) return;
     const shareUrl = window.location.href;
-    const shareText = "Check out " + event.title + " on " + cleanEventDate(event.date) + " at " + event.location + " — book your ticket on TicketWave KE!";
+    const shareText = "Check out " + event.title + " on " + eventDateRange(event.date, event.end_date) + " at " + event.location + " — book your ticket on TicketWave KE!";
     if (navigator.share) {
       try {
         await navigator.share({ title: event.title, text: shareText, url: shareUrl });
@@ -247,7 +269,7 @@ export default function EventDetailPage() {
 
         <div className="flex flex-wrap gap-4 mb-6">
           <div className="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">
-            <span>📅</span><span>{cleanEventDate(event.date)}</span>
+            <span>📅</span><span>{eventDateRange(event.date, event.end_date)}</span>
           </div>
           <div className="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">
             <span>📍</span><span>{event.location}</span>
@@ -263,6 +285,8 @@ export default function EventDetailPage() {
             </div>
           )}
         </div>
+
+        <Countdown date={event.date} endDate={event.end_date} />
 
         {/* REACTIONS */}
         <div className="flex flex-wrap gap-2 mb-6">
@@ -355,6 +379,40 @@ export default function EventDetailPage() {
           </button>
         </div>
 
+        {/* MAKE A DAY OF IT */}
+        {(nearbyThings.length > 0 || nearbyEvents.length > 0) && (
+          <div className="mb-10 border border-gray-200 rounded-3xl p-5 md:p-6">
+            <p className="text-xs font-semibold uppercase tracking-widest text-red-600 mb-1">Make a day of it</p>
+            <h2 className="text-gray-900 font-bold text-lg mb-5">More to do{townName ? " in " + townName : " nearby"}</h2>
+            {nearbyThings.length > 0 && (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-3">
+                  {nearbyThings.map((x) => <ExperienceCard key={x.id} exp={x} />)}
+                </div>
+                <Link href="/experiences" className="inline-block text-sm text-red-600 hover:text-red-700 mb-6">All things to do →</Link>
+              </>
+            )}
+            {nearbyEvents.length > 0 && (
+              <>
+                <h3 className="text-gray-900 font-semibold text-sm mb-3">Also happening{townName ? " in " + townName : ""}</h3>
+                <div className="flex flex-col gap-2">
+                  {nearbyEvents.map((ne) => (
+                    <Link key={ne.id} href={"/events/" + ne.id}
+                      className="flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-xl p-2 hover:border-red-600/40 transition">
+                      <img src={eventImage(ne.image_url, ne.tag)} onError={onEventImageError(ne.tag)} alt={ne.title}
+                        className="w-16 h-12 rounded-lg object-cover shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-gray-900 truncate">{ne.title}</p>
+                        <p className="text-xs text-gray-500 truncate">{eventDateRange(ne.date, ne.end_date)} · {ne.location}</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
         {/* REVIEWS SECTION */}
         <div className="mb-10">
           <h2 className="text-gray-900 font-bold text-lg mb-4">
@@ -420,7 +478,7 @@ export default function EventDetailPage() {
         {/* SIMILAR EVENTS */}
         {similarEvents.length > 0 && (
           <div>
-            <h2 className="text-gray-900 font-bold text-lg mb-4">Similar Events</h2>
+            <h2 className="text-gray-900 font-bold text-lg mb-4">More {event.tag} events</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {similarEvents.map((se) => (
                 <Link
@@ -436,7 +494,7 @@ export default function EventDetailPage() {
                   </div>
                   <div className="p-3">
                     <h3 className="text-gray-900 text-sm font-semibold mb-1 line-clamp-1">{se.title}</h3>
-                    <p className="text-xs text-gray-500">{cleanEventDate(se.date)}</p>
+                    <p className="text-xs text-gray-500">{eventDateRange(se.date, se.end_date)}</p>
                   </div>
                 </Link>
               ))}

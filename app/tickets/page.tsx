@@ -4,8 +4,8 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { TicketQr, formatTicketCode } from "@/components/TicketQr";
-import { isUpcoming, sortByEventDate } from "@/lib/event-dates";
-import { cleanEventDate, eventImage, isExternalSource, onEventImageError } from "@/lib/event-display";
+import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
+import { cleanEventDate, eventDateRange, eventImage, isExternalSource, onEventImageError } from "@/lib/event-display";
 
 // Online payments are switched off for now (see payments-disabled/README.md).
 // Free events can be booked here; paid events show "Sales coming soon".
@@ -15,6 +15,7 @@ type Event = {
   title: string;
   description: string;
   date: string;
+  end_date?: string | null;
   location: string;
   price: number;
   tag: string;
@@ -73,7 +74,7 @@ function TicketsPageContent() {
         // Scraped events and events with their own ticket link are sold by
         // their organisers elsewhere — they're never booked through us.
         const list: Event[] = sortByEventDate(
-          (data || []).filter((e) => !isExternalSource(e.source) && !e.ticket_url && isUpcoming(e.date))
+          (data || []).filter((e) => !isExternalSource(e.source) && !e.ticket_url && isEventUpcoming(e))
         );
         setEvents(list);
 
@@ -287,7 +288,7 @@ function TicketsPageContent() {
                             {event.tag}
                           </span>
                           <h3 className="text-gray-900 font-semibold text-sm truncate">{event.title}</h3>
-                          <p className="text-gray-500 text-xs mt-0.5">{cleanEventDate(event.date)}</p>
+                          <p className="text-gray-500 text-xs mt-0.5">{eventDateRange(event.date, event.end_date)}</p>
                           <p className="text-gray-500 text-xs">{event.location}</p>
                         </div>
                         <span className={"text-[10px] font-bold px-2 py-1 rounded-full flex-shrink-0 " +

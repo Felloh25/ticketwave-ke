@@ -1,4 +1,4 @@
-import { cleanEventDate, isAvatarImage, isExternalEvent } from "@/lib/event-display";
+import { cleanEventDate, eventDateRange, isAvatarImage, isExternalEvent } from "@/lib/event-display";
 import { eventStartISO } from "@/lib/event-dates";
 import { siteUrl } from "@/lib/ticket-code";
 
@@ -7,6 +7,7 @@ export type SeoEvent = {
   title: string;
   description: string | null;
   date: string;
+  end_date?: string | null;
   location: string;
   price: number;
   tag: string | null;
@@ -23,7 +24,7 @@ export function previewImage(e: SeoEvent): string | null {
 }
 
 export function eventSummary(e: SeoEvent): string {
-  const when = cleanEventDate(e.date);
+  const when = eventDateRange(e.date, e.end_date);
   const price = e.price > 0 ? `KES ${e.price.toLocaleString()}` : e.source === "scraped" ? "" : "Free entry";
   const lead = [when, e.location, price].filter(Boolean).join(" · ");
   const about = (e.description || "").replace(/\s+/g, " ").trim();
@@ -46,6 +47,7 @@ export function eventJsonLd(e: SeoEvent): Record<string, unknown> | null {
     name: e.title,
     description: (e.description || "").trim() || `${e.title} — ${cleanEventDate(e.date)} at ${e.location}.`,
     startDate: start,
+    ...(e.end_date && eventStartISO(e.end_date) ? { endDate: eventStartISO(e.end_date) } : {}),
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: {

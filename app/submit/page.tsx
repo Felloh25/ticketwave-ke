@@ -8,6 +8,8 @@ type Fields = {
   title: string;
   date: string;
   time: string;
+  end_date: string;
+  end_time: string;
   venue: string;
   town: string;
   price: string;
@@ -16,7 +18,7 @@ type Fields = {
   link: string;
 };
 
-const EMPTY: Fields = { title: "", date: "", time: "", venue: "", town: "", price: "", category: "Music", description: "", link: "" };
+const EMPTY: Fields = { title: "", date: "", time: "", end_date: "", end_time: "", venue: "", town: "", price: "", category: "Music", description: "", link: "" };
 
 // "7:00 PM" <-> "19:00" for the time picker
 function to24(t: string): string {
@@ -79,6 +81,8 @@ export default function SubmitPage() {
           title: f.title || "",
           date: f.date || "",
           time: f.time ? to24(f.time) : "",
+          end_date: "",
+          end_time: "",
           venue: f.venue || "",
           town: f.town || "",
           price: f.price === null || f.price === undefined ? "" : String(f.price),
@@ -108,6 +112,7 @@ export default function SubmitPage() {
         body: JSON.stringify({
           ...fields,
           time: fields.time ? to12(fields.time) : null,
+          end_time: fields.end_time ? to12(fields.end_time) : null,
           price: fields.price === "" ? 0 : Number(fields.price),
           image_url: imageUrl,
           confirm,
@@ -231,6 +236,16 @@ export default function SubmitPage() {
                 <div>
                   <label className={label}>Start time</label>
                   <input type="time" className={input} value={fields.time} onChange={(e) => set("time", e.target.value)} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className={label}>Ends (optional)</label>
+                  <input type="date" className={input} value={fields.end_date} min={fields.date || undefined} onChange={(e) => set("end_date", e.target.value)} />
+                </div>
+                <div>
+                  <label className={label}>End time (optional)</label>
+                  <input type="time" className={input} value={fields.end_time} onChange={(e) => set("end_time", e.target.value)} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">

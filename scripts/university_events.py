@@ -58,13 +58,20 @@ def _time_label(dt: datetime) -> str | None:
     return dt.strftime("%I:%M %p").lstrip("0")
 
 
-def _event(name, start: datetime, venue, town, description, url, image, cost, uni) -> dict | None:
+def _event(name, start: datetime, venue, town, description, url, image, cost, uni, end: datetime | None = None) -> dict | None:
     if not name or NOT_AN_OUTING.search(name):
         return None
     location = ", ".join(x for x in [venue, town] if x) or uni
     if uni.lower() not in location.lower() and town and uni.split()[0].lower() not in location.lower():
         location = f"{location} ({uni})"
+    ends = {}
+    if end and end > start:
+        if end.date() > start.date():
+            ends = {"end_date": end.date().isoformat(), "end_time": _time_label(end)}
+        elif _time_label(end):
+            ends = {"end_date": end.date().isoformat(), "end_time": _time_label(end)}
     return {
+        **ends,
         "name": name[:200],
         "date": start.date().isoformat(),
         "time": _time_label(start),
@@ -94,6 +101,12 @@ def parse_tribe_json(data: dict, uni: str, default_town: str) -> list[dict]:
             start = datetime.strptime(e.get("start_date", ""), "%Y-%m-%d %H:%M:%S")
         except ValueError:
             continue
+        try:
+            end = datetime.strptime(e.get("end_date", ""), "%Y-%m-%d %H:%M:%S")
+            if e.get("all_day"):
+                end = end.replace(hour=0, minute=0, second=0)
+        except ValueError:
+            end = None
         venue = e.get("venue") if isinstance(e.get("venue"), dict) else {}
         image = e.get("image") if isinstance(e.get("image"), dict) else {}
         ev = _event(
@@ -106,6 +119,7 @@ def parse_tribe_json(data: dict, uni: str, default_town: str) -> list[dict]:
             image.get("url") if str(image.get("url", "")).startswith("http") else None,
             _clean(e.get("cost", ""), 40) or "Free",
             uni,
+            end,
         )
         if ev:
             out.append(ev)
@@ -153,7 +167,7 @@ def parse_ical(ics: str, uni: str, default_town: str) -> list[dict]:
                 venue = parts[0] if parts else ""
                 town = next((p for p in parts[1:] if p.lower() != "kenya"), default_town)
                 ev = _event(cur.get("SUMMARY", ""), start, venue, town, _clean(cur.get("DESCRIPTION", "")),
-                            cur.get("URL"), cur.get("ATTACH"), "Free", uni)
+                            cur.get("URL"), cur.get("ATTACH"), "Free", uni, cur.get("end"))
                 if ev:
                     out.append(ev)
             cur = None
@@ -162,6 +176,12 @@ def parse_ical(ics: str, uni: str, default_town: str) -> list[dict]:
             name = key.split(";")[0]
             if name == "DTSTART":
                 cur["start"] = _ics_start(key, value)
+            elif name == "DTEND":
+                end = _ics_start(key, value)
+                # An all-day DTEND is the day *after* the last day.
+                if end and ("VALUE=DATE" in key or re.fullmatch(r"\d{8}", value.strip())):
+                    end = end - timedelta(days=1)
+                cur["end"] = end
             elif name == "ATTACH" and value.startswith("http") and "image" in key.lower():
                 cur["ATTACH"] = value.strip()
             elif name in ("SUMMARY", "LOCATION", "DESCRIPTION", "URL"):

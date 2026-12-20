@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getSupabasePublic } from "@/lib/supabase-public";
 import { CITIES } from "@/lib/cities";
-import { isUpcoming } from "@/lib/event-dates";
+import { isEventUpcoming } from "@/lib/event-dates";
 import { siteUrl } from "@/lib/ticket-code";
 
 // /sitemap.xml — every public page plus each upcoming event, for Google.
@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${base}/this-weekend`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/events`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${base}/experiences`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/movies`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
     { url: `${base}/sports`, lastModified: now, changeFrequency: "hourly", priority: 0.7 },
     { url: `${base}/planners`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
@@ -37,10 +38,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const { data } = await getSupabasePublic()
       .from("events")
-      .select("id, date, created_at")
+      .select("id, date, end_date, created_at")
       .eq("status", "approved");
     events = (data || [])
-      .filter((e: { date: string }) => isUpcoming(e.date))
+      .filter((e: { date: string; end_date: string | null }) => isEventUpcoming(e))
       .map((e: { id: number; created_at: string | null }) => ({
         url: `${base}/events/${e.id}`,
         lastModified: e.created_at ? new Date(e.created_at) : now,
@@ -51,5 +52,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Database unreachable at build time — still serve the fixed pages.
   }
 
-  return [...fixed, ...cities, ...events];
+  let experiences: MetadataRoute.Sitemap = [];
+  try {
+    const { data } = await getSupabasePublic().from("experiences").select("slug, updated_at").eq("status", "approved");
+    experiences = (data || []).map((e: { slug: string; updated_at: string | null }) => ({
+      url: `${base}/experiences/${e.slug}`,
+      lastModified: e.updated_at ? new Date(e.updated_at) : now,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    }));
+  } catch {}
+
+  return [...fixed, ...cities, ...events, ...experiences];
 }

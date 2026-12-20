@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventImage, onEventImageError, priceLabel } from "@/lib/event-display";
-import { isUpcoming, sortByEventDate } from "@/lib/event-dates";
+import { cleanEventDate, eventDateRange, eventImage, onEventImageError, priceLabel } from "@/lib/event-display";
+import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { WhatsAppButton } from "@/components/EventSocial";
 
 type Match = {
@@ -26,6 +26,7 @@ type SportsEvent = {
   id: number;
   title: string;
   date: string;
+  end_date?: string | null;
   location: string;
   price: number;
   tag: string;
@@ -129,14 +130,14 @@ export default function SportsPage() {
           .order("kickoff_at", { ascending: true }),
         supabase
           .from("events")
-          .select("id, title, date, location, price, tag, image_url, source, ticket_url")
+          .select("id, title, date, end_date, location, price, tag, image_url, source, ticket_url")
           .eq("status", "approved")
           .eq("tag", "Sports"),
       ]);
       if (cancelled) return;
       setLoadedAt(Date.now());
       setMatches(mRes.data || []);
-      setEvents(sortByEventDate((eRes.data || []).filter((e) => isUpcoming(e.date))));
+      setEvents(sortByEventDate((eRes.data || []).filter((e) => isEventUpcoming(e))));
       setLoading(false);
     })();
     return () => {
@@ -321,7 +322,7 @@ export default function SportsPage() {
                 </div>
                 <div className="p-5">
                   <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-red-600 transition">{e.title}</h3>
-                  <p className="text-xs text-gray-500 mb-1">📅 {cleanEventDate(e.date)}</p>
+                  <p className="text-xs text-gray-500 mb-1">📅 {eventDateRange(e.date, e.end_date)}</p>
                   <p className="text-xs text-gray-500 mb-3">📍 {e.location}</p>
                   <WhatsAppButton event={e} />
                 </div>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getSupabasePublic } from "@/lib/supabase-public";
 import { CITIES, findCity, inCity } from "@/lib/cities";
 import { sortByEventDate } from "@/lib/event-dates";
-import { cleanEventDate, priceLabel } from "@/lib/event-display";
+import { cleanEventDate, eventDateRange, priceLabel } from "@/lib/event-display";
 import { eventWeekendDay, weekendDays, weekendMessage, weekendRangeLabel } from "@/lib/weekend";
 import { siteUrl } from "@/lib/ticket-code";
 import { EventImg } from "@/components/EventImg";
@@ -16,6 +16,7 @@ type Row = {
   id: number;
   title: string;
   date: string;
+  end_date?: string | null;
   location: string;
   price: number;
   tag: string | null;
@@ -50,7 +51,7 @@ export default async function ThisWeekendPage({ searchParams }: { searchParams: 
   const db = getSupabasePublic();
 
   const [evRes, mRes, mvRes] = await Promise.all([
-    db.from("events").select("id, title, date, location, price, tag, image_url, source, ticket_url").eq("status", "approved"),
+    db.from("events").select("id, title, date, end_date, location, price, tag, image_url, source, ticket_url").eq("status", "approved"),
     db
       .from("sports_matches")
       .select("id, competition, competition_code, home_team, away_team, home_crest, away_crest, kickoff_at, status")
@@ -61,7 +62,7 @@ export default async function ThisWeekendPage({ searchParams }: { searchParams: 
   ]);
 
   const events = sortByEventDate(
-    ((evRes.data || []) as Row[]).filter((e) => eventWeekendDay(e.date, days) && (!city || inCity(e.location, city)))
+    ((evRes.data || []) as Row[]).filter((e) => eventWeekendDay(e.date, days, e.end_date) && (!city || inCity(e.location, city)))
   );
   const allMatches = (mRes.data || []) as MatchRow[];
   const matches = [
@@ -131,7 +132,7 @@ export default async function ThisWeekendPage({ searchParams }: { searchParams: 
         )}
 
         {days.map((d) => {
-          const list = events.filter((e) => eventWeekendDay(e.date, days)?.key === d.key);
+          const list = events.filter((e) => eventWeekendDay(e.date, days, e.end_date)?.key === d.key);
           if (!list.length) return null;
           return (
             <section key={d.key} className="mb-12">
@@ -148,7 +149,9 @@ export default async function ThisWeekendPage({ searchParams }: { searchParams: 
                     </div>
                     <div className="p-5">
                       <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-red-600 transition">{e.title}</h3>
-                      <p className="text-xs text-gray-500 mb-1">🕐 {cleanEventDate(e.date).split(" - ")[1] || "Time TBA"}</p>
+                      <p className="text-xs text-gray-500 mb-1">
+                        {e.end_date ? "📅 " + eventDateRange(e.date, e.end_date) : "🕐 " + (cleanEventDate(e.date).split(" - ")[1] || "Time TBA")}
+                      </p>
                       <p className="text-xs text-gray-500">📍 {e.location}</p>
                     </div>
                   </Link>

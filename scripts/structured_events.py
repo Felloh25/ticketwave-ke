@@ -210,7 +210,10 @@ def to_scraper_event(node: dict, source: str, page_url: str | None = None) -> di
     url = _text(node.get("url")) or page_url
     offers = node.get("offers")
     offer_url = next((o.get("url") for o in _as_list(offers) if isinstance(o, dict) and o.get("url")), None)
+    end_date, end_time = _start(node.get("endDate"))
+    ends = {"end_date": end_date, "end_time": end_time} if end_date and end_date >= date and (end_date > date or end_time) else {}
     return {
+        **ends,
         "name": name[:200],
         "date": date,
         "time": time_str,

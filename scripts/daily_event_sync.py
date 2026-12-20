@@ -53,9 +53,16 @@ def generate(prompt: str) -> str:
 # Search-grounded models (grounding only available on flash variants)
 SEARCH_MODELS = ["gemini-2.0-flash-001", "gemini-2.5-flash"]
 
+_SEARCH_EXHAUSTED = False
+
+
 def generate_with_search(prompt: str) -> tuple[str, list[str]]:
     """Generate with Google Search grounding. Returns (text, source_urls).
-    Falls back to plain generate() if quota/billing not available."""
+    Never falls back to an answer without searching. Once the quota is used
+    up, later calls in the same run fail straight away (no more waiting)."""
+    global _SEARCH_EXHAUSTED
+    if _SEARCH_EXHAUSTED:
+        raise RuntimeError("All search models quota exceeded.")
     for model_id in SEARCH_MODELS:
         try:
             response = client.models.generate_content(
@@ -88,6 +95,7 @@ def generate_with_search(prompt: str) -> tuple[str, list[str]]:
             if "404" in msg or "not found" in msg.lower() or "not available" in msg.lower():
                 continue
             raise
+    _SEARCH_EXHAUSTED = True
     raise RuntimeError("All search models quota exceeded.")
 
 
@@ -179,9 +187,54 @@ def get_sources(city: str, country: str) -> list[tuple[str, str]]:
     }
 
     sources += city_specific.get(city_slug, [])
-    sources += _hashtag_sources(city_slug)
+    # Instagram hashtag pages need a login now and always come back empty, so
+    # they are no longer scraped (see _hashtag_sources if that changes).
 
     return sources
+
+
+# ---------------------------------------------------------------------------
+# Guards against AI-invented events
+# ---------------------------------------------------------------------------
+
+BLOCK_PAGE_MARKERS = [
+    "access denied", "verify you are human", "are you a robot", "captcha", "unusual traffic",
+    "enable javascript", "checking your browser", "attention required", "request blocked",
+    "log in to continue", "sign up to see", "page not found",
+]
+
+
+def looks_blocked(text: str) -> bool:
+    """Blocked / empty pages make the AI invent events, so never send them."""
+    t = (text or "").strip().lower()
+    if len(t) < 400:
+        return True
+    head = t[:1500]
+    return any(m in head for m in BLOCK_PAGE_MARKERS)
+
+
+_STOP = {"the", "a", "an", "and", "of", "at", "in", "on", "for", "with", "to", "from", "night", "live",
+         "event", "events", "nairobi", "kenya", "mombasa", "kisumu", "2026", "2027", "edition", "season"}
+
+
+def grounded_in_page(event: dict, page_text: str, links: list | None, images: list | None) -> dict | None:
+    """Keep an AI-extracted event only if it is really on the page:
+    its title words appear in the page text, and its image/ticket links are
+    links that actually exist on the page (otherwise they're cleared)."""
+    text = (page_text or "").lower()
+    words = [w for w in re.findall(r"[a-z0-9]+", (event.get("name") or "").lower()) if w not in _STOP and len(w) > 2]
+    if not words:
+        return None
+    found = sum(1 for w in words if w in text)
+    if found / len(words) < 0.7:
+        return None
+    link_set = set(links or [])
+    image_set = set(images or [])
+    if event.get("ticket_url") and event["ticket_url"] not in link_set:
+        event["ticket_url"] = None
+    if event.get("image_url") and event["image_url"] not in image_set:
+        event["image_url"] = None
+    return event
 
 
 # ---------------------------------------------------------------------------
@@ -229,18 +282,64 @@ def events_from_page(page, source: str, page_url: str) -> list[dict]:
 # Kenyan ticketing platforms and official calendars, read once per run for the
 # whole country. (listing page, name, pattern that event-page links match)
 KENYA_TICKETING_SOURCES = [
-    ("https://www.ticketsasa.com/events", "Ticketsasa", r"ticketsasa\.com/events/[a-z0-9][a-z0-9-]{3,}/?$"),
-    ("https://www.quicket.co.ke/events/", "Quicket Kenya", r"quicket\.co\.ke/events/\d+"),
-    ("https://mookh.com/events", "Mookh", r"mookh\.com/(event|events)/[A-Za-z0-9][A-Za-z0-9-]{3,}"),
+    ("https://www.ticketsasa.com/events/listing/upcoming", "Ticketsasa", r"ticketsasa\.com/events/(?!listing/)[a-z0-9][a-z0-9-]{3,}/?$"),
+    ("https://www.quicket.co.ke/events/kenya", "Quicket Kenya", r"quicket\.co\.ke/events/\d+-[a-z0-9-]+/?$"),
     ("https://madfun.com/events", "Madfun", r"madfun\.com/(event|events)/[A-Za-z0-9][A-Za-z0-9-]{3,}"),
     ("https://tikohub.com/events", "TikoHub", r"tikohub\.com/(event|events)/[A-Za-z0-9][A-Za-z0-9-]{3,}"),
-    ("https://lu.ma/nairobi", "Luma Nairobi", r"lu\.ma/[A-Za-z0-9-]{4,}$"),
-    ("https://www.eventbrite.com/d/kenya/events/", "Eventbrite Kenya", r"eventbrite\.[a-z.]+/e/[^?#]+"),
-    ("https://magicalkenya.com/events-calendar", "Magical Kenya (Kenya Tourism Board)", r"magicalkenya\.com/(events?|event-calendar|events-calendar)/[a-z0-9-]{4,}"),
+    ("https://lu.ma/nairobi", "Luma Nairobi", r"lu\.ma/[A-Za-z0-9-]{4,}/?$"),
+    ("https://www.eventbrite.com/d/kenya/events/", "Eventbrite Kenya", r"eventbrite\.[a-z.]+/e/[^/]+$"),
 ]
+# (Mookh and the Kenya Tourism Board calendar have no per-event links to
+# follow, so they're left out for now.)
 MAX_EVENT_PAGES_PER_SITE = 30
 # Never copy listings from competing event-listing sites.
 EXCLUDED_DOMAINS = ("kenyabuzz.com",)
+
+
+MAX_AI_PAGES_PER_SITE = 12
+
+
+def read_single_event_page(page, source: str, url: str) -> dict | None:
+    """For an event page with no built-in event data: read its title, poster
+    (og:image) and text, and let the AI fill in date/venue/price — then keep
+    it only if the result really matches the page."""
+    try:
+        text = page.evaluate("() => document.body.innerText") or ""
+        meta = page.evaluate("""() => ({
+            title: (document.querySelector('meta[property="og:title"]') || {}).content || document.title || '',
+            image: (document.querySelector('meta[property="og:image"]') || {}).content || ''
+        })""")
+    except Exception:
+        return None
+    if looks_blocked(text):
+        return None
+    today = datetime.now().strftime("%Y-%m-%d")
+    prompt = f"""This is ONE event page from a Kenyan ticketing site. Today is {today}.
+Extract the event as a single JSON object with: name, date (YYYY-MM-DD), time (e.g. "7:00 PM" or null),
+location (venue + town), cost (e.g. "KES 1,500", "Free" or "TBD"), description (1-2 sentences),
+category (Music | Food | Art | Tech | Sports | Comedy | Movies | Travel | Family | Education | Other).
+Use ONLY what is written on the page. If there is no date on the page, return {{}}.
+Return JSON only.
+
+Page title: {meta.get('title', '')}
+Page text:
+{text[:6000]}"""
+    try:
+        raw = generate(prompt).strip()
+        raw = re.sub(r"^```(?:json)?", "", raw).rstrip("`").strip()
+        ev = json.loads(raw)
+    except Exception:
+        return None
+    if not isinstance(ev, dict) or not ev.get("name") or not ev.get("date"):
+        return None
+    image = meta.get("image") if str(meta.get("image", "")).startswith("http") else None
+    ev = grounded_in_page(ev, text + " " + meta.get("title", ""), [url], [image] if image else [])
+    if not ev:
+        return None
+    ev["ticket_url"] = url
+    ev["image_url"] = image
+    ev["source"] = source
+    return ev
 
 
 def scrape_kenya_ticketing() -> list[dict]:
@@ -269,14 +368,18 @@ def scrape_kenya_ticketing() -> list[dict]:
 
             event_links = []
             for href in links or []:
-                href = href.split("#")[0]
+                href = href.split("#")[0].split("?")[0]
                 if any(d in href for d in EXCLUDED_DOMAINS):
                     continue
                 if re.search(link_pattern, href) and href not in event_links and href.rstrip("/") != listing_url.rstrip("/"):
                     event_links.append(href)
             event_links = event_links[:MAX_EVENT_PAGES_PER_SITE]
+            if not event_links and not from_listing:
+                print(f"  {name}: no event links found on the listing ({len(links or [])} links on the page — "
+                      f"the site may be blocking automated visitors)")
 
             site_events = list(from_listing)
+            ai_pages = 0
             for href in event_links:
                 if not robots_allows(href):
                     continue
@@ -284,7 +387,14 @@ def scrape_kenya_ticketing() -> list[dict]:
                 try:
                     ep.goto(href, timeout=30000)
                     ep.wait_for_timeout(1500)
-                    site_events.extend(events_from_page(ep, name, href))
+                    structured = events_from_page(ep, name, href)
+                    if structured:
+                        site_events.extend(structured)
+                    elif ai_pages < MAX_AI_PAGES_PER_SITE:
+                        ai_pages += 1
+                        ev = read_single_event_page(ep, name, href)
+                        if ev:
+                            site_events.append(ev)
                 except Exception:
                     pass
                 finally:
@@ -471,6 +581,9 @@ Return a JSON array only. No markdown. Return [] if none found.
                 return structured
 
             text_content = page.evaluate("() => document.body.innerText")
+            if looks_blocked(text_content):
+                print(f"  {site_name}: page blocked or empty — skipped (not sent to AI)")
+                return []
             links = page.evaluate("""() =>
                 Array.from(document.querySelectorAll('a[href]'))
                     .map(a => a.href)
@@ -789,6 +902,10 @@ Content from {source}:
             for event in events:
                 if not self._is_valid_date(event.get("date")):
                     continue
+                # Drop anything the AI "found" that isn't actually on the page.
+                event = grounded_in_page(event, text_content, links, images)
+                if event is None:
+                    continue
                 event["source"] = source
                 event["city"] = self.city
                 event["country"] = self.country
@@ -808,7 +925,15 @@ Content from {source}:
             match = re.search(r"\[.*\]", raw, re.DOTALL)
             if match:
                 try:
-                    return json.loads(match.group())
+                    kept = []
+                    for event in json.loads(match.group()):
+                        if self._is_valid_date(event.get("date")):
+                            event = grounded_in_page(event, text_content, links, images)
+                            if event:
+                                event.update({"source": source, "city": self.city, "country": self.country,
+                                              "scraped_at": datetime.now().isoformat()})
+                                kept.append(event)
+                    return kept
                 except Exception:
                     pass
             print(f"  JSON parse error from {source}")
@@ -1001,6 +1126,8 @@ def has_real_poster(image_url: str | None) -> bool:
         return False
     if is_avatar_url(url):
         return False
+    if re.search(r"(example\.(com|org|net)|placeholder|dummyimage|placehold\.|lorempixel|picsum\.photos)", url, re.I):
+        return False
     return True
 
 
@@ -1021,10 +1148,12 @@ def store_poster(client, image_url: str) -> tuple[str | None, str]:
             timeout=20,
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"},
         )
-    except Exception as e:  # network trouble: keep the original link
-        return image_url, f"download failed ({e.__class__.__name__}), kept original link"
+    except Exception as e:
+        # A poster we can't download can't be checked (and AI-invented image
+        # links never download), so the event is not listed.
+        return None, f"poster could not be downloaded ({e.__class__.__name__})"
     if resp.status_code != 200:
-        return image_url, f"download HTTP {resp.status_code}, kept original link"
+        return None, f"poster could not be downloaded (HTTP {resp.status_code})"
 
     data = resp.content
     if len(data) < MIN_POSTER_BYTES:
@@ -1269,6 +1398,13 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
         # No fallback stock photos — if the scraper didn't find a genuine
         # poster on the source page, the event is skipped rather than
         # published with a generic placeholder.
+        # Events found through AI web search must point to a real web page
+        # (an event page or ticket link) so they can be checked.
+        if "Gemini Google Search" in str(event.get("source") or "") and not safe_http_url(event.get("ticket_url")):
+            print(f"  Rejected (AI search result without a link): '{name}'")
+            rejected_no_poster += 1
+            continue
+
         # Only events in Kenya.
         if is_outside_kenya(name, str(event.get("location") or ""), description):
             print(f"  Rejected (outside Kenya): '{name}' @ {event.get('location')}")

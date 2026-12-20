@@ -23,7 +23,7 @@ export function copyScore(e: DupEvent): number {
   let s = 0;
   if ((e.bookings || 0) > 0) s += 10;
   if (e.status === "approved") s += 3;
-  if (e.source !== "scraped") s += 4;
+  if (e.source !== "scraped" && e.source !== "community") s += 4;
   if (e.image_url && /^https?:\/\//.test(e.image_url)) s += 3;
   if (/\s-\s*\d/.test(e.date || "")) s += 2;
   if (e.ticket_url) s += 1;

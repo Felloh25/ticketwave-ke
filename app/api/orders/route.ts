@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { sendTicketEmail } from "@/lib/ticket-email";
-import { cleanEventDate } from "@/lib/event-display";
+import { cleanEventDate, isExternalSource } from "@/lib/event-display";
 
 // Creates a booking for a FREE event. Everything that matters (which event,
 // whether it's free, whether it can be booked here) is checked on the server
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     if (eventError || !event || event.status !== "approved") {
       return NextResponse.json({ error: "This event is not available." }, { status: 404 });
     }
-    if (event.source === "scraped" || event.ticket_url) {
+    if (isExternalSource(event.source) || event.ticket_url) {
       return NextResponse.json(
         { error: "Tickets for this event are sold by the organiser on their own site." },
         { status: 400 }

@@ -13,6 +13,7 @@ type Event = {
   tag: string;
   status: string;
   image_url: string;
+  source?: string | null;
   created_at: string;
 };
 
@@ -355,6 +356,11 @@ export default function AdminPage() {
                         {event.status}
                       </span>
                       <span className="text-gray-500 text-xs">{event.tag}</span>
+                      {event.source === "community" && (
+                        <a href={event.image_url} target="_blank" rel="noopener noreferrer" className="text-xs bg-green-600/15 text-green-700 px-2 py-0.5 rounded-full hover:underline">
+                          📸 shared poster — view
+                        </a>
+                      )}
                     </div>
                     <h3 className="text-gray-900 font-semibold text-sm truncate">{event.title}</h3>
                     <p className="text-gray-500 text-xs mt-0.5">{cleanEventDate(event.date)} · {event.location}</p>

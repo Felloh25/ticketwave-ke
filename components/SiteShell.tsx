@@ -252,6 +252,7 @@ export default function SiteShell({
                   <p className="text-gray-900 text-sm font-semibold mb-4">Company</p>
                   <div className="flex flex-col gap-2">
                     <Link href="/planners" className="text-gray-500 text-sm hover:text-gray-900 transition">For Planners</Link>
+                    <Link href="/submit" className="text-gray-500 text-sm hover:text-gray-900 transition">Share an event poster</Link>
                     <Link href="/contact" className="text-gray-500 text-sm hover:text-gray-900 transition">Contact</Link>
                   </div>
                 </div>

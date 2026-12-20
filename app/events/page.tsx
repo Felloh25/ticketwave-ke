@@ -137,6 +137,9 @@ function EventsPageContent() {
         <p className="text-gray-500 text-sm max-w-md mx-auto">
           Browse, filter and book tickets for the best events across the country
         </p>
+        <Link href="/submit" className="inline-block mt-5 text-sm text-red-600 hover:underline">
+          📸 Seen an event poster that&apos;s not here? Share it →
+        </Link>
       </section>
 
       <div className="max-w-6xl mx-auto px-6 py-10">

@@ -75,9 +75,16 @@ export function onEventImageError(tag: string | null | undefined) {
 
 type Priced = { price: number; source?: string | null; ticket_url?: string | null };
 
-/** Events listed from other organisers (scraped) can't be booked here. */
+/** Events not run through TicketWave — found by the scraper ("scraped") or
+ *  shared by the public from a poster ("community") — can't be booked here. */
+export const EXTERNAL_SOURCES = ["scraped", "community"];
+
+export function isExternalSource(source: string | null | undefined): boolean {
+  return EXTERNAL_SOURCES.includes(source || "");
+}
+
 export function isExternalEvent(e: Priced): boolean {
-  return e.source === "scraped" || Boolean(e.ticket_url);
+  return isExternalSource(e.source) || Boolean(e.ticket_url);
 }
 
 /** Only our own free events say "Free". A scraped event with price 0 just

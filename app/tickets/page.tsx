@@ -5,7 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { TicketQr, formatTicketCode } from "@/components/TicketQr";
 import { isUpcoming, sortByEventDate } from "@/lib/event-dates";
-import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
+import { cleanEventDate, eventImage, isExternalSource, onEventImageError } from "@/lib/event-display";
 
 // Online payments are switched off for now (see payments-disabled/README.md).
 // Free events can be booked here; paid events show "Sales coming soon".
@@ -73,7 +73,7 @@ function TicketsPageContent() {
         // Scraped events and events with their own ticket link are sold by
         // their organisers elsewhere — they're never booked through us.
         const list: Event[] = sortByEventDate(
-          (data || []).filter((e) => e.source !== "scraped" && !e.ticket_url && isUpcoming(e.date))
+          (data || []).filter((e) => !isExternalSource(e.source) && !e.ticket_url && isUpcoming(e.date))
         );
         setEvents(list);
 

@@ -123,8 +123,8 @@ export default async function ThisWeekendPage({ searchParams }: { searchParams: 
               <Link href="/events" className="border border-gray-200 text-gray-900 px-6 py-3 rounded-full text-sm font-semibold hover:bg-gray-50 transition">
                 All upcoming events
               </Link>
-              <Link href="/planners" className="bg-red-600 text-white px-6 py-3 rounded-full text-sm font-bold hover:bg-red-700 transition">
-                List your event
+              <Link href="/submit" className="bg-red-600 text-white px-6 py-3 rounded-full text-sm font-bold hover:bg-red-700 transition">
+                📸 Share a poster
               </Link>
             </div>
           </div>

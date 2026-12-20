@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventImage, onEventImageError, priceLabel } from "@/lib/event-display";
+import { cleanEventDate, eventImage, isExternalSource, onEventImageError, priceLabel } from "@/lib/event-display";
 import { whatsappShareUrl } from "@/lib/event-social";
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -326,7 +326,7 @@ export default function EventDetailPage() {
               className="flex-1 text-center bg-red-600 text-white py-4 rounded-full font-bold text-sm hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20">
               Get Ticket from Organiser ↗
             </a>
-          ) : event.source === "scraped" ? (
+          ) : isExternalSource(event.source) ? (
             <span className="flex-1 text-center border border-gray-200 text-gray-500 py-4 rounded-full text-sm">
               Tickets sold by the organiser
             </span>

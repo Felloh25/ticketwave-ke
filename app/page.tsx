@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventImage, isFreeOwnEvent, onEventImageError, priceLabel } from "@/lib/event-display";
+import { cleanEventDate, eventImage, isExternalSource, isFreeOwnEvent, onEventImageError, priceLabel } from "@/lib/event-display";
 import { useEventSocial } from "@/lib/event-social";
 import { isUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { LikeButton, GoingCount, WhatsAppButton } from "@/components/EventSocial";
@@ -213,7 +213,7 @@ export default function Home() {
                           className="text-xs bg-red-600 text-white px-4 py-2 rounded-full hover:bg-red-700 transition font-bold">
                           Get Ticket ↗
                         </a>
-                      ) : event.source !== "scraped" && event.price === 0 ? (
+                      ) : !isExternalSource(event.source) && event.price === 0 ? (
                         <Link href={"/tickets?id=" + event.id} className="text-xs bg-red-600 text-white px-4 py-2 rounded-full hover:bg-red-700 transition font-bold">
                           Reserve
                         </Link>
@@ -268,9 +268,14 @@ export default function Home() {
           <p className="text-gray-600 max-w-md mb-8 leading-relaxed">
             List your event on TicketWave KE and reach people across Kenya looking for their next experience.
           </p>
-          <Link href="/planners" className="bg-red-600 text-white px-8 py-3.5 rounded-full text-sm font-bold hover:bg-red-700 transition shadow-lg shadow-red-600/20">
-            Get Started as a Planner
-          </Link>
+          <div className="flex flex-wrap gap-3 justify-center">
+            <Link href="/planners" className="bg-red-600 text-white px-8 py-3.5 rounded-full text-sm font-bold hover:bg-red-700 transition shadow-lg shadow-red-600/20">
+              Get Started as a Planner
+            </Link>
+            <Link href="/submit" className="border border-gray-300 text-gray-900 px-8 py-3.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition">
+              📸 Seen a poster? Share it
+            </Link>
+          </div>
         </div>
       </section>
 

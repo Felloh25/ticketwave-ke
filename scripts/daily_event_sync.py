@@ -3,6 +3,7 @@ from google.genai import types
 from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright
 from structured_events import JSONLD_JS, parse_jsonld_blocks, to_scraper_event
+from university_events import fetch_university_events
 import os
 import sys
 import json
@@ -1418,7 +1419,7 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
             continue
 
         image_url = event.get("image_url")
-        poster_optional = bool(event.get("kenya_sports"))
+        poster_optional = bool(event.get("kenya_sports") or event.get("poster_optional"))
         if not has_real_poster(image_url):
             if poster_optional:
                 image_url = ""  # site shows its Sports photo instead
@@ -1568,6 +1569,14 @@ def main():
         print(f"   {len(ticketing)} events collected from ticketing sites")
     except Exception as e:
         print(f"   Ticketing sites failed: {e}")
+
+    print("\n>> University calendars (official feeds, no AI)")
+    try:
+        campus = fetch_university_events(robots_allows)
+        all_events.extend(campus)
+        print(f"   {len(campus)} campus events collected")
+    except Exception as e:
+        print(f"   University calendars failed: {e}")
 
     for city, country in cities:
         scraper = EventScraper(city=city, country=country)

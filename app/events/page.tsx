@@ -1,12 +1,11 @@
 "use client";
+import { EventCard } from "@/components/EventCard";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventDateRange, eventImage, onEventImageError, priceLabel } from "@/lib/event-display";
 import { useEventSocial } from "@/lib/event-social";
 import { isEventUpcoming, parseEventDate, sortByEventDate } from "@/lib/event-dates";
-import { LikeButton, GoingCount, WhatsAppButton } from "@/components/EventSocial";
 
 type Event = {
   id: number;
@@ -24,20 +23,6 @@ type Event = {
 const categories = ["All", "Music", "Tech", "Food", "Sports", "Art", "Comedy", "Networking", "Family", "Education", "Travel", "Movies"];
 const areas = ["All Areas", "Nairobi", "Mombasa", "Kisumu", "Eldoret", "Nakuru", "Machakos"];
 const timeFilters = ["Any Time", "Today", "This Weekend", "Next Week"];
-
-const tagColors: Record<string, string> = {
-  Music: "bg-green-600 text-white",
-  Tech: "bg-purple-500 text-[#fff]",
-  Food: "bg-orange-400 text-black",
-  Sports: "bg-blue-400 text-[#fff]",
-  Art: "bg-pink-400 text-[#fff]",
-  Comedy: "bg-yellow-400 text-black",
-  Networking: "bg-purple-400 text-[#fff]",
-  Family: "bg-teal-500 text-[#fff]",
-  Education: "bg-indigo-500 text-[#fff]",
-  Travel: "bg-sky-500 text-[#fff]",
-  Movies: "bg-fuchsia-500 text-[#fff]",
-};
 
 function matchesTimeFilter(dateStr: string, filter: string): boolean {
   if (filter === "Any Time") return true;
@@ -78,7 +63,6 @@ function EventsPageContent() {
   const [activeArea, setActiveArea] = useState("All Areas");
   const [activeTime, setActiveTime] = useState("Any Time");
   const [search, setSearch] = useState("");
-  const [copiedId, setCopiedId] = useState<number | null>(null);
   const { stats, liked, toggleLike } = useEventSocial(events.map((e) => e.id));
 
   useEffect(() => {
@@ -108,23 +92,6 @@ function EventsPageContent() {
       event.location.toLowerCase().includes(search.toLowerCase());
     return matchCategory && matchArea && matchTime && matchSearch;
   });
-
-  async function handleShare(e: React.MouseEvent, event: Event) {
-    e.preventDefault();
-    e.stopPropagation();
-    const shareUrl = window.location.origin + "/events/" + event.id;
-    const shareText = "Check out " + event.title + " on " + cleanEventDate(event.date) + " at " + event.location + " — book your ticket on TicketWave KE!";
-
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: event.title, text: shareText, url: shareUrl });
-      } catch (err) {}
-    } else {
-      navigator.clipboard.writeText(shareText + " " + shareUrl);
-      setCopiedId(event.id);
-      setTimeout(() => setCopiedId(null), 2000);
-    }
-  }
 
   return (
     <div className="min-h-screen bg-white">
@@ -221,64 +188,14 @@ function EventsPageContent() {
         {!loading && filtered.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {filtered.map((event) => (
-              <Link
-                href={"/events/" + event.id}
+              <EventCard
                 key={event.id}
-                className="bg-white border border-gray-200 rounded-2xl overflow-hidden hover:border-red-600/40 hover:shadow-md transition group cursor-pointer block">
-                <div className="relative h-52 overflow-hidden">
-                  <img
-                    src={eventImage(event.image_url, event.tag)}
-                    onError={onEventImageError(event.tag)}
-                    alt={event.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                  <span className={"absolute top-3 left-3 text-xs font-bold px-3 py-1 rounded-full " + (tagColors[event.tag] || "bg-gray-400 text-black")}>
-                    {event.tag}
-                  </span>
-                  <span className="absolute top-3 right-3 text-xs font-bold bg-white/90 backdrop-blur-sm text-red-600 px-3 py-1.5 rounded-full border border-red-600/30">
-                    {priceLabel(event, "Free Entry")}
-                  </span>
-                  <div className="absolute bottom-3 left-3 right-3">
-                    <h3 className="font-bold text-[#fff] text-base leading-snug drop-shadow-lg line-clamp-2">
-                      {event.title}
-                    </h3>
-                  </div>
-                </div>
-                <div className="p-4">
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-gray-400">📅</span>
-                    <p className="text-xs text-gray-500">{eventDateRange(event.date, event.end_date)}</p>
-                  </div>
-                  <div className="flex items-center gap-1.5 mb-3">
-                    <span className="text-gray-400">📍</span>
-                    <p className="text-xs text-gray-500">{event.location}</p>
-                  </div>
-                  {(stats[String(event.id)]?.going || 0) > 0 && (
-                    <div className="mb-3">
-                      <GoingCount count={stats[String(event.id)]?.going || 0} />
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between pt-3 border-t border-gray-200">
-                    <div className="flex items-center gap-2">
-                      <LikeButton
-                        liked={liked.has(String(event.id))}
-                        count={stats[String(event.id)]?.likes || 0}
-                        onToggle={() => toggleLike(event.id)}
-                      />
-                      <WhatsAppButton event={event} />
-                      <button
-                        onClick={(e) => handleShare(e, event)}
-                        className="flex items-center gap-1.5 text-xs text-gray-600 border border-gray-200 px-3 py-1.5 rounded-full hover:border-red-600/40 hover:text-red-600 transition">
-                        {copiedId === event.id ? "Copied" : "Share"}
-                      </button>
-                    </div>
-                    <span className="text-xs bg-red-600 text-white px-4 py-2 rounded-full font-bold">
-                      View Details
-                    </span>
-                  </div>
-                </div>
-              </Link>
+                event={event}
+                liked={liked.has(String(event.id))}
+                likes={stats[String(event.id)]?.likes || 0}
+                going={stats[String(event.id)]?.going || 0}
+                onToggleLike={() => toggleLike(event.id)}
+              />
             ))}
           </div>
         )}

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { FiMapPin } from "react-icons/fi";
 import { categoryStyle, experienceEmoji, priceFromLabel, type Experience } from "@/lib/experiences";
 
 /** Photo if there is one (and it loads), otherwise a coloured card with the category's emoji. */
@@ -22,27 +23,47 @@ export function ExperienceArt({ exp, className = "", big = false }: { exp: Pick<
 
 export function ExperienceCard({ exp }: { exp: Experience }) {
   const acts = (exp.activities || []).slice(0, 3);
+  const goodFor = (exp.good_for || []).slice(0, 2);
   return (
-    <Link
-      href={"/experiences/" + exp.slug}
-      className="group bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden hover:border-red-600/40 transition flex flex-col">
-      <div className="relative h-40 overflow-hidden">
-        <ExperienceArt exp={exp} className="group-hover:scale-105 transition duration-500" />
-        <span className="absolute top-3 left-3 text-[11px] font-bold uppercase tracking-wider bg-black/60 text-[#fff] px-2.5 py-1 rounded-full">
-          📍 {exp.town}
-        </span>
+    <article className="group relative flex flex-col bg-gray-50 border border-gray-200 rounded-[18px] overflow-hidden shadow-[0_2px_6px_rgba(0,0,0,0.25),0_10px_24px_rgba(0,0,0,0.22)] hover:-translate-y-0.5 hover:border-red-600/40 hover:shadow-[0_4px_10px_rgba(0,0,0,0.3),0_16px_32px_rgba(0,0,0,0.3)] transition duration-300">
+      <div className="relative aspect-[16/10] overflow-hidden">
+        <ExperienceArt exp={exp} className="group-hover:scale-[1.04] transition duration-500" />
+        {exp.featured && (
+          <span className="absolute top-3 right-3 text-[11px] font-bold bg-black/55 backdrop-blur text-[#fff] px-2.5 py-1 rounded-full">⭐ Top pick</span>
+        )}
       </div>
       <div className="p-4 flex flex-col flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-red-600 mb-1">{exp.category}</p>
-        <h3 className="text-gray-900 font-semibold leading-snug mb-1 line-clamp-2">{exp.name}</h3>
-        {exp.area && <p className="text-xs text-gray-500 mb-3 line-clamp-1">{exp.area}</p>}
-        <div className="flex flex-wrap gap-1.5 mb-3">
-          {acts.map((a) => (
-            <span key={a} className="text-[11px] text-gray-600 border border-gray-200 rounded-full px-2 py-0.5">{a}</span>
-          ))}
-        </div>
-        <p className="mt-auto text-sm font-semibold text-gray-900">{priceFromLabel(exp.price_from)}</p>
+        <span className="self-start text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-red-600 bg-red-600/12 rounded-full px-2.5 py-[3px] mb-2.5">
+          {exp.category}
+        </span>
+        <h3 className="text-base font-bold text-gray-900 leading-snug line-clamp-2 mb-1.5">
+          <Link href={"/experiences/" + exp.slug} className="after:absolute after:inset-0 after:content-[''] focus:outline-none">
+            {exp.name}
+          </Link>
+        </h3>
+        {exp.price_from === null || exp.price_from === undefined ? (
+          <p className="text-[13px] font-semibold text-gray-500 mb-2.5">Ask the place for prices</p>
+        ) : (
+          <p className={"text-[17px] font-extrabold mb-2.5 " + (exp.price_from === 0 ? "text-red-600" : "text-gray-900")}>{priceFromLabel(exp.price_from)}</p>
+        )}
+        {acts.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-2.5">
+            {acts.map((a) => (
+              <span key={a} className="text-[11.5px] font-semibold text-gray-700 bg-gray-100 rounded-md px-2 py-0.5">{a}</span>
+            ))}
+          </div>
+        )}
+        <p className="flex items-center gap-1.5 text-[13px] text-gray-500 mb-3 min-w-0">
+          <FiMapPin className="shrink-0 text-gray-400" />
+          <span className="truncate">{[exp.area, exp.town].filter((x, i, arr) => x && arr.indexOf(x) === i).join(", ")}</span>
+        </p>
+        {goodFor.length > 0 && (
+          <div className="mt-auto pt-3 border-t border-gray-200 flex items-center gap-2 text-[13px] text-gray-600">
+            <span aria-hidden="true">👥</span>
+            <span className="truncate">Good for {goodFor.join(" & ").toLowerCase()}</span>
+          </div>
+        )}
       </div>
-    </Link>
+    </article>
   );
 }

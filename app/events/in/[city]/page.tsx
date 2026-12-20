@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
+import { EventCard } from "@/components/EventCard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSupabasePublic } from "@/lib/supabase-public";
 import { CITIES, findCity, inCity } from "@/lib/cities";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
-import { cleanEventDate, eventDateRange, priceLabel } from "@/lib/event-display";
-import { EventImg } from "@/components/EventImg";
 
 // Server-rendered "Events in <town>" pages, so Google can read the list for
 // searches like "events in Kisumu this weekend". Rebuilt every 30 minutes.
@@ -96,20 +95,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-12">
               {events.map((e) => (
-                <Link
-                  key={e.id}
-                  href={"/events/" + e.id}
-                  className="bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden hover:border-red-600/40 transition group block">
-                  <div className="relative h-44 overflow-hidden">
-                    <EventImg src={e.image_url} tag={e.tag} alt={e.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                    <span className="absolute top-3 right-3 text-xs font-bold bg-black/70 text-[#fff] px-3 py-1 rounded-full">{priceLabel(e)}</span>
-                  </div>
-                  <div className="p-5">
-                    <h2 className="font-semibold text-gray-900 mb-2 group-hover:text-red-600 transition">{e.title}</h2>
-                    <p className="text-xs text-gray-500 mb-1">📅 {eventDateRange(e.date, e.end_date)}</p>
-                    <p className="text-xs text-gray-500">📍 {e.location}</p>
-                  </div>
-                </Link>
+                <EventCard key={e.id} event={e} />
               ))}
             </div>
           </>

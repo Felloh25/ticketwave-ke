@@ -1,10 +1,9 @@
 "use client";
+import { EventCard } from "@/components/EventCard";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventDateRange, eventImage, onEventImageError, priceLabel } from "@/lib/event-display";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
-import { WhatsAppButton } from "@/components/EventSocial";
 
 type Match = {
   id: string;
@@ -305,28 +304,7 @@ export default function SportsPage() {
         {!loading && tab === "kenya" && events.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {events.map((e) => (
-              <Link
-                key={e.id}
-                href={"/events/" + e.id}
-                className="bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden hover:border-red-600/40 transition group block">
-                <div className="relative h-40 overflow-hidden">
-                  <img
-                    src={eventImage(e.image_url, e.tag)}
-                    onError={onEventImageError(e.tag)}
-                    alt={e.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                  />
-                  <span className="absolute top-3 right-3 text-xs font-bold bg-black/70 text-[#fff] px-3 py-1 rounded-full">
-                    {priceLabel(e)}
-                  </span>
-                </div>
-                <div className="p-5">
-                  <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-red-600 transition">{e.title}</h3>
-                  <p className="text-xs text-gray-500 mb-1">📅 {eventDateRange(e.date, e.end_date)}</p>
-                  <p className="text-xs text-gray-500 mb-3">📍 {e.location}</p>
-                  <WhatsAppButton event={e} />
-                </div>
-              </Link>
+              <EventCard key={e.id} event={e} />
             ))}
           </div>
         )}

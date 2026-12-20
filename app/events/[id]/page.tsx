@@ -1,4 +1,5 @@
 "use client";
+import { EventCard } from "@/components/EventCard";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -481,22 +482,7 @@ export default function EventDetailPage() {
             <h2 className="text-gray-900 font-bold text-lg mb-4">More {event.tag} events</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {similarEvents.map((se) => (
-                <Link
-                  key={se.id}
-                  href={"/events/" + se.id}
-                  className="bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden hover:border-red-600/40 transition group">
-                  <div className="relative h-32 overflow-hidden">
-                    <img src={eventImage(se.image_url, se.tag)}
-                    onError={onEventImageError(se.tag)} alt={se.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                    <span className={"absolute top-2 left-2 text-xs font-bold px-2 py-0.5 rounded-full " + (tagColors[se.tag] || "bg-gray-400 text-black")}>
-                      {se.tag}
-                    </span>
-                  </div>
-                  <div className="p-3">
-                    <h3 className="text-gray-900 text-sm font-semibold mb-1 line-clamp-1">{se.title}</h3>
-                    <p className="text-xs text-gray-500">{eventDateRange(se.date, se.end_date)}</p>
-                  </div>
-                </Link>
+                <EventCard key={se.id} event={se} compact />
               ))}
             </div>
           </div>

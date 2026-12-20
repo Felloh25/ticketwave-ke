@@ -1,10 +1,9 @@
 "use client";
+import { EventCard } from "@/components/EventCard";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
 import { getVisitorId, useEventSocial } from "@/lib/event-social";
-import { LikeButton, GoingCount, WhatsAppButton } from "@/components/EventSocial";
 
 type Event = {
   id: number;
@@ -72,34 +71,14 @@ export default function SavedEventsPage() {
         {!loading && shown.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {shown.map((event) => (
-              <Link
+              <EventCard
                 key={event.id}
-                href={"/events/" + event.id}
-                className="bg-white border border-gray-200 rounded-2xl overflow-hidden hover:border-red-600/40 hover:shadow-md transition group block">
-                <div className="relative h-44 overflow-hidden">
-                  <img
-                    src={eventImage(event.image_url, event.tag)}
-                    onError={onEventImageError(event.tag)}
-                    alt={event.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                  />
-                  <LikeButton
-                    className="absolute top-3 right-3"
-                    liked={liked.has(String(event.id))}
-                    count={stats[String(event.id)]?.likes || 0}
-                    onToggle={() => toggleLike(event.id)}
-                  />
-                </div>
-                <div className="p-5">
-                  <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-red-600 transition">{event.title}</h3>
-                  <p className="text-xs text-gray-500 mb-1">📅 {cleanEventDate(event.date)}</p>
-                  <p className="text-xs text-gray-500 mb-3">📍 {event.location}</p>
-                  <div className="flex items-center gap-2">
-                    <GoingCount count={stats[String(event.id)]?.going || 0} />
-                    <WhatsAppButton event={event} />
-                  </div>
-                </div>
-              </Link>
+                event={event}
+                liked={liked.has(String(event.id))}
+                likes={stats[String(event.id)]?.likes || 0}
+                going={stats[String(event.id)]?.going || 0}
+                onToggleLike={() => toggleLike(event.id)}
+              />
             ))}
           </div>
         )}

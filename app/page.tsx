@@ -1,11 +1,10 @@
 "use client";
+import { EventCard } from "@/components/EventCard";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { cleanEventDate, eventDateRange, eventImage, isExternalSource, isFreeOwnEvent, onEventImageError, priceLabel } from "@/lib/event-display";
 import { useEventSocial } from "@/lib/event-social";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
-import { LikeButton, GoingCount, WhatsAppButton } from "@/components/EventSocial";
 import { ExperienceCard } from "@/components/ExperienceCard";
 import { EXPERIENCE_COLUMNS, type Experience } from "@/lib/experiences";
 
@@ -21,20 +20,6 @@ type Event = {
   image_url: string;
   ticket_url: string | null;
   source: string | null;
-};
-
-const tagColors: Record<string, string> = {
-  Music: "bg-green-600 text-white",
-  Tech: "bg-purple-500 text-[#fff]",
-  Food: "bg-orange-400 text-black",
-  Sports: "bg-blue-400 text-[#fff]",
-  Art: "bg-pink-400 text-[#fff]",
-  Comedy: "bg-yellow-400 text-black",
-  Networking: "bg-purple-400 text-[#fff]",
-  Family: "bg-teal-500 text-[#fff]",
-  Education: "bg-indigo-500 text-[#fff]",
-  Travel: "bg-sky-500 text-[#fff]",
-  Movies: "bg-fuchsia-500 text-[#fff]",
 };
 
 const categories = [
@@ -175,71 +160,14 @@ export default function Home() {
           {!loading && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {events.map((event) => (
-                <div
+                <EventCard
                   key={event.id}
-                  className="bg-white border border-gray-200 rounded-2xl overflow-hidden hover:border-red-600/40 hover:shadow-lg hover:shadow-red-600/5 transition group">
-                  <div className="relative h-44 overflow-hidden">
-                    <img
-                      src={eventImage(event.image_url, event.tag)}
-                    onError={onEventImageError(event.tag)}
-                      alt={event.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500 brightness-90"
-                    />
-                    <span className={"absolute top-3 left-3 text-xs font-bold px-3 py-1 rounded-full " + (tagColors[event.tag] || "bg-gray-400 text-black")}>
-                      {event.tag}
-                    </span>
-                    {isFreeOwnEvent(event) && (
-                      <span className="absolute top-3 right-3 text-xs font-bold bg-red-600 text-white px-3 py-1 rounded-full">
-                        Free
-                      </span>
-                    )}
-                    <LikeButton
-                      className="absolute bottom-3 right-3"
-                      liked={liked.has(String(event.id))}
-                      count={stats[String(event.id)]?.likes || 0}
-                      onToggle={() => toggleLike(event.id)}
-                    />
-                  </div>
-                  <div className="p-5">
-                    <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-red-600 transition leading-snug">
-                      {event.title}
-                    </h3>
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <span className="text-gray-400">📅</span>
-                      <p className="text-xs text-gray-500">{eventDateRange(event.date, event.end_date)}</p>
-                    </div>
-                    <div className="flex items-center gap-1.5 mb-3">
-                      <span className="text-gray-400">📍</span>
-                      <p className="text-xs text-gray-500">{event.location}</p>
-                    </div>
-                    <div className="flex items-center gap-2 mb-4">
-                      <GoingCount count={stats[String(event.id)]?.going || 0} />
-                      <WhatsAppButton event={event} />
-                    </div>
-                    <div className="flex items-center justify-between pt-3 border-t border-gray-200">
-                      <span className="text-sm font-bold text-red-600">
-                        {priceLabel(event)}
-                      </span>
-                      {event.ticket_url && /^https?:\/\//i.test(event.ticket_url) ? (
-                        <a
-                          href={event.ticket_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs bg-red-600 text-white px-4 py-2 rounded-full hover:bg-red-700 transition font-bold">
-                          Get Ticket ↗
-                        </a>
-                      ) : !isExternalSource(event.source) && event.price === 0 ? (
-                        <Link href={"/tickets?id=" + event.id} className="text-xs bg-red-600 text-white px-4 py-2 rounded-full hover:bg-red-700 transition font-bold">
-                          Reserve
-                        </Link>
-                      ) : (
-                        <Link href={"/events/" + event.id} className="text-xs border border-gray-200 text-gray-700 px-4 py-2 rounded-full hover:border-red-600/40 hover:text-red-600 transition font-bold">
-                          View Details
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                  event={event}
+                  liked={liked.has(String(event.id))}
+                  likes={stats[String(event.id)]?.likes || 0}
+                  going={stats[String(event.id)]?.going || 0}
+                  onToggleLike={() => toggleLike(event.id)}
+                />
               ))}
             </div>
           )}

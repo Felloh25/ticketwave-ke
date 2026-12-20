@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
+import { EventCard } from "@/components/EventCard";
 import Link from "next/link";
 import { getSupabasePublic } from "@/lib/supabase-public";
 import { CITIES, findCity, inCity } from "@/lib/cities";
 import { sortByEventDate } from "@/lib/event-dates";
-import { cleanEventDate, eventDateRange, priceLabel } from "@/lib/event-display";
 import { eventWeekendDay, weekendDays, weekendMessage, weekendRangeLabel } from "@/lib/weekend";
 import { siteUrl } from "@/lib/ticket-code";
-import { EventImg } from "@/components/EventImg";
 import { WeekendShare } from "@/components/WeekendShare";
 
 // "What's on this weekend" — built on the server so Google can read it
@@ -139,22 +138,7 @@ export default async function ThisWeekendPage({ searchParams }: { searchParams: 
               <h2 className="text-xl font-bold text-gray-900 mb-5">{d.label}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                 {list.map((e) => (
-                  <Link
-                    key={e.id}
-                    href={"/events/" + e.id}
-                    className="bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden hover:border-red-600/40 transition group block">
-                    <div className="relative h-44 overflow-hidden">
-                      <EventImg src={e.image_url} tag={e.tag} alt={e.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                      <span className="absolute top-3 right-3 text-xs font-bold bg-black/70 text-[#fff] px-3 py-1 rounded-full">{priceLabel(e)}</span>
-                    </div>
-                    <div className="p-5">
-                      <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-red-600 transition">{e.title}</h3>
-                      <p className="text-xs text-gray-500 mb-1">
-                        {e.end_date ? "📅 " + eventDateRange(e.date, e.end_date) : "🕐 " + (cleanEventDate(e.date).split(" - ")[1] || "Time TBA")}
-                      </p>
-                      <p className="text-xs text-gray-500">📍 {e.location}</p>
-                    </div>
-                  </Link>
+                  <EventCard key={e.id} event={e} />
                 ))}
               </div>
             </section>

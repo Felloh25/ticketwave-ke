@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
+import { EventCard } from "@/components/EventCard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getSupabasePublic } from "@/lib/supabase-public";
 import { EXPERIENCE_COLUMNS, categoryStyle, mapsUrl, priceFromLabel, sameTown, type Experience } from "@/lib/experiences";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
-import { eventDateRange, priceLabel } from "@/lib/event-display";
 import { siteUrl } from "@/lib/ticket-code";
-import { EventImg } from "@/components/EventImg";
 import { ExperienceArt, ExperienceCard } from "@/components/ExperienceCard";
 
 export const revalidate = 600;
@@ -145,16 +144,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
             <h2 className="text-gray-900 font-bold text-lg mb-4">Events in {exp.town}</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {events.map((e) => (
-                <Link key={e.id} href={"/events/" + e.id} className="bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden hover:border-red-600/40 transition group">
-                  <div className="relative h-32 overflow-hidden">
-                    <EventImg src={e.image_url} tag={e.tag} alt={e.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                    <span className="absolute top-2 right-2 text-xs font-bold bg-black/70 text-[#fff] px-2 py-0.5 rounded-full">{priceLabel(e)}</span>
-                  </div>
-                  <div className="p-3">
-                    <h3 className="text-gray-900 text-sm font-semibold mb-1 line-clamp-1">{e.title}</h3>
-                    <p className="text-xs text-gray-500">{eventDateRange(e.date, e.end_date)}</p>
-                  </div>
-                </Link>
+                <EventCard key={e.id} event={e} compact />
               ))}
             </div>
           </div>

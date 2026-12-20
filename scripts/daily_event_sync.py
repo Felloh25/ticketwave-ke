@@ -2,6 +2,7 @@ from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright
+from structured_events import JSONLD_JS, parse_jsonld_blocks, to_scraper_event
 import os
 import sys
 import json
@@ -18,7 +19,7 @@ load_dotenv()
 client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
 
 # Ordered by preference — falls back if quota exceeded or unavailable
-MODELS = ["gemini-2.5-flash", "gemini-2.0-flash-lite-001", "gemini-2.0-flash-001"]
+MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash-lite-001", "gemini-2.0-flash-001"]
 
 
 # ---------------------------------------------------------------------------
@@ -150,7 +151,9 @@ def get_sources(city: str, country: str) -> list[tuple[str, str]]:
         (f"https://allevents.in/{city_slug}/music", "AllEvents Music"),
         (f"https://allevents.in/{city_slug}/nightlife", "AllEvents Nightlife"),
         (f"https://allevents.in/{city_slug}/sports", "AllEvents Sports"),
-        (f"https://www.meetup.com/find/?location={city_slug}&source=EVENTS", "Meetup"),
+        (f"https://www.meetup.com/find/?location=ke--{city.replace(' ', '%20')}&source=EVENTS", "Meetup"),
+        (f"https://allevents.in/{city_slug}/parties", "AllEvents Parties"),
+        (f"https://allevents.in/{city_slug}/festivals", "AllEvents Festivals"),
         ("https://devpost.com/hackathons?challenge_type=online,in-person", "Devpost Hackathons"),
     ]
 
@@ -161,6 +164,8 @@ def get_sources(city: str, country: str) -> list[tuple[str, str]]:
             ("https://www.uonbi.ac.ke/events", "University of Nairobi"),
             ("https://www.kcau.ac.ke/events/", "KCA University"),
             ("https://allevents.in/nairobi/nightlife#rs", "AllEvents Nairobi Featured"),
+            ("https://lu.ma/nairobi", "Luma Nairobi"),
+            (f"https://www.eventbrite.com/d/{country_slug}--{city_slug}/events--this-weekend/", "Eventbrite This Weekend"),
         ],
         "mombasa": [
             ("https://www.happening.co.ke/mombasa", "Happening Mombasa"),
@@ -177,6 +182,123 @@ def get_sources(city: str, country: str) -> list[tuple[str, str]]:
     sources += _hashtag_sources(city_slug)
 
     return sources
+
+
+# ---------------------------------------------------------------------------
+# Structured event data, robots.txt and Kenya-wide ticketing sites
+# ---------------------------------------------------------------------------
+
+_ROBOTS_CACHE: dict[str, object] = {}
+
+
+def robots_allows(url: str) -> bool:
+    """Respect each site's robots.txt (cached per site)."""
+    from urllib.parse import urlparse
+    from urllib.robotparser import RobotFileParser
+    import requests
+    parts = urlparse(url)
+    base = f"{parts.scheme}://{parts.netloc}"
+    if base not in _ROBOTS_CACHE:
+        rp = RobotFileParser()
+        try:
+            r = requests.get(base + "/robots.txt", timeout=10, headers={"User-Agent": "TicketWaveKE-bot"})
+            rp.parse(r.text.splitlines() if r.status_code == 200 else [])
+        except Exception:
+            rp.parse([])
+        _ROBOTS_CACHE[base] = rp
+    try:
+        return _ROBOTS_CACHE[base].can_fetch("*", url)  # type: ignore[attr-defined]
+    except Exception:
+        return True
+
+
+def events_from_page(page, source: str, page_url: str) -> list[dict]:
+    """schema.org Event data embedded in the page → scraper events."""
+    try:
+        blocks = page.evaluate(JSONLD_JS)
+    except Exception:
+        return []
+    events = []
+    for node in parse_jsonld_blocks(blocks):
+        ev = to_scraper_event(node, source, page_url)
+        if ev:
+            events.append(ev)
+    return events
+
+
+# Kenyan ticketing platforms and official calendars, read once per run for the
+# whole country. (listing page, name, pattern that event-page links match)
+KENYA_TICKETING_SOURCES = [
+    ("https://www.ticketsasa.com/events", "Ticketsasa", r"ticketsasa\.com/events/[a-z0-9][a-z0-9-]{3,}/?$"),
+    ("https://www.quicket.co.ke/events/", "Quicket Kenya", r"quicket\.co\.ke/events/\d+"),
+    ("https://mookh.com/events", "Mookh", r"mookh\.com/(event|events)/[A-Za-z0-9][A-Za-z0-9-]{3,}"),
+    ("https://madfun.com/events", "Madfun", r"madfun\.com/(event|events)/[A-Za-z0-9][A-Za-z0-9-]{3,}"),
+    ("https://tikohub.com/events", "TikoHub", r"tikohub\.com/(event|events)/[A-Za-z0-9][A-Za-z0-9-]{3,}"),
+    ("https://lu.ma/nairobi", "Luma Nairobi", r"lu\.ma/[A-Za-z0-9-]{4,}$"),
+    ("https://www.eventbrite.com/d/kenya/events/", "Eventbrite Kenya", r"eventbrite\.[a-z.]+/e/[^?#]+"),
+    ("https://magicalkenya.com/events-calendar", "Magical Kenya (Kenya Tourism Board)", r"magicalkenya\.com/(events?|event-calendar|events-calendar)/[a-z0-9-]{4,}"),
+]
+MAX_EVENT_PAGES_PER_SITE = 30
+# Never copy listings from competing event-listing sites.
+EXCLUDED_DOMAINS = ("kenyabuzz.com",)
+
+
+def scrape_kenya_ticketing() -> list[dict]:
+    """Read every upcoming event from Kenyan ticketing sites and the official
+    tourism calendar. Uses each event page's own schema.org data (official
+    title, date, venue, price and poster) — no AI needed."""
+    found: list[dict] = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        for listing_url, name, link_pattern in KENYA_TICKETING_SOURCES:
+            if not robots_allows(listing_url):
+                print(f"  {name}: skipped (robots.txt)")
+                continue
+            page = browser.new_page()
+            try:
+                page.goto(listing_url, timeout=60000)
+                page.wait_for_timeout(4000)
+                # Some listings carry full event data already.
+                from_listing = events_from_page(page, name, listing_url)
+                links = page.evaluate("() => Array.from(document.querySelectorAll('a[href]')).map(a => a.href)")
+            except Exception as e:
+                print(f"  {name}: listing failed ({str(e)[:60]})")
+                page.close()
+                continue
+            page.close()
+
+            event_links = []
+            for href in links or []:
+                href = href.split("#")[0]
+                if any(d in href for d in EXCLUDED_DOMAINS):
+                    continue
+                if re.search(link_pattern, href) and href not in event_links and href.rstrip("/") != listing_url.rstrip("/"):
+                    event_links.append(href)
+            event_links = event_links[:MAX_EVENT_PAGES_PER_SITE]
+
+            site_events = list(from_listing)
+            for href in event_links:
+                if not robots_allows(href):
+                    continue
+                ep = browser.new_page()
+                try:
+                    ep.goto(href, timeout=30000)
+                    ep.wait_for_timeout(1500)
+                    site_events.extend(events_from_page(ep, name, href))
+                except Exception:
+                    pass
+                finally:
+                    ep.close()
+                time.sleep(1)
+
+            for ev in site_events:
+                ev.setdefault("city", "Kenya")
+                ev.setdefault("country", "Kenya")
+                ev["scraped_at"] = datetime.now().isoformat()
+            print(f"  {name}: {len(site_events)} events ({len(event_links)} event pages checked)")
+            found.extend(site_events)
+        browser.close()
+    return found
 
 
 # ---------------------------------------------------------------------------
@@ -263,13 +385,14 @@ class EventScraper:
     def _search_events_via_gemini(self) -> list[dict]:
         """Use Gemini Google Search grounding to discover events. Requires billing."""
         months = f"{self.today.strftime('%B')} {(self.today + timedelta(days=31)).strftime('%B %Y')}"
+        # Kept short on purpose: the free Google-search quota is small, and the
+        # ticketing sites below now supply most events without any AI.
         queries = [
-            f"upcoming events in {self.city} {self.country} {self.current_date} concerts parties festivals",
-            f"things to do in {self.city} this weekend for young people nightlife music",
-            f"{self.city} campus events students hangouts gaming comedy {months}",
-            f"{self.city} movie night outdoor cinema {months}",
-            f"{self.city} events {months} tickets",
+            f"upcoming events in {self.city} {self.country} {months} concerts parties festivals tickets",
+            f"{self.city} things to do for young people campus events comedy movie night {months}",
         ]
+        if self.city.lower() not in ("nairobi", "mombasa", "kisumu"):
+            queries = queries[:1]
 
         all_events: list[dict] = []
         seen_names: set = set()
@@ -335,8 +458,18 @@ Return a JSON array only. No markdown. Return [] if none found.
             if self._is_social(url):
                 return self._scrape_social(page, url, site_name)
 
+            if not robots_allows(url):
+                print(f"  Skipped {site_name}: not allowed by the site's robots.txt")
+                return []
             page.goto(url, timeout=60000)
             page.wait_for_timeout(3000)
+
+            # 1st choice: the site's own schema.org Event data (exact, no AI).
+            structured = events_from_page(page, site_name, url)
+            if structured:
+                print(f"  (read {len(structured)} events from the page's event data, no AI used)")
+                return structured
+
             text_content = page.evaluate("() => document.body.innerText")
             links = page.evaluate("""() =>
                 Array.from(document.querySelectorAll('a[href]'))
@@ -419,6 +552,18 @@ Return a JSON array only. No markdown. Return [] if none found.
         try:
             page.goto(url, timeout=30000)
             page.wait_for_timeout(2000)
+
+            # The event's own schema.org data, if present, is the most accurate.
+            structured = events_from_page(page, event.get("source", ""), url)
+            if structured:
+                best = structured[0]
+                for key in ("name", "date", "time", "location", "cost", "description", "image_url", "ticket_url"):
+                    if best.get(key) not in (None, "", "TBD"):
+                        event[key] = best[key]
+                if event.get("category") in (None, "", "Other"):
+                    event["category"] = best.get("category")
+                event["vibe_score"] = self._vibe_score(event)
+                return event
 
             text_content = page.evaluate("() => document.body.innerText")
 
@@ -881,22 +1026,30 @@ def store_poster(client, image_url: str) -> tuple[str | None, str]:
     if resp.status_code != 200:
         return image_url, f"download HTTP {resp.status_code}, kept original link"
 
-    content_type = resp.headers.get("Content-Type", "").split(";")[0].strip().lower()
     data = resp.content
-    if not content_type.startswith("image/"):
-        return None, f"not an image ({content_type or 'unknown type'})"
     if len(data) < MIN_POSTER_BYTES:
         return None, f"too small to be a poster ({len(data)} bytes)"
 
+    # Many sites (Facebook, Eventhive...) send real images labelled as
+    # "application/octet-stream", so look at the file itself, not the label.
+    content_type = ""
     try:
         from PIL import Image
         import io
         with Image.open(io.BytesIO(data)) as img:
             w, h = img.size
+            fmt = (img.format or "").upper()
+        content_type = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp", "GIF": "image/gif"}.get(fmt, "")
         if min(w, h) < MIN_POSTER_SIDE:
             return None, f"too small to be a poster ({w}x{h})"
     except Exception:
-        pass  # Pillow missing or unusual format — size check above still applies
+        label = resp.headers.get("Content-Type", "").split(";")[0].strip().lower()
+        if label.startswith("image/"):
+            content_type = label
+        else:
+            return None, f"not an image ({label or 'unknown type'})"
+    if not content_type:
+        return None, "unsupported image format"
 
     ext = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}.get(content_type, "jpg")
     path = f"scraped/{hashlib.sha1(data).hexdigest()}.{ext}"
@@ -1095,6 +1248,16 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
         if not name or not date_val:
             skipped += 1
             continue
+        # Only upcoming events (some ticketing sites still list past ones),
+        # and not more than a year ahead.
+        try:
+            event_day = datetime.strptime(str(date_val)[:10], "%Y-%m-%d").date()
+        except ValueError:
+            skipped += 1
+            continue
+        if event_day < datetime.now().date() or event_day > datetime.now().date() + timedelta(days=365):
+            skipped += 1
+            continue
 
         # Content policy: official English/Kiswahili only, no Sheng/slang.
         if fails_content_policy(name, description):
@@ -1186,13 +1349,9 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
 
 
 KENYA_SPORTS_QUERIES = [
-    "FKF Premier League Kenya fixtures this week",
-    "Harambee Stars next match date venue",
-    "Kenya Women's Premier League fixtures this week",
-    "Kenya rugby Kenya Cup fixtures this weekend",
-    "Kenya basketball volleyball league matches this weekend",
-    "marathon fun run cycling race Kenya {months}",
-    "Kenya athletics meeting cross country {months}",
+    "FKF Premier League Kenya fixtures this week Harambee Stars next match",
+    "Kenya rugby Kenya Cup basketball volleyball matches this weekend",
+    "marathon fun run cycling race athletics meeting Kenya {months}",
 ]
 
 
@@ -1265,6 +1424,14 @@ def main():
     print("=" * 60)
 
     PRIMARY_CITIES = {"nairobi", "mombasa"}
+
+    print("\n>> Kenyan ticketing sites & official calendars (no AI)")
+    try:
+        ticketing = scrape_kenya_ticketing()
+        all_events.extend(ticketing)
+        print(f"   {len(ticketing)} events collected from ticketing sites")
+    except Exception as e:
+        print(f"   Ticketing sites failed: {e}")
 
     for city, country in cities:
         scraper = EventScraper(city=city, country=country)

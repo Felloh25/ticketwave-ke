@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EventCard } from "@/components/EventCard";
 import Link from "next/link";
+import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { getSupabasePublic } from "@/lib/supabase-public";
 import { CITIES, findCity, inCity } from "@/lib/cities";
 import { sortByEventDate } from "@/lib/event-dates";
@@ -144,6 +145,10 @@ export default async function ThisWeekendPage({ searchParams }: { searchParams: 
             </section>
           );
         })}
+
+        <div className="mb-12 bg-gray-50 border border-gray-200 rounded-[20px] p-5 md:p-6">
+          <NewsletterSignup />
+        </div>
 
         {matches.length > 0 && (
           <section className="mb-12">

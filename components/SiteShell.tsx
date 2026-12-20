@@ -1,6 +1,7 @@
 "use client";
 import { useState,useEffect } from "react";
 import Link from "next/link";
+import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { usePathname, useRouter } from "next/navigation";
 import { FaTiktok, FaXTwitter, FaInstagram, FaWhatsapp, FaTelegram } from "react-icons/fa6";
 import { supabase } from "@/lib/supabase";
@@ -204,6 +205,9 @@ export default function SiteShell({
         {/* FOOTER */}
         <footer className="border-t border-gray-200 bg-white px-6 py-12">
           <div className="mx-auto max-w-6xl">
+            <div className="mb-10 bg-gray-50 border border-gray-200 rounded-[20px] p-5 md:p-6">
+              <NewsletterSignup />
+            </div>
             <div className="mb-10 grid grid-cols-1 gap-10 md:grid-cols-4">
 
               {/* BRAND */}

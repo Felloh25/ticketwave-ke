@@ -69,6 +69,26 @@ export default async function BroadcastPage({ searchParams }: { searchParams: Pr
         />
         <WeekendShare message={message} url={pageUrl} />
 
+        <h2 className="text-xl font-bold text-gray-900 mt-12 mb-1">📸 Instagram &amp; TikTok images</h2>
+        <p className="text-gray-500 text-sm mb-5">
+          Ready-made pictures of this weekend&apos;s top events with their posters. Tap one to open it full size, then save and post.
+          Post the feed image on Instagram/Facebook and the story image on Instagram Stories, TikTok or your WhatsApp Status.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-4">
+          {[
+            { f: "post", label: "Feed post (4:5)" },
+            { f: "story", label: "Story / TikTok (9:16)" },
+          ].map(({ f, label }) => (
+            <a key={f} href={`/api/admin/weekly-image?format=${f}${city ? `&city=${city.slug}` : ""}`} target="_blank" rel="noopener noreferrer"
+              className="block border border-gray-200 rounded-2xl overflow-hidden bg-gray-50 hover:border-red-600/40 transition">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/admin/weekly-image?format=${f}${city ? `&city=${city.slug}` : ""}`} alt={label} className="w-full h-auto" loading="lazy" />
+              <p className="text-sm font-semibold text-gray-900 px-4 py-3">⬇️ {label}</p>
+            </a>
+          ))}
+        </div>
+        <p className="text-xs text-gray-400">Only events with a real poster are used. They can take a few seconds to make.</p>
+
         <div className="mt-10 border border-gray-200 rounded-2xl p-5 text-sm text-gray-600 leading-relaxed">
           <p className="font-semibold text-gray-900 mb-2">Don&apos;t have a channel yet?</p>
           <p className="mb-2">

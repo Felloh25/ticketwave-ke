@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { useEventSocial } from "@/lib/event-social";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { ExperienceCard } from "@/components/ExperienceCard";
+import { ExperienceShowcase } from "@/components/ExperienceShowcase";
 import { EXPERIENCE_COLUMNS, type Experience } from "@/lib/experiences";
 
 type Event = {
@@ -22,21 +23,11 @@ type Event = {
   source: string | null;
 };
 
-const categories = [
-  { name: "Music & Concerts", tag: "Music", emoji: "🎵", desc: "Live shows & festivals", color: "hover:border-red-600" },
-  { name: "Tech & Hackathons", tag: "Tech", emoji: "💻", desc: "Meetups & build days", color: "hover:border-green-600" },
-  { name: "Food & Drinks", tag: "Food", emoji: "🍔", desc: "Tastings & food fests", color: "hover:border-orange-400" },
-  { name: "Sports & Fitness", tag: "Sports", emoji: "⚽", desc: "Games, runs & matches", color: "hover:border-blue-400" },
-  { name: "Art & Culture", tag: "Art", emoji: "🎨", desc: "Exhibitions & heritage", color: "hover:border-pink-400" },
-  { name: "Comedy & Theatre", tag: "Comedy", emoji: "🎭", desc: "Stand-up & stage plays", color: "hover:border-yellow-400" },
-  { name: "Family & Kids", tag: "Family", emoji: "👨‍👩‍👧", desc: "Fun for all ages", color: "hover:border-green-600" },
-  { name: "Education", tag: "Education", emoji: "📚", desc: "Workshops & talks", color: "hover:border-red-600" },
-];
-
 export default function Home() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [experiences, setExperiences] = useState<Experience[]>([]);
+  const [showcase, setShowcase] = useState<Experience[]>([]);
   const { stats, liked, toggleLike } = useEventSocial(events.map((e) => e.id));
 
   useEffect(() => {
@@ -60,12 +51,14 @@ export default function Home() {
       .from("experiences")
       .select(EXPERIENCE_COLUMNS)
       .eq("status", "approved")
-      .eq("featured", true)
-      .limit(12)
       .then(({ data }) => {
-        // A different handful each visit
-        const list = ((data || []) as Experience[]).sort(() => Math.random() - 0.5).slice(0, 4);
-        setExperiences(list);
+        // A different mix each visit: featured places with photos in the
+        // slider, other places with photos as cards underneath.
+        const all = ((data || []) as Experience[]).sort(() => Math.random() - 0.5);
+        const withPhoto = all.filter((x) => x.image_url);
+        const slides = [...withPhoto.filter((x) => x.featured), ...withPhoto.filter((x) => !x.featured)].slice(0, 6);
+        setShowcase(slides);
+        setExperiences(withPhoto.filter((x) => !slides.includes(x)).slice(0, 4));
       });
   }, []);
 
@@ -110,32 +103,28 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CATEGORIES SECTION */}
-      <section className="px-6 py-20 w-full border-b border-gray-200">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-end justify-between mb-10">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-1">Browse by Category</h2>
-              <p className="text-gray-500 text-sm">Something for everyone, every age</p>
-            </div>
-            <Link href="/events" className="text-sm font-medium text-red-600 hover:text-red-700 transition">
-              See all →
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {categories.map((cat) => (
-              <Link
-                href={"/events?category=" + cat.tag}
-                key={cat.name}
-                className={"border border-gray-200 rounded-2xl p-5 hover:bg-gray-50 transition group bg-gray-50 " + cat.color}>
-                <span className="text-3xl mb-3 block">{cat.emoji}</span>
-                <h3 className="font-semibold text-sm mb-1 text-gray-900">{cat.name}</h3>
-                <p className="text-xs text-gray-500">{cat.desc}</p>
+      {/* THINGS TO DO (replaces Browse by Category) */}
+      {showcase.length > 0 && (
+        <section className="px-4 sm:px-6 py-16 w-full border-b border-gray-200">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex items-end justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-1">Things to do, any day</h2>
+                <p className="text-gray-500 text-sm">Go-karting, hikes, waterfalls, wildlife and more across Kenya</p>
+              </div>
+              <Link href="/experiences" className="text-sm font-medium text-red-600 hover:text-red-700 transition whitespace-nowrap">
+                See all →
               </Link>
-            ))}
+            </div>
+            <ExperienceShowcase items={showcase} />
+            {experiences.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 mt-6">
+                {experiences.map((x) => <ExperienceCard key={x.id} exp={x} />)}
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* UPCOMING EVENTS SECTION */}
       <section className="px-6 py-20 w-full border-b border-gray-200">
@@ -179,26 +168,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* THINGS TO DO ANY DAY */}
-      {experiences.length > 0 && (
-        <section className="px-6 py-20 w-full border-b border-gray-200">
-          <div className="max-w-6xl mx-auto">
-            <div className="flex items-end justify-between mb-10">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-1">Things to do, any day</h2>
-                <p className="text-gray-500 text-sm">No plans? Go-karting, hikes, water parks and more across Kenya</p>
-              </div>
-              <Link href="/experiences" className="text-sm font-medium text-red-600 hover:text-red-700 transition">
-                See all →
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
-              {experiences.map((x) => <ExperienceCard key={x.id} exp={x} />)}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* HOW IT WORKS SECTION */}
       <section className="px-6 py-20 w-full border-b border-gray-200">

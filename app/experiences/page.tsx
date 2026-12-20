@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getSupabasePublic } from "@/lib/supabase-public";
 import { EXPERIENCE_COLUMNS, type Experience } from "@/lib/experiences";
 import { ExperiencesBrowser } from "@/components/ExperiencesBrowser";
+import { ExperienceShowcase } from "@/components/ExperienceShowcase";
 
 // Things to do any day — server-rendered so Google can read the list.
 export const revalidate = 600;
@@ -34,18 +35,13 @@ export default async function ExperiencesPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <section className="relative overflow-hidden border-b border-gray-200 px-6 py-16 text-center">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-red-600 border border-red-600/30 bg-red-600/10 px-4 py-1.5 rounded-full mb-6">
-            Experiences
-          </span>
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3">Things to do, any day</h1>
-          <p className="text-gray-600 max-w-xl mx-auto">
-            No event this weekend? Go-karting, paintball, ziplining, hikes, waterfalls, water parks and more — all over Kenya.
-          </p>
-        </div>
-      </section>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8">
+        <h1 className="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight">Things to do, any day</h1>
+        <p className="text-gray-500 text-sm mb-6">
+          No event this weekend? Go-karting, paintball, ziplining, hikes, waterfalls, water parks and more — all over Kenya.
+        </p>
+        <ExperienceShowcase items={items.filter((e) => e.featured && e.image_url).concat(items.filter((e) => !e.featured && e.image_url)).slice(0, 6)} />
+      </div>
 
       <div className="max-w-6xl mx-auto px-6 py-10">
         <ExperiencesBrowser items={items} />

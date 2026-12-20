@@ -34,7 +34,7 @@ export function ExperienceShowcase({ items }: { items: Experience[] }) {
 
   return (
     <div
-      className="relative h-[460px] md:h-[500px] rounded-[24px] overflow-hidden border border-gray-200 shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
+      className="relative h-[480px] md:h-[520px] rounded-[24px] overflow-hidden border border-gray-200 shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}>
       {/* Photos (cross-fade) */}
@@ -62,7 +62,7 @@ export function ExperienceShowcase({ items }: { items: Experience[] }) {
       )}
 
       {/* Text */}
-      <div className="absolute left-6 right-6 md:left-10 bottom-28 md:bottom-12 md:right-[46%] text-[#fff]">
+      <div className="absolute left-6 right-6 md:left-10 bottom-[130px] md:bottom-[140px] lg:bottom-12 lg:right-[46%] text-[#fff]">
         <div className="flex flex-wrap gap-2 mb-4">
           <span className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider bg-black/40 border border-red-600/50 text-red-600 rounded-md px-2.5 py-1">
             <FiMapPin /> {e.town}
@@ -93,7 +93,7 @@ export function ExperienceShowcase({ items }: { items: Experience[] }) {
 
       {/* Thumbnails + progress */}
       {slides.length > 1 && (
-        <div className="absolute right-4 md:right-6 bottom-4 md:bottom-6 left-4 md:left-auto">
+        <div className="absolute right-4 md:right-6 bottom-4 md:bottom-6 left-4 md:left-10 lg:left-auto lg:max-w-[52%]">
           <div className="flex items-center gap-2 mb-2">
             <div className="flex-1 h-1 rounded-full bg-[#fff]/25 overflow-hidden">
               <div

@@ -42,6 +42,13 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           EVENT_CITIES: ${{ inputs.city }}
         run: python daily_event_sync.py
+      - name: Repair posters (keep a copy of every poster, re-fetch broken ones)
+        if: always()
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python repair_posters.py
       - name: Run daily movie sync (TMDB)
         if: always()
         env:

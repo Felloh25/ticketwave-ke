@@ -141,6 +141,9 @@ function orderStatusBadge(status: string | null) {
 // app_metadata.role === "admin" reach this page.
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState("events");
+  const [missingOnly, setMissingOnly] = useState(false);
+  const [brokenImgs, setBrokenImgs] = useState<Set<number>>(new Set());
+  const [uploadingId, setUploadingId] = useState<number | null>(null);
   const [events, setEvents] = useState<Event[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [applications, setApplications] = useState<PlannerApplication[]>([]);
@@ -204,6 +207,32 @@ export default function AdminPage() {
       }
     }
     fetchAll();
+  }
+
+  // An event "needs a poster" when it has none, uses a profile picture, the
+  // picture is still linked to another site, or it fails to load.
+  const storagePrefix = (process.env.NEXT_PUBLIC_SUPABASE_URL || "") + "/storage/v1/object/public/";
+  const needsPoster = (e: Event) =>
+    !e.image_url || /googleusercontent\.com\/a\//.test(e.image_url) || !e.image_url.startsWith(storagePrefix) || brokenImgs.has(e.id);
+
+  async function uploadPoster(id: number, file: File | undefined) {
+    if (!file) return;
+    setUploadingId(id);
+    const fd = new FormData();
+    fd.append("id", String(id));
+    fd.append("image", file);
+    try {
+      const res = await fetch("/api/admin/event-poster", { method: "POST", body: fd });
+      const json = await res.json();
+      if (!res.ok) alert(json.error || "Upload failed");
+      else {
+        setEvents((list) => list.map((e) => (e.id === id ? { ...e, image_url: json.image_url } : e)));
+        setBrokenImgs((b) => { const n = new Set(b); n.delete(id); return n; });
+      }
+    } catch {
+      alert("No connection");
+    }
+    setUploadingId(null);
   }
 
   async function deleteEvent(id: number) {
@@ -334,20 +363,36 @@ export default function AdminPage() {
 
         {!loading && activeTab === "events" && (
           <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <h2 className="text-gray-900 font-bold">All Events</h2>
-              <span className="text-gray-500 text-xs">{events.length} total</span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setMissingOnly((v) => !v)}
+                  className={"text-xs font-bold px-3 py-1.5 rounded-full border transition " +
+                    (missingOnly ? "bg-red-600 text-white border-red-600" : "border-gray-300 text-gray-700 hover:bg-gray-50")}>
+                  🖼️ Missing poster ({events.filter((e) => e.status === "approved" && needsPoster(e)).length})
+                </button>
+                <span className="text-gray-500 text-xs">{events.length} total</span>
+              </div>
             </div>
+            {missingOnly && (
+              <p className="text-xs text-gray-500 -mt-2">
+                Live events without their own poster saved on TicketWave. The daily scraper tries to fix these itself; for the rest, tap <b>📷 Add poster</b> and upload the flyer.
+              </p>
+            )}
             {events.length === 0 && (
               <div className="text-center py-16 text-gray-500 text-sm">No events yet</div>
             )}
-            {events.map((event) => (
+            {(missingOnly ? events.filter((e) => e.status === "approved" && needsPoster(e)) : events).map((event) => (
               <div key={event.id} className="bg-gray-50 border border-gray-200 rounded-2xl p-5 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4 flex-1 min-w-0">
                   {event.image_url && (
                     <img
                       src={eventImage(event.image_url, event.tag)}
-                    onError={onEventImageError(event.tag)}
+                      onError={(ev) => {
+                        setBrokenImgs((b) => (b.has(event.id) ? b : new Set(b).add(event.id)));
+                        onEventImageError(event.tag)(ev);
+                      }}
                       alt={event.title}
                       className="w-16 h-14 object-cover rounded-xl flex-shrink-0"
                     />
@@ -375,6 +420,12 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <div className="flex gap-2 flex-shrink-0">
+                  <label className={"text-xs border px-3 py-1.5 rounded-full cursor-pointer transition " +
+                    (needsPoster(event) ? "border-red-600/50 text-red-600 hover:bg-red-600/10" : "border-gray-200 text-gray-500 hover:text-gray-900")}>
+                    {uploadingId === event.id ? "Uploading…" : needsPoster(event) ? "📷 Add poster" : "📷 Change"}
+                    <input type="file" accept="image/*" className="hidden" disabled={uploadingId !== null}
+                      onChange={(e) => { uploadPoster(event.id, e.target.files?.[0]); e.target.value = ""; }} />
+                  </label>
                   {event.status !== "approved" && (
                     <button
                       onClick={() => updateEventStatus(event.id, "approved")}

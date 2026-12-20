@@ -20,36 +20,63 @@ type Event = {
   status: string;
 };
 
-const categories = ["All", "Music", "Tech", "Food", "Sports", "Art", "Comedy", "Networking", "Family", "Education", "Travel", "Movies"];
-const areas = ["All Areas", "Nairobi", "Mombasa", "Kisumu", "Eldoret", "Nakuru", "Machakos"];
-const timeFilters = ["Any Time", "Today", "This Weekend", "Next Week"];
+const categories: { name: string; label: string; emoji: string }[] = [
+  { name: "All", label: "All", emoji: "✨" },
+  { name: "Music", label: "Concerts & Parties", emoji: "🎵" },
+  { name: "Comedy", label: "Comedy & Theatre", emoji: "🎭" },
+  { name: "Food", label: "Food & Drink", emoji: "🍔" },
+  { name: "Art", label: "Arts & Culture", emoji: "🎨" },
+  { name: "Sports", label: "Sports & Fitness", emoji: "⚽" },
+  { name: "Tech", label: "Tech", emoji: "💻" },
+  { name: "Networking", label: "Networking", emoji: "🤝" },
+  { name: "Family", label: "Family & Kids", emoji: "👨‍👩‍👧" },
+  { name: "Education", label: "Education", emoji: "📚" },
+  { name: "Travel", label: "Travel & Outdoors", emoji: "✈️" },
+  { name: "Movies", label: "Movie Nights", emoji: "🎬" },
+];
+const areas = ["All of Kenya", "Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret", "Machakos", "Naivasha", "Thika", "Diani", "Kilifi", "Nyeri", "Kiambu"];
+const timeFilters = [
+  { id: "Any Time", label: "All dates", emoji: "" },
+  { id: "Today", label: "Today", emoji: "☀️" },
+  { id: "Tonight", label: "Tonight", emoji: "🌙" },
+  { id: "This Weekend", label: "This weekend", emoji: "📅" },
+  { id: "Next 7 Days", label: "Next 7 days", emoji: "🗓️" },
+];
+
+function dayDiff(d: Date): number {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const day = new Date(d);
+  day.setHours(0, 0, 0, 0);
+  return Math.round((day.getTime() - today.getTime()) / 86400000);
+}
 
 function matchesTimeFilter(dateStr: string, filter: string): boolean {
   if (filter === "Any Time") return true;
   const eventDate = parseEventDate(dateStr);
-  if (!eventDate) return true;
+  if (!eventDate) return false;
+  const diffDays = dayDiff(eventDate);
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const eventDay = new Date(eventDate);
-  eventDay.setHours(0, 0, 0, 0);
-
-  const diffDays = Math.round((eventDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-
-  if (filter === "Today") return diffDays === 0;
-
+  if (filter === "Today") return diffDays <= 0;
+  if (filter === "Tonight") return diffDays <= 0 && eventDate.getHours() >= 17;
   if (filter === "This Weekend") {
-    const dayOfWeek = today.getDay();
-    const daysUntilSat = (6 - dayOfWeek + 7) % 7;
-    const daysUntilSun = (7 - dayOfWeek) % 7 || 7;
-    return diffDays === daysUntilSat || diffDays === daysUntilSun || (diffDays >= 0 && diffDays <= daysUntilSun && dayOfWeek === 6);
+    const dow = new Date().getDay(); // 0 Sun … 6 Sat
+    const toSun = dow === 0 ? 0 : 7 - dow;
+    const fromFri = dow === 0 ? -2 : dow === 6 ? -1 : 5 - dow;
+    return diffDays >= Math.max(fromFri, 0) && diffDays <= toSun;
   }
-
-  if (filter === "Next Week") {
-    return diffDays >= 7 && diffDays <= 14;
-  }
-
+  if (filter === "Next 7 Days") return diffDays <= 7;
   return true;
+}
+
+/** Heading for a day of events: "Today", "Tomorrow", "Saturday, 26 Dec". */
+function dayHeading(dateStr: string): string {
+  const d = parseEventDate(dateStr);
+  if (!d) return "Date to be announced";
+  const diff = dayDiff(d);
+  if (diff <= 0) return "Today";
+  if (diff === 1) return "Tomorrow";
+  return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" });
 }
 
 function EventsPageContent() {
@@ -58,9 +85,9 @@ function EventsPageContent() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState(
-    linkedCategory && categories.includes(linkedCategory) ? linkedCategory : "All"
+    linkedCategory && categories.some((c) => c.name === linkedCategory) ? linkedCategory : "All"
   );
-  const [activeArea, setActiveArea] = useState("All Areas");
+  const [activeArea, setActiveArea] = useState("All of Kenya");
   const [activeTime, setActiveTime] = useState("Any Time");
   const [search, setSearch] = useState("");
   const { stats, liked, toggleLike } = useEventSocial(events.map((e) => e.id));
@@ -85,7 +112,7 @@ function EventsPageContent() {
 
   const filtered = events.filter((event) => {
     const matchCategory = activeCategory === "All" || event.tag === activeCategory;
-    const matchArea = activeArea === "All Areas" || event.location.toLowerCase().includes(activeArea.toLowerCase());
+    const matchArea = activeArea === "All of Kenya" || event.location.toLowerCase().includes(activeArea.toLowerCase());
     const matchTime = matchesTimeFilter(event.date, activeTime);
     const matchSearch =
       event.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -93,73 +120,98 @@ function EventsPageContent() {
     return matchCategory && matchArea && matchTime && matchSearch;
   });
 
+  // Category counts follow the place/time/search filters, like the tiles say
+  const countFor = (cat: string) =>
+    events.filter(
+      (e) =>
+        (cat === "All" || e.tag === cat) &&
+        (activeArea === "All of Kenya" || e.location.toLowerCase().includes(activeArea.toLowerCase())) &&
+        matchesTimeFilter(e.date, activeTime) &&
+        (e.title.toLowerCase().includes(search.toLowerCase()) || e.location.toLowerCase().includes(search.toLowerCase()))
+    ).length;
+
+  // Group the (date-sorted) results under day headings
+  const groups: { heading: string; items: Event[] }[] = [];
+  for (const e of filtered) {
+    const h = dayHeading(e.date);
+    const last = groups[groups.length - 1];
+    if (last && last.heading === h) last.items.push(e);
+    else groups.push({ heading: h, items: [e] });
+  }
+
   return (
     <div className="min-h-screen bg-white">
-      <section className="px-6 py-16 border-b border-gray-200 text-center">
-        <span className="inline-block text-xs font-semibold tracking-widest uppercase text-red-600 border border-red-600/30 bg-red-600/10 px-4 py-1.5 rounded-full mb-4">
-          All Events
-        </span>
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3 tracking-tight">
-          What is Happening in Kenya
-        </h1>
-        <p className="text-gray-500 text-sm max-w-md mx-auto">
-          Browse, filter and book tickets for the best events across the country
-        </p>
-        <Link href="/submit" className="inline-block mt-5 text-sm text-red-600 hover:underline">
-          📸 Seen an event poster that&apos;s not here? Share it →
-        </Link>
-      </section>
-
-      <div className="max-w-6xl mx-auto px-6 py-10">
-        <div className="relative mb-6">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">🔍</span>
-          <input
-            type="text"
-            placeholder="Search events or locations..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-gray-50 border border-gray-200 rounded-full py-3.5 pl-11 pr-6 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-red-600/50 transition"
-          />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-10">
+        {/* Search panel */}
+        <div className="bg-gray-50 border border-gray-200 rounded-[20px] p-5 md:p-6 mb-4 shadow-[0_2px_6px_rgba(0,0,0,0.25),0_10px_24px_rgba(0,0,0,0.2)]">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-4">
+            <div>
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">Things to do in Kenya</h1>
+              <p className="text-gray-500 text-sm">Concerts, parties, comedy, food, sports and more — updated every day</p>
+            </div>
+            <Link href="/submit" className="text-sm text-red-600 hover:underline whitespace-nowrap">📸 Share an event poster →</Link>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">🔍</span>
+              <input
+                type="text"
+                placeholder="Search events, artists or venues…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full bg-white border border-gray-200 rounded-full py-3 pl-11 pr-5 text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-red-600/50 transition"
+              />
+            </div>
+            <select
+              value={activeArea}
+              onChange={(e) => setActiveArea(e.target.value)}
+              aria-label="Town"
+              className="bg-white border border-gray-200 rounded-full py-3 px-5 text-gray-900 text-sm focus:outline-none focus:border-red-600/50 sm:w-52">
+              {areas.map((a) => (
+                <option key={a} value={a}>📍 {a}</option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div className="flex gap-2 flex-wrap mb-4">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={"px-4 py-1.5 rounded-full text-xs font-medium transition " +
-                (activeCategory === cat
-                  ? "bg-red-600 text-white"
-                  : "border border-gray-200 text-gray-600 hover:text-gray-900")}>
-              {cat}
-            </button>
-          ))}
+        {/* Category tiles with counts */}
+        <div className="bg-gray-50 border border-gray-200 rounded-[20px] p-4 md:p-5 mb-4 shadow-[0_2px_6px_rgba(0,0,0,0.25),0_10px_24px_rgba(0,0,0,0.2)]">
+          <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-x-2 gap-y-4">
+            {categories.map((c) => {
+              const n = loading ? 0 : countFor(c.name);
+              const active = activeCategory === c.name;
+              return (
+                <button
+                  key={c.name}
+                  onClick={() => setActiveCategory(c.name)}
+                  className={"flex flex-col items-center gap-1.5 group " + (!active && n === 0 && !loading ? "opacity-40" : "")}>
+                  <span className={"relative w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition " +
+                    (active ? "bg-red-600 ring-2 ring-red-600 ring-offset-2 ring-offset-gray-50" : "bg-white border border-gray-200 group-hover:border-red-600/40")}>
+                    {c.emoji}
+                    {!loading && n > 0 && (
+                      <span className="absolute -top-1.5 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-gray-900 text-white text-[10px] font-bold flex items-center justify-center">
+                        {n}
+                      </span>
+                    )}
+                  </span>
+                  <span className={"text-[11px] leading-tight text-center font-semibold " + (active ? "text-gray-900" : "text-gray-600")}>{c.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="flex gap-2 flex-wrap mb-4">
-          {areas.map((area) => (
-            <button
-              key={area}
-              onClick={() => setActiveArea(area)}
-              className={"px-4 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1 " +
-                (activeArea === area
-                  ? "bg-green-600 text-white"
-                  : "border border-gray-200 text-gray-600 hover:text-gray-900")}>
-              📍 {area}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex gap-2 flex-wrap mb-10">
+        {/* Quick time filters */}
+        <div className="flex gap-2 overflow-x-auto pb-1 mb-8 -mx-4 px-4 sm:mx-0 sm:px-0">
           {timeFilters.map((tf) => (
             <button
-              key={tf}
-              onClick={() => setActiveTime(tf)}
-              className={"px-4 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1 " +
-                (activeTime === tf
+              key={tf.id}
+              onClick={() => setActiveTime(tf.id)}
+              className={"px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap " +
+                (activeTime === tf.id
                   ? "bg-gray-900 text-white"
-                  : "border border-gray-200 text-gray-600 hover:text-gray-900")}>
-              🕐 {tf}
+                  : "bg-gray-50 border border-gray-200 text-gray-700 hover:border-red-600/40")}>
+              {tf.emoji && <span className="mr-1">{tf.emoji}</span>}{tf.label}
             </button>
           ))}
         </div>
@@ -173,7 +225,8 @@ function EventsPageContent() {
 
         {!loading && (
           <p className="text-gray-500 text-sm mb-6">
-            Showing <span className="text-red-600 font-semibold">{filtered.length}</span> events
+            <span className="text-red-600 font-semibold">{filtered.length}</span> event{filtered.length === 1 ? "" : "s"}
+            {activeArea !== "All of Kenya" ? " in " + activeArea : " across Kenya"}
           </p>
         )}
 
@@ -186,16 +239,26 @@ function EventsPageContent() {
         )}
 
         {!loading && filtered.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {filtered.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                liked={liked.has(String(event.id))}
-                likes={stats[String(event.id)]?.likes || 0}
-                going={stats[String(event.id)]?.going || 0}
-                onToggleLike={() => toggleLike(event.id)}
-              />
+          <div className="flex flex-col gap-10">
+            {groups.map((g) => (
+              <section key={g.heading}>
+                <h2 className="flex items-baseline gap-2 text-lg font-bold text-gray-900 mb-4">
+                  {g.heading}
+                  <span className="text-sm font-medium text-gray-500">· {g.items.length} event{g.items.length === 1 ? "" : "s"}</span>
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {g.items.map((event) => (
+                    <EventCard
+                      key={event.id}
+                      event={event}
+                      liked={liked.has(String(event.id))}
+                      likes={stats[String(event.id)]?.likes || 0}
+                      going={stats[String(event.id)]?.going || 0}
+                      onToggleLike={() => toggleLike(event.id)}
+                    />
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         )}

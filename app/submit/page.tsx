@@ -177,6 +177,23 @@ export default function SubmitPage() {
           </label>
         )}
 
+        {step === "upload" && (
+          <div className="text-center mt-6">
+            <p className="text-gray-500 text-sm mb-3">No poster?</p>
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setNote("Fill in the event details below. A poster isn't required — we'll use a TicketWave image.");
+                setFields(EMPTY);
+                setStep("review");
+              }}
+              className="border border-gray-300 hover:border-red-600 text-gray-900 text-sm font-semibold px-6 py-3 rounded-full transition">
+              ✍️ Type the details myself
+            </button>
+          </div>
+        )}
+
         {step === "reading" && (
           <div className="text-center py-16">
             {preview && <img src={preview} alt="Your poster" className="max-h-72 mx-auto rounded-2xl mb-6 border border-gray-200" />}
@@ -188,8 +205,17 @@ export default function SubmitPage() {
         {(step === "review" || step === "sending") && (
           <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6">
             <div>
-              {preview && <img src={preview} alt="Your poster" className="w-full rounded-2xl border border-gray-200" />}
-              <button type="button" onClick={reset} className="text-xs text-gray-500 hover:text-gray-900 mt-2">Use a different poster</button>
+              {preview ? (
+                <img src={preview} alt="Your poster" className="w-full rounded-2xl border border-gray-200" />
+              ) : (
+                <div className="w-full md:aspect-[3/4] rounded-2xl border-2 border-dashed border-gray-300 flex md:flex-col items-center justify-center gap-2 text-center p-4">
+                  <p className="text-2xl md:text-3xl">🖼️</p>
+                  <p className="text-xs text-gray-500">No poster — we&apos;ll use a TicketWave image</p>
+                </div>
+              )}
+              <button type="button" onClick={reset} className="text-xs text-gray-500 hover:text-gray-900 mt-2">
+                {preview ? "Use a different poster" : "Upload a poster instead"}
+              </button>
             </div>
             <div className="flex flex-col gap-4">
               {note && <p className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-xl p-3">{note}</p>}
@@ -235,7 +261,16 @@ export default function SubmitPage() {
               </div>
               <div>
                 <label className={label}>About the event</label>
-                <textarea className={input} rows={3} value={fields.description} onChange={(e) => set("description", e.target.value)} maxLength={600} />
+                <textarea
+                  className={input}
+                  rows={3}
+                  value={fields.description}
+                  onChange={(e) => set("description", e.target.value)}
+                  maxLength={600}
+                  required={!imageUrl}
+                  minLength={imageUrl ? undefined : 20}
+                  placeholder={imageUrl ? "" : "What's happening, who's performing, what to expect…"}
+                />
               </div>
               {/* hidden from people, catches bots */}
               <input type="text" tabIndex={-1} autoComplete="off" value={honey} onChange={(e) => setHoney(e.target.value)} className="hidden" aria-hidden="true" />

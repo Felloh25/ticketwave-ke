@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { SUBMIT_CATEGORIES } from "@/lib/poster-reader";
+import { fallbackImage } from "@/lib/event-display";
 import { eventDayKey, titlesLookSame } from "@/lib/event-dates";
 
-// POST /api/submit/event — someone shares an event from a poster they saw.
+// POST /api/submit/event — someone shares an event (from a poster they saw,
+// or typed in by hand).
 // It's saved as "pending": nothing goes live until an admin approves it.
 
 const FOREIGN = /\b(usa|united states|uk|london|dubai|lagos|accra|kampala|kigali|dar es salaam|johannesburg|phoenix|texas)\b/i;
@@ -47,7 +49,12 @@ export async function POST(request: NextRequest) {
   if (FOREIGN.test(`${venue} ${town}`)) return NextResponse.json({ error: "We only list events in Kenya." }, { status: 400 });
   if (b.confirm !== true) return NextResponse.json({ error: "Please confirm this is a public event." }, { status: 400 });
   const storagePrefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/event-images/submissions/`;
-  if (!imageUrl.startsWith(storagePrefix)) return NextResponse.json({ error: "Please upload the event poster." }, { status: 400 });
+  // The poster is optional (people can type the details themselves), but if
+  // one is sent it must be one uploaded through this page.
+  if (imageUrl && !imageUrl.startsWith(storagePrefix)) return NextResponse.json({ error: "Please upload the poster again." }, { status: 400 });
+  if (!imageUrl && description.length < 20) {
+    return NextResponse.json({ error: "Without a poster, please add a short description (what, who's performing, etc.)." }, { status: 400 });
+  }
 
   const db = getSupabaseAdmin();
   const displayed = displayDate(date, time);
@@ -73,7 +80,7 @@ export async function POST(request: NextRequest) {
     location,
     price,
     tag: category,
-    image_url: imageUrl,
+    image_url: imageUrl || fallbackImage(category),
     ticket_url: link,
     source: "community",
     status: "pending",

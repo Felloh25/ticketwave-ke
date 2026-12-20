@@ -12,6 +12,8 @@ export type Experience = {
   description: string | null;
   price_from: number | null;
   image_url: string | null;
+  image_credit?: string | null;
+  image_source?: string | null;
   website: string | null;
   phone: string | null;
   open_hours: string | null;
@@ -21,7 +23,7 @@ export type Experience = {
 };
 
 export const EXPERIENCE_COLUMNS =
-  "id, slug, name, category, activities, town, area, description, price_from, image_url, website, phone, open_hours, good_for, featured";
+  "id, slug, name, category, activities, town, area, description, price_from, image_url, image_credit, image_source, website, phone, open_hours, good_for, featured";
 
 export const EXPERIENCE_CATEGORIES: { name: string; emoji: string; gradient: string }[] = [
   { name: "Adventure", emoji: "🧗", gradient: "from-orange-500 to-rose-600" },

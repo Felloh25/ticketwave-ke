@@ -84,6 +84,16 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
           </span>
         </div>
 
+        {exp.image_url && exp.image_credit && (
+          <p className="text-[11px] text-gray-400 -mt-4 mb-5 text-right">
+            {exp.image_source && /^https:\/\//.test(exp.image_source) ? (
+              <a href={exp.image_source} target="_blank" rel="noopener noreferrer" className="hover:text-gray-600">{exp.image_credit}</a>
+            ) : (
+              exp.image_credit
+            )}
+          </p>
+        )}
+
         <h1 className="text-2xl md:text-4xl font-bold text-gray-900 mb-3 leading-snug">{exp.name}</h1>
         <div className="flex flex-wrap gap-3 mb-6">
           <span className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">📍 {[exp.area, exp.town].filter(Boolean).join(", ")}</span>

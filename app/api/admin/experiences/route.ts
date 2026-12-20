@@ -80,6 +80,7 @@ export async function POST(request: NextRequest) {
     website: /^https?:\/\//i.test(website) ? website : null,
     image_url: /^https?:\/\//i.test(imageUrl) ? imageUrl : null,
     phone: str(b.phone, 40) || null,
+    image_credit: str(b.image_credit, 160) || null,
     open_hours: str(b.open_hours, 80) || null,
     featured: b.featured === true,
     status: b.status === "hidden" ? "hidden" : "approved",

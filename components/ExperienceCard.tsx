@@ -4,13 +4,13 @@ import Link from "next/link";
 import { categoryStyle, experienceEmoji, priceFromLabel, type Experience } from "@/lib/experiences";
 
 /** Photo if there is one (and it loads), otherwise a coloured card with the category's emoji. */
-export function ExperienceArt({ exp, className = "", big = false }: { exp: Pick<Experience, "image_url" | "category" | "name"> & { activities?: string[] | null }; className?: string; big?: boolean }) {
+export function ExperienceArt({ exp, className = "", big = false }: { exp: Pick<Experience, "image_url" | "category" | "name"> & { activities?: string[] | null; image_credit?: string | null }; className?: string; big?: boolean }) {
   const [broken, setBroken] = useState(false);
   const style = categoryStyle(exp.category);
   if (exp.image_url && !broken) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={exp.image_url} alt={exp.name} onError={() => setBroken(true)} className={"w-full h-full object-cover " + className} />
+      <img src={exp.image_url} alt={exp.name} title={exp.image_credit || undefined} onError={() => setBroken(true)} className={"w-full h-full object-cover " + className} />
     );
   }
   return (

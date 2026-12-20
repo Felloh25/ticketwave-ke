@@ -14,6 +14,7 @@ type Form = {
   description: string;
   price_from: string;
   image_url: string;
+  image_credit: string;
   website: string;
   phone: string;
   open_hours: string;
@@ -24,7 +25,7 @@ type Form = {
 
 const EMPTY: Form = {
   name: "", category: "Adventure", activities: "", town: "", area: "", description: "", price_from: "",
-  image_url: "", website: "", phone: "", open_hours: "", good_for: [], featured: false, status: "approved",
+  image_url: "", image_credit: "", website: "", phone: "", open_hours: "", good_for: [], featured: false, status: "approved",
 };
 
 function toForm(e: Experience): Form {
@@ -38,6 +39,7 @@ function toForm(e: Experience): Form {
     description: e.description || "",
     price_from: e.price_from === null || e.price_from === undefined ? "" : String(e.price_from),
     image_url: e.image_url || "",
+    image_credit: e.image_credit || "",
     website: e.website || "",
     phone: e.phone || "",
     open_hours: e.open_hours || "",
@@ -92,7 +94,7 @@ export default function AdminExperiencesPage() {
       const res = await fetch("/api/admin/experiences", { method: "POST", body: fd });
       const json = await res.json();
       if (!res.ok) setMsg(json.error || "Upload failed");
-      else set("image_url", json.image_url);
+      else setForm((f) => (f ? { ...f, image_url: json.image_url, image_credit: "" } : f));
     } catch {
       setMsg("No connection");
     }
@@ -161,7 +163,7 @@ export default function AdminExperiencesPage() {
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
               </label>
               {form.image_url && (
-                <button type="button" onClick={() => set("image_url", "")} className="block w-full text-center text-xs text-gray-500 mt-2">Remove photo</button>
+                <button type="button" onClick={() => setForm((f) => (f ? { ...f, image_url: "", image_credit: "" } : f))} className="block w-full text-center text-xs text-gray-500 mt-2">Remove photo</button>
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -202,6 +204,10 @@ export default function AdminExperiencesPage() {
               <div>
                 <label className={label}>Phone</label>
                 <input className={input} value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="07…" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className={label}>Photo credit (only if the photo isn&apos;t yours)</label>
+                <input className={input} value={form.image_credit} onChange={(e) => set("image_credit", e.target.value)} placeholder="Photo: Jane Doe / Wikimedia Commons, CC BY-SA 4.0" />
               </div>
               <div className="sm:col-span-2">
                 <label className={label}>Description</label>

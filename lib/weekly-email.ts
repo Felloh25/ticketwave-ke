@@ -2,7 +2,7 @@
 // subscriber's town and builds the email. Sent by /api/cron/weekly-email.
 import { CITIES, inCity, type City } from "@/lib/cities";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
-import { cleanEventDate, isAvatarImage, priceLabel } from "@/lib/event-display";
+import { cleanEventDate, isAvatarImage, placeLabel, priceLabel } from "@/lib/event-display";
 import { featuredFirst, isFeatured } from "@/lib/featured";
 import { eventWeekendDay, weekendRangeLabel, type WeekendDay } from "@/lib/weekend";
 
@@ -71,7 +71,7 @@ function eventRow(e: WeeklyEvent, site: string, days: WeekendDay[]): string {
       <td style="vertical-align:top;">
         ${badge}<a href="${esc(url)}" style="color:#fff;font-size:15px;font-weight:700;text-decoration:none;line-height:1.3;">${esc(e.title)}</a>
         <div style="color:#9ca3af;font-size:13px;margin-top:4px;">${esc(when)}</div>
-        <div style="color:#9ca3af;font-size:13px;">${esc(e.location)}</div>
+        <div style="color:#9ca3af;font-size:13px;">${esc(placeLabel(e.location))}</div>
         <div style="color:#4ade80;font-size:13px;font-weight:700;margin-top:4px;">${esc(priceLabel(e))}</div>
       </td>
     </tr></table>
@@ -137,7 +137,7 @@ export function buildWeeklyEmail(opts: {
   const textLines = [`This weekend in ${where} (${range})`, ""];
   for (const e of [...local, ...more]) {
     const day = eventWeekendDay(e.date, days, e.end_date);
-    textLines.push(`- ${e.title} — ${day?.label || cleanEventDate(e.date)}, ${e.location}`);
+    textLines.push(`- ${e.title} — ${day?.label || cleanEventDate(e.date)}, ${placeLabel(e.location)}`);
     textLines.push(`  ${site}/events/${e.id}`);
   }
   textLines.push("", `See everything: ${pageUrl}`, "", `Unsubscribe: ${unsubscribeUrl}`);

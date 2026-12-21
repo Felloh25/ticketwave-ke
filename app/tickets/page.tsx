@@ -6,7 +6,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { TicketQr, formatTicketCode } from "@/components/TicketQr";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
-import { cleanEventDate, eventDateRange, eventImage, isExternalSource, onEventImageError } from "@/lib/event-display";
+import { cleanEventDate, eventDateRange, eventImage, isExternalSource, onEventImageError, placeLabel } from "@/lib/event-display";
 
 // Online payments are switched off for now (see payments-disabled/README.md).
 // Free events can be booked here; paid events show "Sales coming soon".
@@ -290,7 +290,7 @@ function TicketsPageContent() {
                           </span>
                           <h3 className="text-gray-900 font-semibold text-sm truncate">{event.title}</h3>
                           <p className="text-gray-500 text-xs mt-0.5">{eventDateRange(event.date, event.end_date)}</p>
-                          <p className="text-gray-500 text-xs">{event.location}</p>
+                          <p className="text-gray-500 text-xs">{placeLabel(event.location)}</p>
                         </div>
                         <span className={"text-[10px] font-bold px-2 py-1 rounded-full flex-shrink-0 " +
                           (bookable ? "bg-red-600/20 text-red-600" : "bg-gray-100 text-gray-600")}>
@@ -428,7 +428,7 @@ function TicketsPageContent() {
                 />
                 <h4 className="text-gray-900 font-semibold text-sm mb-1">{selectedEvent.title}</h4>
                 <p className="text-gray-500 text-xs mb-0.5">{cleanEventDate(selectedEvent.date)}</p>
-                <p className="text-gray-500 text-xs mb-4">{selectedEvent.location}</p>
+                <p className="text-gray-500 text-xs mb-4">{placeLabel(selectedEvent.location)}</p>
                 <div className="border-t border-gray-200 pt-4 flex flex-col gap-2">
                   {isBookable(selectedEvent) ? (
                     <>

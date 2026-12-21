@@ -112,3 +112,11 @@ export function priceLabel(e: Priced, freeText = "Free"): string {
 export function isFreeOwnEvent(e: Priced): boolean {
   return e.price === 0 && e.source !== "scraped";
 }
+
+/** "TBA" / "To be confirmed" / "Online" as words people understand. */
+export function placeLabel(location: string | null | undefined): string {
+  const loc = (location || "").trim();
+  if (!loc || /^(tba|tbc|to be (announced|confirmed)!?)$/i.test(loc)) return "Venue to be announced";
+  if (/^(online|online event|virtual)$/i.test(loc)) return "Online event";
+  return loc.replace(/^(tba|to be confirmed!?),\s*/i, "Venue TBA, ");
+}

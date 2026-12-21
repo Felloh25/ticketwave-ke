@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { eventDateRange, eventImage, isExternalSource, onEventImageError, priceLabel } from "@/lib/event-display";
+import { eventDateRange, eventImage, isExternalSource, onEventImageError, priceLabel, placeLabel } from "@/lib/event-display";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { CITIES, inCity } from "@/lib/cities";
 import { EXPERIENCE_COLUMNS, sameTown, type Experience } from "@/lib/experiences";
@@ -275,7 +275,7 @@ export default function EventDetailPage() {
             <FiCalendar className="shrink-0 mt-0.5" aria-hidden="true" /><span>{eventDateRange(event.date, event.end_date)}</span>
           </div>
           <div className="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">
-            <FiMapPin className="shrink-0 mt-0.5" aria-hidden="true" /><span>{event.location}</span>
+            <FiMapPin className="shrink-0 mt-0.5" aria-hidden="true" /><span>{placeLabel(event.location)}</span>
           </div>
           {counts.going + reservedCount > 0 && (
             <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 border border-green-200 rounded-full px-4 py-2 font-medium">
@@ -332,7 +332,7 @@ export default function EventDetailPage() {
         {/* LOCATION MAP */}
         <div className="bg-gray-50 border border-gray-200 rounded-2xl p-6 mb-6">
           <h2 className="text-gray-900 font-bold text-sm mb-3 uppercase tracking-wider">Location</h2>
-          <p className="text-gray-600 text-sm mb-3">{event.location}</p>
+          <p className="text-gray-600 text-sm mb-3">{placeLabel(event.location)}</p>
           
           <a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(event.location)}
             target="_blank"
@@ -411,7 +411,7 @@ export default function EventDetailPage() {
                         className="w-16 h-12 rounded-lg object-cover shrink-0" />
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-gray-900 truncate">{ne.title}</p>
-                        <p className="text-xs text-gray-500 truncate">{eventDateRange(ne.date, ne.end_date)} · {ne.location}</p>
+                        <p className="text-xs text-gray-500 truncate">{eventDateRange(ne.date, ne.end_date)} · {placeLabel(ne.location)}</p>
                       </div>
                     </Link>
                   ))}

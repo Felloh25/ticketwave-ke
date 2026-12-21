@@ -1025,7 +1025,7 @@ REGIONAL_TOWNS = [
     ("Diani", "Kenya"), ("Kericho", "Kenya"), ("Embu", "Kenya"), ("Kitale", "Kenya"),
     ("Bungoma", "Kenya"), ("Kitui", "Kenya"), ("Kilifi", "Kenya"), ("Lamu", "Kenya"),
     ("Ruiru", "Kenya"), ("Kitengela", "Kenya"), ("Rongai", "Kenya"), ("Kiambu", "Kenya"),
-    ("Juja", "Kenya"), ("Athi River", "Kenya"),
+    ("Juja", "Kenya"), ("Athi River", "Kenya"), ("Homa Bay", "Kenya"), ("Kabarnet", "Kenya"),
 ]
 TOWNS_PER_RUN = 4
 
@@ -1232,6 +1232,7 @@ FOREIGN_PATTERNS = [
     r"\b\d{5}(-\d{4})?\s*$",
     r"\b(usa|united states|u\.s\.a|united kingdom|england|canada|australia)\b",
     r"\b(phoenix|arizona|texas|california|florida|new york|los angeles|chicago|houston|atlanta|seattle|london|manchester uk|toronto|dubai)\b",
+    r"\b(san antonio|dallas|austin|denver|boston|miami|las vegas|san diego|san francisco|philadelphia|washington dc|new zealand|auckland|sydney|melbourne|nz)\b",
     r"\b(lagos|accra|kampala|dar es salaam|kigali|johannesburg|cape town|addis ababa)\b",
 ]
 
@@ -1241,6 +1242,24 @@ def is_outside_kenya(name: str, location: str, description: str = "") -> bool:
     if any(re.search(p, location or "", re.I) for p in FOREIGN_PATTERNS[:2]):
         return True
     return any(re.search(p, text, re.I) for p in FOREIGN_PATTERNS[2:])
+
+
+# Places that aren't a place ("Online", "TBA"): the event must show it is
+# Kenyan somewhere else (its title, description or link), otherwise it is
+# probably a foreign online meetup.
+VAGUE_LOCATION = re.compile(r"^\s*(online( event)?|virtual|tba|tbc|to be (announced|confirmed)!?|venue tba)\s*[,.]?", re.I)
+KENYA_WORDS = re.compile(
+    r"kenya|nairobi|mombasa|kisumu|nakuru|eldoret|thika|nyeri|meru|machakos|kakamega|kisii|naivasha|nanyuki|"
+    r"diani|malindi|kitale|kericho|embu|ruiru|kiambu|kitengela|rongai|juja|homa ?bay|bungoma|kabarnet|"
+    r"moi-?university|university-?of-?nairobi|strathmore|jkuat|kenyatta|egerton|maseno|\bkes\b|ksh",
+    re.I,
+)
+
+
+def is_unplaced_foreign(name: str, location: str, description: str, ticket_url: str | None) -> bool:
+    if not VAGUE_LOCATION.match(location or ""):
+        return False
+    return not KENYA_WORDS.search(f"{name} {description} {ticket_url or ''}")
 
 
 def is_private_event(title: str, description: str) -> bool:
@@ -1430,6 +1449,11 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
         # Only events in Kenya.
         if is_outside_kenya(name, str(event.get("location") or ""), description):
             print(f"  Rejected (outside Kenya): '{name}' @ {event.get('location')}")
+            rejected_private += 1
+            continue
+
+        if is_unplaced_foreign(name, str(event.get("location") or ""), description, event.get("ticket_url")):
+            print(f"  Rejected (online/TBA with nothing Kenyan): '{name}' @ {event.get('location')}")
             rejected_private += 1
             continue
 

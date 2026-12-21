@@ -6,7 +6,7 @@ import { FiCalendar, FiMapPin } from "react-icons/fi";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { isPlanCode } from "@/lib/plans";
 import type { PlanAnswer } from "@/lib/plan-answers";
-import { eventDateRange, eventImage, isAvatarImage, priceLabel } from "@/lib/event-display";
+import { eventDateRange, eventImage, isAvatarImage, priceLabel, placeLabel } from "@/lib/event-display";
 import { isEventUpcoming } from "@/lib/event-dates";
 import { EventImg } from "@/components/EventImg";
 import { PlanBoard } from "@/components/PlanBoard";
@@ -89,7 +89,7 @@ export default async function PlanPage({ params }: { params: Promise<{ code: str
             <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-red-600 bg-red-600/12 rounded-full px-2.5 py-[3px]">{event.tag || "Event"}</span>
             <h2 className="text-gray-900 font-bold leading-snug mt-2 mb-1.5 line-clamp-2">{event.title}</h2>
             <p className="flex items-center gap-1.5 text-[13px] text-gray-600 mb-1"><FiCalendar className="shrink-0" /> {when}</p>
-            <p className="flex items-center gap-1.5 text-[13px] text-gray-500 min-w-0"><FiMapPin className="shrink-0" /><span className="truncate">{event.location}</span></p>
+            <p className="flex items-center gap-1.5 text-[13px] text-gray-500 min-w-0"><FiMapPin className="shrink-0" /><span className="truncate">{placeLabel(event.location)}</span></p>
             <p className="text-sm font-bold text-gray-900 mt-1.5">{priceLabel(event, "Free")}</p>
           </div>
         </Link>

@@ -4,7 +4,7 @@ import { LogoMark } from "@/components/LogoMark";
 import { FaWhatsapp, FaHeart, FaRegHeart } from "react-icons/fa";
 import { FiMapPin } from "react-icons/fi";
 import { parseEventDate, eventEnd } from "@/lib/event-dates";
-import { cleanEventDate, eventImage, isExternalSource, onEventImageError, priceLabel } from "@/lib/event-display";
+import { cleanEventDate, eventImage, isExternalSource, onEventImageError, priceLabel, placeLabel } from "@/lib/event-display";
 import { whatsappShareUrl } from "@/lib/event-social";
 import { isFeatured } from "@/lib/featured";
 import { FiStar } from "react-icons/fi";
@@ -129,7 +129,7 @@ export function EventCard({
 
         <p className="flex items-center gap-1.5 text-[13px] text-gray-500 mb-3 min-w-0">
           <FiMapPin className="shrink-0 text-gray-400" />
-          <span className="truncate">{event.location}</span>
+          <span className="truncate">{placeLabel(event.location)}</span>
         </p>
 
         {!compact && (

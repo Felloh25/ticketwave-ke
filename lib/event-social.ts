@@ -4,6 +4,7 @@
 // visitor id stored in the browser (same as the event details page).
 
 import { useCallback, useEffect, useState } from "react";
+import { siteUrl } from "@/lib/ticket-code";
 import { supabase } from "@/lib/supabase";
 import { cleanEventDate } from "@/lib/event-display";
 
@@ -103,7 +104,8 @@ export function useEventSocial(eventIds: (string | number)[]) {
 type ShareableEvent = { id: string | number; title: string; date: string; location: string };
 
 export function whatsappShareUrl(event: ShareableEvent): string {
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://www.ticketwave.co.ke";
+  // Always the main address, so the server and browser build the same link.
+  const origin = siteUrl();
   const text =
     `${event.title}\n📅 ${cleanEventDate(event.date)}\n📍 ${event.location}\n\n` +
     `See details on TicketWave KE: ${origin}/events/${event.id}`;

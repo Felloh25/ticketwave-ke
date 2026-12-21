@@ -1,9 +1,18 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { markHasAccount } from "@/lib/account-hint";
 
 export default function RegisterPage() {
+  const router = useRouter();
+  // Already signed in? There's nothing to sign up for.
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) router.replace("/my-tickets");
+    });
+  }, [router]);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -61,6 +70,7 @@ export default function RegisterPage() {
       return;
     }
 
+    markHasAccount();
     setSuccess(true);
     setLoading(false);
   }

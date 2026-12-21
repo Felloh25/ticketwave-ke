@@ -3,6 +3,7 @@ import { EventCard } from "@/components/EventCard";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { hasAccountHint } from "@/lib/account-hint";
 import { useEventSocial } from "@/lib/event-social";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { ExperienceCard } from "@/components/ExperienceCard";
@@ -29,7 +30,15 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [experiences, setExperiences] = useState<Experience[]>([]);
   const [showcase, setShowcase] = useState<Experience[]>([]);
+  // "in" = signed in, "known" = has an account on this device, "new" = show Sign Up.
+  const [visitor, setVisitor] = useState<"unknown" | "in" | "known" | "new">("unknown");
   const { stats, liked, toggleLike } = useEventSocial(events.map((e) => e.id));
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setVisitor(data.user ? "in" : hasAccountHint() ? "known" : "new");
+    });
+  }, []);
 
   useEffect(() => {
     async function fetchEvents() {
@@ -92,9 +101,16 @@ export default function Home() {
             <Link href="/events" className="border border-gray-300 text-gray-900 px-8 py-3.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition">
               Browse Events
             </Link>
-            <Link href="/register" className="border border-gray-300 text-gray-900 px-8 py-3.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition">
-              Sign Up 
-            </Link>
+            {visitor === "new" && (
+              <Link href="/register" className="border border-gray-300 text-gray-900 px-8 py-3.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition">
+                Sign Up
+              </Link>
+            )}
+            {visitor === "in" && (
+              <Link href="/my-tickets" className="border border-gray-300 text-gray-900 px-8 py-3.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition">
+                🎟️ My Tickets
+              </Link>
+            )}
           </div>
           <div className="flex flex-wrap gap-6 justify-center mt-12 text-xs text-gray-500 font-medium">
             <span className="flex items-center gap-1"><span className="text-red-600">✓</span> Free to browse</span>

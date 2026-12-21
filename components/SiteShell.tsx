@@ -5,6 +5,7 @@ import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { usePathname, useRouter } from "next/navigation";
 import { FaTiktok, FaXTwitter, FaInstagram, FaWhatsapp, FaTelegram } from "react-icons/fa6";
 import { supabase } from "@/lib/supabase";
+import { markHasAccount, hasAccountHint } from "@/lib/account-hint";
 import { CITIES } from "@/lib/cities";
 
 
@@ -31,16 +32,23 @@ export default function SiteShell({
   const [scrolled, setScrolled] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [hasAccount, setHasAccount] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
+      if (data.user) markHasAccount();
       setUserEmail(data.user?.email ?? null);
+      setHasAccount(hasAccountHint());
       setAuthChecked(true);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        markHasAccount();
+        setHasAccount(true);
+      }
       setUserEmail(session?.user?.email ?? null);
     });
 
@@ -130,21 +138,21 @@ export default function SiteShell({
                     Logout
                   </button>
                 </>
-              ) : (
+              ) : authChecked ? (
                 <>
                   <Link
                     href="/login"
                     className="hidden lg:block text-sm whitespace-nowrap text-gray-600 hover:text-gray-900 transition px-3 py-2 rounded-full hover:bg-gray-50">
                     Login
                   </Link>
-                  <Link
+                  {!hasAccount && <Link
                     href="/register"
                     className="hidden lg:flex items-center gap-1.5 text-sm font-semibold text-white bg-red-600 px-4 py-2 rounded-full hover:bg-red-700 hover:scale-105 transition-all shadow-lg shadow-red-600/20">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
                     Sign Up
-                  </Link>
+                  </Link>}
                 </>
-              )}
+              ) : null}
               <Link
                 href="/tickets"
                 className="text-xs lg:text-sm font-bold text-white bg-red-600 px-3 lg:px-4 py-2 rounded-full hover:bg-red-700 transition whitespace-nowrap lg:hidden">
@@ -184,16 +192,16 @@ export default function SiteShell({
                       Logout
                     </button>
                   </>
-                ) : (
+                ) : authChecked ? (
                   <>
-                    <Link href="/login" className="rounded-xl px-4 py-3 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition">
+                    <Link href="/login" className={"rounded-xl px-4 py-3 text-sm transition " + (hasAccount ? "font-bold text-white bg-red-600 hover:bg-red-700 text-center" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900")}>
                       Login
                     </Link>
-                    <Link href="/register" className="rounded-xl px-4 py-3 text-sm font-bold text-white bg-red-600 hover:bg-red-700 transition text-center">
+                    {!hasAccount && <Link href="/register" className="rounded-xl px-4 py-3 text-sm font-bold text-white bg-red-600 hover:bg-red-700 transition text-center">
                       Sign Up Free
-                    </Link>
+                    </Link>}
                   </>
-                )}
+                ) : null}
               </div>
             </div>
           )}

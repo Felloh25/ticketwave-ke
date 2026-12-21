@@ -5,7 +5,8 @@ import { useState,useEffect } from "react";
 import Link from "next/link";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { usePathname, useRouter } from "next/navigation";
-import { FaTiktok, FaXTwitter, FaInstagram, FaWhatsapp, FaTelegram } from "react-icons/fa6";
+import { FaTiktok, FaXTwitter, FaInstagram, FaWhatsapp, FaTelegram, FaFacebook, FaYoutube } from "react-icons/fa6";
+import { SOCIAL_LINKS } from "@/lib/social";
 import { supabase } from "@/lib/supabase";
 import { markHasAccount, hasAccountHint } from "@/lib/account-hint";
 import { TownLinks } from "@/components/TownPicker";
@@ -234,16 +235,20 @@ export default function SiteShell({
                 </p>
                 <div className="flex gap-3">
                   {[
-                    { Icon: FaTiktok, label: "TikTok" },
-                    { Icon: FaXTwitter, label: "Twitter" },
-                    { Icon: FaInstagram, label: "Instagram" },
-                    { Icon: FaWhatsapp, label: "WhatsApp" },
-                    { Icon: FaTelegram, label: "Telegram" },
-                  ].map(({ Icon, label }) => (
-                    
-                     <a key={label}
-                      href="#"
+                    { Icon: FaTiktok, label: "TikTok", href: SOCIAL_LINKS.tiktok },
+                    { Icon: FaWhatsapp, label: "WhatsApp", href: SOCIAL_LINKS.whatsapp },
+                    { Icon: FaInstagram, label: "Instagram", href: SOCIAL_LINKS.instagram },
+                    { Icon: FaXTwitter, label: "X (Twitter)", href: SOCIAL_LINKS.x },
+                    { Icon: FaTelegram, label: "Telegram", href: SOCIAL_LINKS.telegram },
+                    { Icon: FaFacebook, label: "Facebook", href: SOCIAL_LINKS.facebook },
+                    { Icon: FaYoutube, label: "YouTube", href: SOCIAL_LINKS.youtube },
+                  ].filter((s) => s.href).map(({ Icon, label, href }) => (
+                    <a key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       title={label}
+                      aria-label={`TicketWave KE on ${label}`}
                       className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 text-gray-600 transition hover:border-red-600/40 hover:text-red-600 hover:bg-red-600/5">
                       <Icon size={15} />
                     </a>

@@ -22,23 +22,10 @@ export type CardEvent = {
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-/** Who runs/sells the event, for the card footer. */
-function organiser(e: CardEvent): { name: string; initial: string; own: boolean } {
-  if (!isExternalSource(e.source)) return { name: "TicketWave KE", initial: "TW", own: true };
-  if (e.ticket_url && /^https?:\/\//i.test(e.ticket_url)) {
-    try {
-      const host = new URL(e.ticket_url).hostname.replace(/^www\./, "");
-      return { name: host, initial: host[0].toUpperCase(), own: false };
-    } catch {}
-  }
-  if (e.source === "community") return { name: "Shared by the community", initial: "📸", own: false };
-  return { name: "Tickets from the organiser", initial: "🎟", own: false };
-}
-
 /**
  * The one event card used across the site: photo with a date tile, a
  * category pill, bold title and price, small detail chips, location, and a
- * footer with the organiser plus quick actions.
+ * footer with quick actions.
  */
 export function EventCard({
   event,
@@ -60,7 +47,7 @@ export function EventCard({
   const multiDay = !!(start && end && end.toDateString() !== start.toDateString());
   const time = cleanEventDate(event.date).split(" - ")[1];
   const href = "/events/" + event.id;
-  const org = organiser(event);
+  const own = !isExternalSource(event.source);
   const external = event.ticket_url && /^https?:\/\//i.test(event.ticket_url) ? event.ticket_url : null;
   const reservable = !isExternalSource(event.source) && event.price === 0;
   const price = priceLabel(event, "Free");
@@ -138,13 +125,14 @@ export function EventCard({
 
         {!compact && (
           <div className="mt-auto pt-3 border-t border-gray-200 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className={"w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[10px] font-extrabold " +
-                (org.own ? "bg-red-600 text-white" : "bg-gray-200 text-gray-700")}>
-                {org.initial}
-              </span>
-              <span className="text-[13px] font-semibold text-gray-700 truncate">{org.name}</span>
-            </div>
+            {/* Only our own events get a name here; we don't show which
+                site an imported event came from. */}
+            {own ? (
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[10px] font-extrabold bg-red-600 text-white">TW</span>
+                <span className="text-[13px] font-semibold text-gray-700 truncate">TicketWave KE</span>
+              </div>
+            ) : <span />}
             <div className="relative z-10 flex items-center gap-1.5 shrink-0">
               <button
                 type="button"

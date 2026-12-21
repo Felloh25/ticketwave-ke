@@ -91,7 +91,10 @@ export async function GET(request: NextRequest) {
   const header = (
     <div style={{ display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: format === "story" ? 40 : 26 }}>
-        <div style={{ display: "flex", width: 64, height: 64, borderRadius: 16, background: GREEN, color: BG, fontSize: 28, fontWeight: 800, alignItems: "center", justifyContent: "center" }}>TW</div>
+        <svg width="64" height="64" viewBox="4 4 56 56">
+          <rect x="4" y="4" width="56" height="56" rx="16" fill={GREEN} />
+          <path d="M14 22q4 22 9 22t9-16q4 16 9 16t9-22" fill="none" stroke={BG} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
         <div style={{ display: "flex", fontSize: 36, fontWeight: 800, color: "#fff" }}>
           TicketWave<span style={{ color: GREEN }}>KE</span>
         </div>

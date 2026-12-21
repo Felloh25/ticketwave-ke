@@ -1,5 +1,6 @@
 "use client";
 import { FiCheckCircle } from "react-icons/fi";
+import { LogoMark } from "@/components/LogoMark";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -108,9 +109,7 @@ export default function RegisterPage() {
           {/* HEADER */}
           <div className="text-center mb-8">
             <Link href="/" className="inline-flex items-center gap-2 mb-6">
-              <div className="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center">
-                <span className="text-white font-bold text-sm">TW</span>
-              </div>
+              <LogoMark size={40} />
               <span className="text-lg font-bold text-gray-900">
                 TicketWave<span className="text-red-600">KE</span>
               </span>

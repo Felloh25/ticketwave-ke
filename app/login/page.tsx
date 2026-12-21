@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { LogoMark } from "@/components/LogoMark";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -69,9 +70,7 @@ export default function LoginPage() {
           {/* HEADER */}
           <div className="text-center mb-8">
             <Link href="/" className="inline-flex items-center gap-2 mb-6">
-              <div className="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center">
-                <span className="text-white font-bold text-sm">TW</span>
-              </div>
+              <LogoMark size={40} />
               <span className="text-lg font-bold text-gray-900">
                 TicketWave<span className="text-red-600">KE</span>
               </span>

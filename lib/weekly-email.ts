@@ -112,7 +112,7 @@ export function buildWeeklyEmail(opts: {
   <div style="background:#0a0a0a;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
     <div style="max-width:560px;margin:0 auto;background:#111;border:1px solid rgba(255,255,255,0.1);border-radius:24px;padding:28px;">
       <div style="margin-bottom:20px;">
-        <div style="width:32px;height:32px;background:#4ade80;border-radius:8px;display:inline-block;text-align:center;line-height:32px;font-weight:bold;color:#000;">TW</div>
+        <img src="${site}/logo-mark.png" width="32" height="32" alt="" style="display:inline-block;width:32px;height:32px;border:0;vertical-align:middle;">
         <span style="color:#fff;font-size:18px;font-weight:bold;vertical-align:middle;margin-left:8px;">TicketWave<span style="color:#4ade80;">KE</span></span>
       </div>
       <h1 style="color:#fff;font-size:24px;line-height:1.25;margin:0 0 6px;">This weekend in ${esc(where)}</h1>

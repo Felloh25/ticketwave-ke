@@ -1,5 +1,6 @@
 "use client";
 import { FiTag } from "react-icons/fi";
+import { LogoMark } from "@/components/LogoMark";
 import { useState,useEffect } from "react";
 import Link from "next/link";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
@@ -103,9 +104,7 @@ export default function SiteShell({
 
             {/* LOGO */}
             <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-              <div className="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                <span className="text-white font-bold text-xs">TW</span>
-              </div>
+              <LogoMark size={32} />
               <span className="text-lg font-bold tracking-tight text-gray-900 md:text-xl">
                 TicketWave<span className="text-red-600">KE</span>
               </span>
@@ -225,9 +224,7 @@ export default function SiteShell({
               {/* BRAND */}
               <div className="md:col-span-2">
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <span className="text-white font-bold text-xs">TW</span>
-                  </div>
+                  <LogoMark size={32} />
                   <span className="text-xl font-bold text-gray-900">
                     TicketWave<span className="text-red-600">KE</span>
                   </span>

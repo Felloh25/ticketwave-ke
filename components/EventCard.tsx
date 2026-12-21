@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { LogoMark } from "@/components/LogoMark";
 import { FaWhatsapp, FaHeart, FaRegHeart } from "react-icons/fa";
 import { FiMapPin } from "react-icons/fi";
 import { parseEventDate, eventEnd } from "@/lib/event-dates";
@@ -137,7 +138,7 @@ export function EventCard({
                 site an imported event came from. */}
             {own ? (
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[10px] font-extrabold bg-red-600 text-white">TW</span>
+                <LogoMark size={28} />
                 <span className="text-[13px] font-semibold text-gray-700 truncate">TicketWave KE</span>
               </div>
             ) : <span />}

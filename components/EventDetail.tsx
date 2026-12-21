@@ -208,18 +208,21 @@ export function EventDetail({ initialEvent }: { initialEvent: Event | null }) {
     e.preventDefault();
     if (!reviewForm.name || !reviewForm.comment) return;
     setSubmittingReview(true);
-    const { data, error } = await supabase
-      .from("event_reviews")
-      .insert([{
-        event_id: params.id,
-        name: reviewForm.name,
-        rating: reviewForm.rating,
-        comment: reviewForm.comment,
-      }])
-      .select();
-    if (!error && data) {
-      setReviews([data[0], ...reviews]);
-      setReviewForm({ name: "", rating: 5, comment: "" });
+    try {
+      const res = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventId: Number(params.id), ...reviewForm }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.review) {
+        setReviews([data.review, ...reviews]);
+        setReviewForm({ name: "", rating: 5, comment: "" });
+      } else {
+        alert(data.error || "Couldn't post your review. Please try again.");
+      }
+    } catch {
+      alert("Couldn't post your review. Please try again.");
     }
     setSubmittingReview(false);
   }

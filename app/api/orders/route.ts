@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { sendTicketEmail } from "@/lib/ticket-email";
 import { cleanEventDate, isExternalSource } from "@/lib/event-display";
+import { clientIp, isBot, rateLimited } from "@/lib/guard";
 
 // Creates a booking for a FREE event. Everything that matters (which event,
 // whether it's free, whether it can be booked here) is checked on the server
@@ -18,6 +19,13 @@ export async function POST(request: NextRequest) {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  // Spam trap and limits: each booking sends an email from our domain, so a
+  // bot must not be able to book over and over or email strangers.
+  if (isBot(body)) return NextResponse.json({ success: true, emailSent: false, ticketCode: null });
+  if (rateLimited("order-ip:" + clientIp(request), 8)) {
+    return NextResponse.json({ error: "Too many bookings from here — please try again in an hour." }, { status: 429 });
   }
 
   const eventId = Number(body.eventId);
@@ -42,6 +50,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Please enter your phone number." }, { status: 400 });
   }
 
+  if (rateLimited("order-email:" + email, 5)) {
+    return NextResponse.json({ error: "Too many bookings for this email — please try again in an hour." }, { status: 429 });
+  }
+
   try {
     const supabase = getSupabaseAdmin();
 
@@ -63,6 +75,16 @@ export async function POST(request: NextRequest) {
     if (Number(event.price) !== 0) {
       return NextResponse.json(
         { error: "Online ticket sales for paid events are coming soon." },
+        { status: 400 }
+      );
+    }
+
+    // At most 10 tickets per email for one event, across all bookings.
+    const { data: earlier } = await supabase.from("orders").select("quantity").eq("event_id", event.id).eq("email", email);
+    const already = (earlier || []).reduce((n, o) => n + (Number(o.quantity) || 0), 0);
+    if (already + quantity > 10) {
+      return NextResponse.json(
+        { error: already >= 10 ? "You already have 10 tickets for this event. See My Tickets." : `You can book ${10 - already} more ticket${10 - already === 1 ? "" : "s"} for this event.` },
         { status: 400 }
       );
     }

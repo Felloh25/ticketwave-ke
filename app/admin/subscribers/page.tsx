@@ -55,6 +55,8 @@ export default async function SubscribersPage() {
 
         <WeeklyEmailTools />
 
+        {/* A plain link on purpose: it downloads a file, not a page. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/api/admin/subscribers" className="inline-flex items-center gap-1.5 bg-red-600 text-white text-sm font-bold px-5 py-2.5 rounded-full mb-8"><FiDownload aria-hidden="true" /> Download list (CSV)</a>
 
         <div className="flex flex-col divide-y divide-gray-200 border border-gray-200 rounded-2xl">

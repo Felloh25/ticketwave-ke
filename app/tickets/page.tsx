@@ -57,6 +57,7 @@ function TicketsPageContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({ name: "", email: "", phone: "" });
+  const [trap, setTrap] = useState(""); // hidden spam trap: people never fill it
   const [submitted, setSubmitted] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
   const [ticketCode, setTicketCode] = useState<string | null>(null);
@@ -111,6 +112,7 @@ function TicketsPageContent() {
           name: form.name,
           email: form.email,
           phone: form.phone,
+          company: trap,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -368,6 +370,7 @@ function TicketsPageContent() {
                 )}
 
                 <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                  <input type="text" name="company" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-2">
                       <label className="text-xs text-gray-600 uppercase tracking-wider">Full Name</label>

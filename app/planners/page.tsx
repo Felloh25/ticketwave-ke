@@ -119,6 +119,8 @@ export default function PlannersPage() {
     setImagePreview(URL.createObjectURL(file));
   }
 
+  const [trap, setTrap] = useState(""); // hidden spam trap
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
@@ -142,27 +144,17 @@ export default function PlannersPage() {
       }
     }
 
-    const { error } = await supabase
-      .from("planner_applications")
-      .insert([{
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
-        event_name: form.eventName,
-        event_type: form.eventType,
-        event_date: form.eventDate,
-        event_location: form.eventLocation,
-        event_price: parseInt(form.eventPrice) || 0,
-        expected_attendance: parseInt(form.expectedAttendance) || 0,
-        description: form.eventDescription,
-        event_image: imageUrl,
-        message: form.message,
-      }]);
-    if (error) {
-      console.error("Error saving application:", error);
+    try {
+      const res = await fetch("/api/planners/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, eventImage: imageUrl, website: trap }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) setSubmitted(true);
+      else alert(data.error || "Something went wrong. Please try again.");
+    } catch {
       alert("Something went wrong. Please try again.");
-    } else {
-      setSubmitted(true);
     }
     setLoading(false);
   }
@@ -284,6 +276,7 @@ export default function PlannersPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="bg-gray-50 border border-gray-200 rounded-2xl p-8 flex flex-col gap-5">
+              <input type="text" name="website" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
               <h3 className="text-gray-900 font-bold text-lg mb-2">Your Details</h3>
 

@@ -1,7 +1,6 @@
 "use client";
 import { FiCheckCircle, FiClock, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 import { useState } from "react";
-import { supabase } from "@/lib/supabase";
 import { FaTiktok, FaXTwitter, FaInstagram, FaWhatsapp } from "react-icons/fa6";
 
 export default function ContactPage() {
@@ -13,23 +12,22 @@ export default function ContactPage() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [trap, setTrap] = useState(""); // hidden spam trap
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase
-      .from("contact_messages")
-      .insert([{
-        name: form.name,
-        email: form.email,
-        subject: form.subject,
-        message: form.message,
-      }]);
-    if (error) {
-      console.error("Error saving message:", error);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, website: trap }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) setSubmitted(true);
+      else alert(data.error || "Something went wrong. Please try again.");
+    } catch {
       alert("Something went wrong. Please try again.");
-    } else {
-      setSubmitted(true);
     }
     setLoading(false);
   }
@@ -150,6 +148,7 @@ export default function ContactPage() {
               <form
                 onSubmit={handleSubmit}
                 className="bg-gray-50 border border-gray-200 rounded-2xl p-8 flex flex-col gap-5">
+                <input type="text" name="website" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
                 <h3 className="text-gray-900 font-bold text-lg mb-2">Send us a message</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { COLLECTIONS } from "@/lib/collections";
-import { collectionItems } from "@/lib/collections-data";
+import { collectionCovers } from "@/lib/collections-data";
 import { CollectionTiles } from "@/components/CollectionTiles";
 
 export const revalidate = 600;
@@ -15,16 +14,13 @@ export const metadata: Metadata = {
 };
 
 export default async function CollectionsPage() {
-  const counts = await Promise.all(COLLECTIONS.map(async (c) => {
-    const { events, places } = await collectionItems(c, 500);
-    return events.length + places.length;
-  }));
+  const covers = await collectionCovers();
   return (
     <main className="min-h-screen bg-white px-4 sm:px-6 py-10">
       <div className="max-w-6xl mx-auto">
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-1">Ideas for you</h1>
         <p className="text-gray-500 text-sm mb-8">Not sure what to do? Start with a list. They update every day.</p>
-        <CollectionTiles counts={counts} />
+        <CollectionTiles covers={covers} />
       </div>
     </main>
   );

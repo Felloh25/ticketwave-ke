@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { COLLECTIONS, findCollection } from "@/lib/collections";
-import { collectionItems } from "@/lib/collections-data";
+import { collectionItems, collectionCovers } from "@/lib/collections-data";
 import { EventCard } from "@/components/EventCard";
 import { ExperienceCard } from "@/components/ExperienceCard";
 
@@ -29,13 +29,23 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const c = findCollection(slug);
   if (!c) notFound();
-  const { events, places } = await collectionItems(c);
+  const [{ events, places }, covers] = await Promise.all([collectionItems(c), collectionCovers()]);
+  const cover = covers.find((x) => x.slug === c.slug);
   const others = COLLECTIONS.filter((x) => x.slug !== c.slug);
 
   return (
     <main className="min-h-screen bg-white">
-      <section className={"relative overflow-hidden bg-gradient-to-br text-[#fff] px-4 sm:px-6 py-14 " + c.gradient}>
-        <span className="absolute -right-4 -top-6 text-[180px] opacity-20 select-none" aria-hidden="true">{c.emoji}</span>
+      <section className={"relative overflow-hidden bg-gradient-to-br text-[#fff] px-4 sm:px-6 py-16 md:py-20 " + c.gradient}>
+        {cover?.image ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cover.image} alt="" title={cover.credit || undefined} className="absolute inset-0 w-full h-full object-cover" />
+            <span className={"absolute inset-0 bg-gradient-to-br opacity-50 mix-blend-multiply " + c.gradient} aria-hidden="true" />
+            <span className="absolute inset-0 bg-gradient-to-r from-[#000]/80 via-[#000]/50 to-[#000]/10" aria-hidden="true" />
+          </>
+        ) : (
+          <span className="absolute -right-4 -top-6 text-[180px] opacity-20 select-none" aria-hidden="true">{c.emoji}</span>
+        )}
         <div className="relative max-w-6xl mx-auto">
           <Link href="/collections" className="text-sm text-[#fff]/80 hover:text-[#fff]">← All ideas</Link>
           <h1 className="text-4xl md:text-5xl font-black tracking-tight mt-3 mb-2">{c.emoji} {c.title}</h1>

@@ -1,5 +1,5 @@
 "use client";
-import { FiTag } from "react-icons/fi";
+import { FiDownload, FiTag } from "react-icons/fi";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -182,7 +182,7 @@ function TicketsPageContent() {
                 href={"/api/ticket-qr?code=" + ticketCode}
                 download={"ticketwave-ticket-" + ticketCode.slice(0, 8) + ".png"}
                 className="text-xs font-bold border border-red-600/40 text-red-600 px-4 py-2 rounded-full hover:bg-red-50 transition">
-                ⬇ Save QR code to phone
+                <FiDownload className="inline -mt-0.5 mr-1" aria-hidden="true" />Save QR code to phone
               </a>
               <p className="text-gray-400 text-xs mt-3">
                 Tip: take a screenshot too. It&apos;s also under My Tickets if you log in with {form.email}.

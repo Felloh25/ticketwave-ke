@@ -88,7 +88,7 @@ export async function sendTicketEmail(data: TicketEmailData): Promise<boolean> {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: process.env.RESEND_FROM_EMAIL || "TicketWave KE <onboarding@resend.dev>",
+        from: process.env.RESEND_FROM_EMAIL || "TicketWave KE <tickets@ticketwave.co.ke>",
         to: [data.email],
         subject: `Your booking for ${data.eventTitle} is confirmed!`,
         html: buildEmailHtml(data),

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { FiDownload } from "react-icons/fi";
+import { WeeklyEmailTools } from "@/components/WeeklyEmailTools";
 import { notFound } from "next/navigation";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
@@ -51,7 +53,9 @@ export default async function SubscribersPage() {
           ))}
         </div>
 
-        <a href="/api/admin/subscribers" className="inline-block bg-red-600 text-white text-sm font-bold px-5 py-2.5 rounded-full mb-8">⬇️ Download list (CSV)</a>
+        <WeeklyEmailTools />
+
+        <a href="/api/admin/subscribers" className="inline-flex items-center gap-1.5 bg-red-600 text-white text-sm font-bold px-5 py-2.5 rounded-full mb-8"><FiDownload aria-hidden="true" /> Download list (CSV)</a>
 
         <div className="flex flex-col divide-y divide-gray-200 border border-gray-200 rounded-2xl">
           {all.length === 0 && <p className="text-sm text-gray-500 p-4">No subscribers yet.</p>}

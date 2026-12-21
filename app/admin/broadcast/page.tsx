@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FiDownload } from "react-icons/fi";
 import { notFound } from "next/navigation";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { getSupabasePublic } from "@/lib/supabase-public";
@@ -83,7 +84,7 @@ export default async function BroadcastPage({ searchParams }: { searchParams: Pr
               className="block border border-gray-200 rounded-2xl overflow-hidden bg-gray-50 hover:border-red-600/40 transition">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/api/admin/weekly-image?format=${f}${city ? `&city=${city.slug}` : ""}`} alt={label} className="w-full h-auto" loading="lazy" />
-              <p className="text-sm font-semibold text-gray-900 px-4 py-3">⬇️ {label}</p>
+              <p className="text-sm font-semibold text-gray-900 px-4 py-3 flex items-center gap-1.5"><FiDownload aria-hidden="true" /> {label}</p>
             </a>
           ))}
         </div>

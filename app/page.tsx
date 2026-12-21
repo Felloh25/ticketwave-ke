@@ -7,6 +7,7 @@ import { useEventSocial } from "@/lib/event-social";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { ExperienceCard } from "@/components/ExperienceCard";
 import { ExperienceShowcase } from "@/components/ExperienceShowcase";
+import { CollectionTiles } from "@/components/CollectionTiles";
 import { EXPERIENCE_COLUMNS, type Experience } from "@/lib/experiences";
 
 type Event = {
@@ -125,6 +126,20 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {/* IDEAS / COLLECTIONS */}
+      <section className="px-4 sm:px-6 py-16 w-full border-b border-gray-200">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-end justify-between mb-6">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-1">Ideas for you</h2>
+              <p className="text-gray-500 text-sm">Date nights, squad plans, outdoors and more</p>
+            </div>
+            <Link href="/collections" className="text-sm font-medium text-red-600 hover:text-red-700 transition whitespace-nowrap">See all →</Link>
+          </div>
+          <CollectionTiles />
+        </div>
+      </section>
 
       {/* UPCOMING EVENTS SECTION */}
       <section className="px-6 py-20 w-full border-b border-gray-200">

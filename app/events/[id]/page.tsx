@@ -10,6 +10,7 @@ import { CITIES, inCity } from "@/lib/cities";
 import { EXPERIENCE_COLUMNS, sameTown, type Experience } from "@/lib/experiences";
 import { ExperienceCard } from "@/components/ExperienceCard";
 import { Countdown } from "@/components/Countdown";
+import { PlanButton } from "@/components/PlanButton";
 import { whatsappShareUrl } from "@/lib/event-social";
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -366,6 +367,7 @@ export default function EventDetailPage() {
               KES {event.price.toLocaleString()} · Online sales coming soon
             </span>
           )}
+          <PlanButton eventId={event.id} className="px-8 py-4 text-sm" />
           <a
             href={whatsappShareUrl(event)}
             target="_blank"

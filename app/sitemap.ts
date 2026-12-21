@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/this-weekend`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/events`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/experiences`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/clubs`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/collections`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
     ...COLLECTIONS.map((c) => ({ url: `${base}/collections/${c.slug}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.7 })),
     { url: `${base}/movies`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
@@ -66,5 +67,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   } catch {}
 
-  return [...fixed, ...cities, ...events, ...experiences];
+  let clubs: MetadataRoute.Sitemap = [];
+  try {
+    const { data } = await getSupabasePublic().from("clubs").select("slug, updated_at").eq("status", "approved");
+    clubs = (data || []).map((c: { slug: string; updated_at: string | null }) => ({
+      url: `${base}/clubs/${c.slug}`,
+      lastModified: c.updated_at ? new Date(c.updated_at) : now,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    }));
+  } catch {
+    clubs = [];
+  }
+
+  return [...fixed, ...cities, ...events, ...experiences, ...clubs];
 }

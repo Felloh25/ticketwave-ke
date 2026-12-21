@@ -42,9 +42,21 @@ export async function collectionCovers(): Promise<CollectionCover[]> {
     const places = allPlaces
       .filter((x) => c.place(x))
       .sort((a, b) => Number(b.featured) - Number(a.featured));
+    // Best first: chosen places, other places with photos, then event
+    // posters whose title fits the list (a "DJ night" for Nightlife), then
+    // any other poster from a non-university source, then anything.
+    const chosen = (c.coverPlaces || [])
+      .map((n) => allPlaces.find((x) => x.name === n))
+      .filter((x): x is Experience => !!x && realPoster(x.image_url));
+    const posters = events.filter((e) => realPoster(e.image_url));
+    const fits = posters.filter((e) => c.coverWords?.test(e.title));
+    const notCampus = posters.filter((e) => !/universit|college|student/i.test(`${e.title} ${e.location}`));
     const options: { image: string; credit: string | null }[] = [
+      ...chosen.map((x) => ({ image: x.image_url!, credit: x.image_credit || null })),
       ...places.filter((x) => realPoster(x.image_url)).map((x) => ({ image: x.image_url!, credit: x.image_credit || null })),
-      ...events.filter((e) => realPoster(e.image_url)).map((e) => ({ image: e.image_url!, credit: null })),
+      ...fits.map((e) => ({ image: e.image_url!, credit: null })),
+      ...(c.slug === "campus-and-careers" ? [] : notCampus).map((e) => ({ image: e.image_url!, credit: null })),
+      ...posters.map((e) => ({ image: e.image_url!, credit: null })),
     ];
     const pick = options.find((o) => !used.has(o.image)) || options[0] || null;
     if (pick) used.add(pick.image);

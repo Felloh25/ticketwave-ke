@@ -25,6 +25,10 @@ export type Collection = {
   gradient: string;
   event: (e: CollectionEvent) => boolean;
   place: (x: Experience) => boolean;
+  /** Places whose photo should be the cover, best first. */
+  coverPlaces?: string[];
+  /** Event titles that make a good cover poster for this list. */
+  coverWords?: RegExp;
 };
 
 const hour = (e: CollectionEvent) => parseEventDate(e.date)?.getHours() ?? -1;
@@ -41,6 +45,7 @@ export const COLLECTIONS: Collection[] = [
     gradient: "from-rose-500 to-fuchsia-700",
     event: (e) => ["Music", "Comedy", "Food", "Art", "Movies"].includes(e.tag || "") && (evening(e) || e.tag === "Food"),
     place: (x) => goodFor(x, "Dates"),
+    coverPlaces: ["Giraffe Centre", "Kiambethu Tea Farm", "Crescent Island"],
   },
   {
     slug: "squad",
@@ -50,6 +55,8 @@ export const COLLECTIONS: Collection[] = [
     gradient: "from-orange-500 to-rose-600",
     event: (e) => ["Music", "Sports", "Travel", "Comedy"].includes(e.tag || ""),
     place: (x) => goodFor(x, "Groups") || goodFor(x, "Friends"),
+    coverPlaces: ["Ngong Hills", "Two Rivers Theme Park"],
+    coverWords: /party|fest|festival|match|concert|trip/i,
   },
   {
     slug: "nightlife",
@@ -59,6 +66,7 @@ export const COLLECTIONS: Collection[] = [
     gradient: "from-violet-600 to-indigo-800",
     event: (e) => e.tag === "Music" && evening(e),
     place: () => false,
+    coverWords: /party|dj\b|club|night|concert|live|fest|amapiano|reggae|rave|gig|countdown|new year/i,
   },
   {
     slug: "outdoors",
@@ -68,6 +76,8 @@ export const COLLECTIONS: Collection[] = [
     gradient: "from-emerald-500 to-teal-700",
     event: (e) => e.tag === "Travel" || /hike|hiking|camp|trail|safari|run\b|marathon|cycling|tour/.test(text(e)),
     place: (x) => ["Adventure", "Nature", "Water & Beach"].includes(x.category),
+    coverPlaces: ["Karura Forest", "Hell's Gate National Park", "Lake Nakuru National Park"],
+    coverWords: /hike|camp|safari|trip|trail/i,
   },
   {
     slug: "family",
@@ -77,6 +87,8 @@ export const COLLECTIONS: Collection[] = [
     gradient: "from-sky-500 to-blue-700",
     event: (e) => e.tag === "Family" || /\bkids?\b|family|children/.test(text(e)),
     place: (x) => goodFor(x, "Kids"),
+    coverPlaces: ["Sheldrick Elephant Orphanage", "Two Rivers Theme Park", "Lake Nakuru National Park", "Haller Park"],
+    coverWords: /kids|family|children|fun day|christmas/i,
   },
   {
     slug: "campus-and-careers",
@@ -86,6 +98,7 @@ export const COLLECTIONS: Collection[] = [
     gradient: "from-amber-500 to-orange-700",
     event: (e) => ["Education", "Tech", "Networking"].includes(e.tag || "") || /university|campus|college|students?\b/.test(text(e)),
     place: () => false,
+    coverWords: /tech|summit|meetup|conference|career|hackathon|workshop|expo/i,
   },
 ];
 

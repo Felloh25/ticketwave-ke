@@ -219,7 +219,7 @@ export default function RegisterPage() {
             onClick={async () => {
               await supabase.auth.signInWithOAuth({
                 provider: "google",
-                options: { redirectTo: window.location.origin + "/events" },
+                options: { redirectTo: window.location.origin + "/" },
               });
             }}
             className="w-full flex items-center justify-center gap-3 border border-gray-200 text-gray-900 py-3 rounded-full text-sm font-medium hover:bg-gray-50 transition">

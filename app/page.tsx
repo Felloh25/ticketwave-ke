@@ -35,9 +35,11 @@ export default function Home() {
   const { stats, liked, toggleLike } = useEventSocial(events.map((e) => e.id));
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setVisitor(data.user ? "in" : hasAccountHint() ? "known" : "new");
+    // Fires straight away with the current session, then on every change.
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setVisitor(session?.user ? "in" : hasAccountHint() ? "known" : "new");
     });
+    return () => listener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {

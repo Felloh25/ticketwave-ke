@@ -1,3 +1,4 @@
+import { FiCalendar, FiCamera } from "react-icons/fi";
 import type { Metadata } from "next";
 import { EventCard } from "@/components/EventCard";
 import Link from "next/link";
@@ -117,7 +118,7 @@ export default async function ThisWeekendPage({ searchParams }: { searchParams: 
 
         {events.length === 0 && (
           <div className="text-center py-14 border border-dashed border-gray-300 rounded-3xl mb-12">
-            <p className="text-4xl mb-3">🗓️</p>
+            <FiCalendar className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <p className="text-gray-900 font-semibold mb-1">No events listed for this weekend{city ? ` in ${city.name}` : ""} yet</p>
             <p className="text-gray-500 text-sm mb-6">New events are added every day. Hosting something? List it for free.</p>
             <div className="flex flex-wrap gap-3 justify-center">
@@ -125,7 +126,7 @@ export default async function ThisWeekendPage({ searchParams }: { searchParams: 
                 All upcoming events
               </Link>
               <Link href="/submit" className="bg-red-600 text-white px-6 py-3 rounded-full text-sm font-bold hover:bg-red-700 transition">
-                📸 Share a poster
+                <FiCamera className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />Share a poster
               </Link>
             </div>
           </div>
@@ -153,7 +154,7 @@ export default async function ThisWeekendPage({ searchParams }: { searchParams: 
         {matches.length > 0 && (
           <section className="mb-12">
             <div className="flex items-end justify-between mb-5">
-              <h2 className="text-xl font-bold text-gray-900">⚽ Big matches this weekend</h2>
+              <h2 className="text-xl font-bold text-gray-900">Big matches this weekend</h2>
               <Link href="/sports" className="text-sm text-red-600 hover:underline">All fixtures →</Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -182,7 +183,7 @@ export default async function ThisWeekendPage({ searchParams }: { searchParams: 
         {movies.length > 0 && (
           <section className="mb-12">
             <div className="flex items-end justify-between mb-5">
-              <h2 className="text-xl font-bold text-gray-900">🎬 At the cinema</h2>
+              <h2 className="text-xl font-bold text-gray-900">At the cinema</h2>
               <Link href="/movies" className="text-sm text-red-600 hover:underline">All movies →</Link>
             </div>
             <div className="grid grid-cols-3 md:grid-cols-6 gap-3">

@@ -1,31 +1,32 @@
 "use client";
+import { FiCamera, FiCheckCircle, FiMessageCircle, FiSpeaker, FiTag, FiTrendingUp } from "react-icons/fi";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 const benefits = [
   {
-    emoji: "🚀",
+    icon: FiTrendingUp,
     title: "Reach Thousands",
     desc: "Get your event in front of thousands of young Kenyans actively looking for experiences.",
     color: "border-red-600/20 hover:border-red-600/60",
     accent: "text-red-600",
   },
   {
-    emoji: "🎟️",
+    icon: FiTag,
     title: "Free Reservations",
     desc: "Attendees can reserve spots at free events in a few taps. Online ticket sales for paid events are coming soon.",
     color: "border-green-600/20 hover:border-green-600/60",
     accent: "text-green-700",
   },
   {
-    emoji: "📣",
+    icon: FiSpeaker,
     title: "Free Promotion",
     desc: "We promote your event on our platform and social media channels at no extra cost.",
     color: "border-red-600/20 hover:border-red-600/60",
     accent: "text-red-600",
   },
   {
-    emoji: "💬",
+    icon: FiMessageCircle,
     title: "Dedicated Support",
     desc: "Our team is available to help you set up and manage your event from start to finish.",
     color: "border-green-600/20 hover:border-green-600/60",
@@ -206,7 +207,7 @@ export default function PlannersPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {benefits.map((b) => (
               <div key={b.title} className={"bg-gray-50 border rounded-2xl p-6 transition " + b.color}>
-                <span className="text-3xl mb-4 block">{b.emoji}</span>
+                <b.icon className={"w-8 h-8 mb-4 " + b.accent} aria-hidden="true" />
                 <h3 className={"font-bold text-lg mb-2 " + b.accent}>{b.title}</h3>
                 <p className="text-gray-600 text-sm leading-relaxed">{b.desc}</p>
               </div>
@@ -275,7 +276,7 @@ export default function PlannersPage() {
 
           {submitted ? (
             <div className="bg-red-600/10 border border-red-600/30 rounded-2xl p-10 text-center">
-              <span className="text-5xl mb-4 block">🎉</span>
+              <FiCheckCircle className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
               <h3 className="text-red-600 font-bold text-xl mb-2">Application Received!</h3>
               <p className="text-gray-600 text-sm">
                 Thanks for applying! Our team will review your application and get back to you within 24 hours.
@@ -442,7 +443,7 @@ export default function PlannersPage() {
                     />
                   ) : (
                     <>
-                      <span className="text-3xl">📷</span>
+                      <FiCamera className="w-8 h-8" aria-hidden="true" />
                       <p className="text-gray-900 text-sm font-medium">Drag & drop your event poster here</p>
                       <p className="text-gray-500 text-xs">or click to choose a file (JPG, PNG — max 5MB)</p>
                     </>

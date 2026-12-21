@@ -1,4 +1,7 @@
 "use client";
+import type { IconType } from "react-icons";
+import { GiAirplane, GiFamilyHouse, GiKnifeFork, GiSoccerBall, GiTheaterCurtains, GiThreeFriends } from "react-icons/gi";
+import { FiBookOpen, FiCamera, FiFeather, FiFilm, FiGrid, FiMonitor, FiMusic, FiSearch } from "react-icons/fi";
 import { EventCard } from "@/components/EventCard";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
@@ -20,27 +23,27 @@ type Event = {
   status: string;
 };
 
-const categories: { name: string; label: string; emoji: string }[] = [
-  { name: "All", label: "All", emoji: "✨" },
-  { name: "Music", label: "Concerts & Parties", emoji: "🎵" },
-  { name: "Comedy", label: "Comedy & Theatre", emoji: "🎭" },
-  { name: "Food", label: "Food & Drink", emoji: "🍔" },
-  { name: "Art", label: "Arts & Culture", emoji: "🎨" },
-  { name: "Sports", label: "Sports & Fitness", emoji: "⚽" },
-  { name: "Tech", label: "Tech", emoji: "💻" },
-  { name: "Networking", label: "Networking", emoji: "🤝" },
-  { name: "Family", label: "Family & Kids", emoji: "👨‍👩‍👧" },
-  { name: "Education", label: "Education", emoji: "📚" },
-  { name: "Travel", label: "Travel & Outdoors", emoji: "✈️" },
-  { name: "Movies", label: "Movie Nights", emoji: "🎬" },
+const categories: { name: string; label: string; icon: IconType }[] = [
+  { name: "All", label: "All", icon: FiGrid },
+  { name: "Music", label: "Concerts & Parties", icon: FiMusic },
+  { name: "Comedy", label: "Comedy & Theatre", icon: GiTheaterCurtains },
+  { name: "Food", label: "Food & Drink", icon: GiKnifeFork },
+  { name: "Art", label: "Arts & Culture", icon: FiFeather },
+  { name: "Sports", label: "Sports & Fitness", icon: GiSoccerBall },
+  { name: "Tech", label: "Tech", icon: FiMonitor },
+  { name: "Networking", label: "Networking", icon: GiThreeFriends },
+  { name: "Family", label: "Family & Kids", icon: GiFamilyHouse },
+  { name: "Education", label: "Education", icon: FiBookOpen },
+  { name: "Travel", label: "Travel & Outdoors", icon: GiAirplane },
+  { name: "Movies", label: "Movie Nights", icon: FiFilm },
 ];
 const areas = ["All of Kenya", "Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret", "Machakos", "Naivasha", "Thika", "Diani", "Kilifi", "Nyeri", "Kiambu"];
 const timeFilters = [
-  { id: "Any Time", label: "All dates", emoji: "" },
-  { id: "Today", label: "Today", emoji: "☀️" },
-  { id: "Tonight", label: "Tonight", emoji: "🌙" },
-  { id: "This Weekend", label: "This weekend", emoji: "📅" },
-  { id: "Next 7 Days", label: "Next 7 days", emoji: "🗓️" },
+  { id: "Any Time", label: "All dates" },
+  { id: "Today", label: "Today" },
+  { id: "Tonight", label: "Tonight" },
+  { id: "This Weekend", label: "This weekend" },
+  { id: "Next 7 Days", label: "Next 7 days" },
 ];
 
 function dayDiff(d: Date): number {
@@ -149,11 +152,11 @@ function EventsPageContent() {
               <h1 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">Things to do in Kenya</h1>
               <p className="text-gray-500 text-sm">Concerts, parties, comedy, food, sports and more — updated every day</p>
             </div>
-            <Link href="/submit" className="text-sm text-red-600 hover:underline whitespace-nowrap">📸 Share an event poster →</Link>
+            <Link href="/submit" className="text-sm text-red-600 hover:underline whitespace-nowrap"><FiCamera className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />Share an event poster →</Link>
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">🔍</span>
+              <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" aria-hidden="true" />
               <input
                 type="text"
                 placeholder="Search events, artists or venues…"
@@ -168,7 +171,7 @@ function EventsPageContent() {
               aria-label="Town"
               className="bg-white border border-gray-200 rounded-full py-3 px-5 text-gray-900 text-sm focus:outline-none focus:border-red-600/50 sm:w-52">
               {areas.map((a) => (
-                <option key={a} value={a}>📍 {a}</option>
+                <option key={a} value={a}>{a}</option>
               ))}
             </select>
           </div>
@@ -187,7 +190,7 @@ function EventsPageContent() {
                   className={"flex flex-col items-center gap-1.5 group " + (!active && n === 0 && !loading ? "opacity-40" : "")}>
                   <span className={"relative w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition " +
                     (active ? "bg-red-600 ring-2 ring-red-600 ring-offset-2 ring-offset-gray-50" : "bg-white border border-gray-200 group-hover:border-red-600/40")}>
-                    {c.emoji}
+                    <c.icon className="w-6 h-6" aria-hidden="true" />
                     {!loading && n > 0 && (
                       <span className="absolute -top-1.5 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-gray-900 text-white text-[10px] font-bold flex items-center justify-center">
                         {n}
@@ -211,7 +214,7 @@ function EventsPageContent() {
                 (activeTime === tf.id
                   ? "bg-gray-900 text-white"
                   : "bg-gray-50 border border-gray-200 text-gray-700 hover:border-red-600/40")}>
-              {tf.emoji && <span className="mr-1">{tf.emoji}</span>}{tf.label}
+              {tf.label}
             </button>
           ))}
         </div>
@@ -232,7 +235,7 @@ function EventsPageContent() {
 
         {!loading && filtered.length === 0 && (
           <div className="text-center py-24">
-            <span className="text-5xl mb-4 block">🔍</span>
+            <FiSearch className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <h3 className="text-gray-900 font-semibold mb-2">No events found</h3>
             <p className="text-gray-500 text-sm">Try a different search, category, area or time</p>
           </div>

@@ -44,11 +44,11 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
             <span className="absolute inset-0 bg-gradient-to-r from-[#000]/80 via-[#000]/50 to-[#000]/10" aria-hidden="true" />
           </>
         ) : (
-          <span className="absolute -right-4 -top-6 text-[180px] opacity-20 select-none" aria-hidden="true">{c.emoji}</span>
+          <c.icon className="absolute -right-4 -top-4 w-56 h-56 opacity-20" aria-hidden="true" />
         )}
         <div className="relative max-w-6xl mx-auto">
-          <Link href="/collections" className="text-sm text-[#fff]/80 hover:text-[#fff]">← All ideas</Link>
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight mt-3 mb-2">{c.emoji} {c.title}</h1>
+          <Link href="/collections" className="text-sm text-[#fff]/80 hover:text-[#fff]">All ideas</Link>
+          <h1 className="text-4xl md:text-5xl font-black tracking-tight mt-3 mb-2">{c.title}</h1>
           <p className="text-[#fff]/85 max-w-xl">{c.blurb}</p>
         </div>
       </section>
@@ -72,7 +72,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
         )}
         {events.length === 0 && places.length === 0 && (
           <div className="text-center py-16 border border-dashed border-gray-300 rounded-3xl mb-12">
-            <p className="text-4xl mb-3">{c.emoji}</p>
+            <c.icon className="w-10 h-10 mx-auto mb-3 text-gray-400" aria-hidden="true" />
             <p className="text-gray-900 font-semibold">Nothing here right now — check back soon.</p>
           </div>
         )}
@@ -81,7 +81,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
         <div className="flex flex-wrap gap-2">
           {others.map((o) => (
             <Link key={o.slug} href={"/collections/" + o.slug} className="text-sm border border-gray-200 rounded-full px-4 py-2 text-gray-700 hover:border-red-600/40">
-              {o.emoji} {o.title}
+              <o.icon className="inline -mt-0.5 mr-1.5 w-4 h-4" aria-hidden="true" />{o.title}
             </Link>
           ))}
         </div>

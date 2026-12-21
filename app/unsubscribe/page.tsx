@@ -1,3 +1,4 @@
+import { FiCheckCircle, FiHelpCircle } from "react-icons/fi";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
@@ -19,7 +20,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
   return (
     <main className="min-h-[60vh] flex items-center justify-center px-6">
       <div className="max-w-md text-center">
-        <p className="text-5xl mb-4">{ok ? "👋" : "🤔"}</p>
+        {ok ? <FiCheckCircle className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" /> : <FiHelpCircle className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />}
         <h1 className="text-2xl font-bold text-gray-900 mb-2">{ok ? "You're unsubscribed" : "Link not recognised"}</h1>
         <p className="text-gray-500 text-sm mb-6">
           {ok

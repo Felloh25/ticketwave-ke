@@ -69,7 +69,7 @@ export default async function BroadcastPage({ searchParams }: { searchParams: Pr
         />
         <WeekendShare message={message} url={pageUrl} />
 
-        <h2 className="text-xl font-bold text-gray-900 mt-12 mb-1">📸 Instagram &amp; TikTok images</h2>
+        <h2 className="text-xl font-bold text-gray-900 mt-12 mb-1">Instagram &amp; TikTok images</h2>
         <p className="text-gray-500 text-sm mb-5">
           Ready-made pictures of this weekend&apos;s top events with their posters. Tap one to open it full size, then save and post.
           Post the feed image on Instagram/Facebook and the story image on Instagram Stories, TikTok or your WhatsApp Status.

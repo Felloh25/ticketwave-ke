@@ -1,4 +1,5 @@
 "use client";
+import { FiAlertTriangle, FiCheckCircle } from "react-icons/fi";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -82,7 +83,7 @@ export default function ResetPasswordPage() {
       <main className="min-h-screen bg-white flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-md bg-white border border-gray-200 rounded-3xl p-8 shadow-2xl text-center">
           <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-600/10 border border-red-600/20 flex items-center justify-center text-3xl">
-            ✅
+            <FiCheckCircle className="w-7 h-7 text-red-600" aria-hidden="true" />
           </div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Password Updated!</h2>
           <p className="text-gray-600 text-sm leading-relaxed">
@@ -98,7 +99,7 @@ export default function ResetPasswordPage() {
       <main className="min-h-screen bg-white flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-md bg-white border border-gray-200 rounded-3xl p-8 shadow-2xl text-center">
           <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-3xl">
-            ⚠️
+            <FiAlertTriangle className="w-7 h-7 text-rose-400" aria-hidden="true" />
           </div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Link Expired</h2>
           <p className="text-gray-600 text-sm leading-relaxed mb-6">

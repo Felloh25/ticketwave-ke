@@ -1,3 +1,5 @@
+import type { IconType } from "react-icons";
+import { GiCampingTent, GiFamilyHouse, GiGraduateCap, GiHearts, GiMusicalNotes, GiPartyPopper } from "react-icons/gi";
 // Ready-made collections ("Date night ideas", "Out with the squad"...), built
 // automatically from upcoming events and Things to do.
 import type { Experience } from "@/lib/experiences";
@@ -20,7 +22,7 @@ export type CollectionEvent = {
 export type Collection = {
   slug: string;
   title: string;
-  emoji: string;
+  icon: IconType;
   blurb: string;
   gradient: string;
   event: (e: CollectionEvent) => boolean;
@@ -40,7 +42,7 @@ export const COLLECTIONS: Collection[] = [
   {
     slug: "date-night",
     title: "Date night ideas",
-    emoji: "💘",
+    icon: GiHearts,
     blurb: "Live music, comedy, food spots, movie nights and places made for two.",
     gradient: "from-rose-500 to-fuchsia-700",
     event: (e) => ["Music", "Comedy", "Food", "Art", "Movies"].includes(e.tag || "") && (evening(e) || e.tag === "Food"),
@@ -50,7 +52,7 @@ export const COLLECTIONS: Collection[] = [
   {
     slug: "squad",
     title: "Out with the squad",
-    emoji: "🎉",
+    icon: GiPartyPopper,
     blurb: "Parties, matches, road trips and activities that are better with the whole group.",
     gradient: "from-orange-500 to-rose-600",
     event: (e) => ["Music", "Sports", "Travel", "Comedy"].includes(e.tag || ""),
@@ -61,7 +63,7 @@ export const COLLECTIONS: Collection[] = [
   {
     slug: "nightlife",
     title: "Nightlife & parties",
-    emoji: "🌃",
+    icon: GiMusicalNotes,
     blurb: "Club nights, concerts and parties after dark across Kenya.",
     gradient: "from-violet-600 to-indigo-800",
     event: (e) => e.tag === "Music" && evening(e),
@@ -71,7 +73,7 @@ export const COLLECTIONS: Collection[] = [
   {
     slug: "outdoors",
     title: "Outdoors & adventure",
-    emoji: "🏕️",
+    icon: GiCampingTent,
     blurb: "Hikes, waterfalls, road trips, rafting and fresh air.",
     gradient: "from-emerald-500 to-teal-700",
     event: (e) => e.tag === "Travel" || /hike|hiking|camp|trail|safari|run\b|marathon|cycling|tour/.test(text(e)),
@@ -82,7 +84,7 @@ export const COLLECTIONS: Collection[] = [
   {
     slug: "family",
     title: "Family & kids",
-    emoji: "👨‍👩‍👧",
+    icon: GiFamilyHouse,
     blurb: "Kid-friendly events, parks, animals and fun days out for the whole family.",
     gradient: "from-sky-500 to-blue-700",
     event: (e) => e.tag === "Family" || /\bkids?\b|family|children/.test(text(e)),
@@ -93,7 +95,7 @@ export const COLLECTIONS: Collection[] = [
   {
     slug: "campus-and-careers",
     title: "Campus & careers",
-    emoji: "🎓",
+    icon: GiGraduateCap,
     blurb: "University events, tech meetups, workshops and networking for students and young professionals.",
     gradient: "from-amber-500 to-orange-700",
     event: (e) => ["Education", "Tech", "Networking"].includes(e.tag || "") || /university|campus|college|students?\b/.test(text(e)),

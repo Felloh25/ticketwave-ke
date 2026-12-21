@@ -109,7 +109,7 @@ export function PlanBoard({ code, initial, shareText }: { code: string; initial:
                 disabled={busy !== null}
                 className={"rounded-2xl py-3 text-sm font-bold border transition disabled:opacity-60 " +
                   (active ? "bg-red-600 text-white border-red-600" : "bg-white border-gray-200 text-gray-900 hover:border-red-600/40")}>
-                <span className="block text-xl mb-0.5">{a.emoji}</span>
+                <a.icon className="block mx-auto w-5 h-5 mb-1" aria-hidden="true" />
                 {busy === a.id ? "…" : a.label}
               </button>
             );
@@ -125,7 +125,7 @@ export function PlanBoard({ code, initial, shareText }: { code: string; initial:
           return (
             <div key={a.id} className="bg-gray-50 border border-gray-200 rounded-2xl p-4">
               <p className="text-sm font-bold text-gray-900 mb-2">
-                {a.emoji} {a.label} <span className="text-gray-500 font-medium">· {people.length}</span>
+                <a.icon className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />{a.label} <span className="text-gray-500 font-medium">· {people.length}</span>
               </p>
               {people.length === 0 ? (
                 <p className="text-xs text-gray-400">No one yet</p>
@@ -150,7 +150,7 @@ export function PlanBoard({ code, initial, shareText }: { code: string; initial:
           <FaWhatsapp className="text-lg" /> Invite friends on WhatsApp
         </a>
         <button onClick={copy} className="flex-1 border border-gray-200 text-gray-900 font-semibold py-3.5 rounded-full hover:bg-gray-50 transition">
-          {copied ? "✓ Link copied" : "🔗 Copy link"}
+          {copied ? "✓ Link copied" : "Copy link"}
         </button>
       </div>
     </div>

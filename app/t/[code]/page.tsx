@@ -1,4 +1,5 @@
 "use client";
+import { FiCalendar, FiMapPin } from "react-icons/fi";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -102,7 +103,7 @@ export default function TicketPage() {
   const banner = !ticket.valid
     ? { cls: "bg-rose-600 text-[#fff]", icon: "✗", title: ticket.reason === "unpaid" ? "Not paid — not valid" : "Not valid" }
     : used
-    ? { cls: "bg-yellow-400 text-black", icon: "⚠", title: "Already used" }
+    ? { cls: "bg-yellow-400 text-black", icon: "!", title: "Already used" }
     : { cls: "bg-green-600 text-[#fff]", icon: "✓", title: "Valid ticket" };
 
   return (
@@ -117,8 +118,8 @@ export default function TicketPage() {
         <div className="border border-gray-200 rounded-3xl p-6 mb-5">
           <p className="text-xs uppercase tracking-wider text-gray-500 mb-1">Event</p>
           <h2 className="text-lg font-bold text-gray-900 mb-3 leading-snug">{ticket.event_title}</h2>
-          {ticket.event_date && <p className="text-sm text-gray-600 mb-1">📅 {ticket.event_date}</p>}
-          {ticket.event_location && <p className="text-sm text-gray-600 mb-3">📍 {ticket.event_location}</p>}
+          {ticket.event_date && <p className="text-sm text-gray-600 mb-1"><FiCalendar className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />{ticket.event_date}</p>}
+          {ticket.event_location && <p className="text-sm text-gray-600 mb-3"><FiMapPin className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />{ticket.event_location}</p>}
           <div className="flex justify-between pt-3 border-t border-gray-200 text-sm">
             <span className="text-gray-500">Name</span>
             <span className="text-gray-900 font-medium">{ticket.holder}</span>

@@ -1,4 +1,5 @@
 "use client";
+import { FiTag } from "react-icons/fi";
 import { useState,useEffect } from "react";
 import Link from "next/link";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
@@ -334,7 +335,7 @@ export default function SiteShell({
               </button>
               <div className="flex items-center gap-3 mb-5">
                 <div className="w-12 h-12 bg-red-600/10 border border-red-600/20 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0">
-                  🎟️
+                  <FiTag className="w-6 h-6 text-red-600" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-widest text-red-600 mb-0.5">Welcome</p>

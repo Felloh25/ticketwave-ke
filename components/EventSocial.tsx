@@ -1,4 +1,5 @@
 "use client";
+import { FiUsers } from "react-icons/fi";
 import { FaHeart, FaRegHeart, FaWhatsapp } from "react-icons/fa";
 import { whatsappShareUrl } from "@/lib/event-social";
 
@@ -34,7 +35,7 @@ export function GoingCount({ count }: { count: number }) {
   if (!count) return null;
   return (
     <span className="text-xs font-medium text-green-700 bg-green-50 border border-green-200 px-2.5 py-1 rounded-full">
-      👥 {count} going
+      <FiUsers className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />{count} going
     </span>
   );
 }

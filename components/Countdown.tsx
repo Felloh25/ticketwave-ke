@@ -1,4 +1,5 @@
 "use client";
+import { FiClock } from "react-icons/fi";
 import { useEffect, useState } from "react";
 import { eventEnd, parseEventDate } from "@/lib/event-dates";
 
@@ -53,7 +54,7 @@ export function Countdown({ date, endDate }: { date: string; endDate?: string | 
 
   return (
     <div className="inline-flex items-center gap-2 text-sm font-semibold text-gray-900 bg-gray-50 border border-gray-200 rounded-full px-4 py-2 mb-6 tabular-nums">
-      ⏳ {text}
+      <FiClock className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />{text}
     </div>
   );
 }

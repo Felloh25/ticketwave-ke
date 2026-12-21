@@ -1,4 +1,5 @@
 "use client";
+import { FiHeart } from "react-icons/fi";
 import { EventCard } from "@/components/EventCard";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -50,7 +51,7 @@ export default function SavedEventsPage() {
       <div className="max-w-6xl mx-auto">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Saved events</h1>
         <p className="text-gray-500 text-sm mb-10">
-          Events you tapped ❤️ on. They&apos;re saved on this device and browser.
+          Events you tapped the heart on. They&apos;re saved on this device and browser.
         </p>
 
         {loading && (
@@ -59,7 +60,7 @@ export default function SavedEventsPage() {
 
         {!loading && shown.length === 0 && (
           <div className="text-center py-24 border border-dashed border-gray-300 rounded-3xl">
-            <span className="text-5xl block mb-4">🤍</span>
+            <FiHeart className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <p className="text-gray-900 font-semibold mb-1">No saved events yet</p>
             <p className="text-gray-500 text-sm mb-6">Tap the heart on any event to save it here.</p>
             <Link href="/events" className="bg-red-600 text-white px-6 py-3 rounded-full text-sm font-bold hover:bg-red-700 transition">

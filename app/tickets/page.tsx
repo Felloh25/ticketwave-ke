@@ -1,4 +1,5 @@
 "use client";
+import { FiTag } from "react-icons/fi";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -161,7 +162,7 @@ function TicketsPageContent() {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center px-6 py-12">
         <div className="bg-white border border-gray-200 shadow-sm rounded-2xl p-8 md:p-12 text-center max-w-md w-full">
-          <span className="text-6xl mb-6 block">🎟️</span>
+          <FiTag className="w-14 h-14 mx-auto mb-6 text-gray-400" aria-hidden="true" />
           <h2 className="text-2xl font-bold text-red-600 mb-2">Spot Reserved!</h2>
           <p className="text-gray-600 text-sm mb-6 leading-relaxed">
             You&apos;re booked for <span className="text-gray-900 font-medium">{selectedEvent.title}</span>.{" "}

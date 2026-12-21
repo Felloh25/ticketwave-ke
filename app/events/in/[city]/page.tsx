@@ -1,3 +1,4 @@
+import { FiMapPin } from "react-icons/fi";
 import type { Metadata } from "next";
 import { EventCard } from "@/components/EventCard";
 import Link from "next/link";
@@ -76,7 +77,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
       <div className="max-w-6xl mx-auto px-6 py-10">
         {events.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-gray-300 rounded-3xl mb-10">
-            <p className="text-4xl mb-3">📍</p>
+            <FiMapPin className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <p className="text-gray-900 font-semibold mb-1">No upcoming events in {city.name} yet</p>
             <p className="text-gray-500 text-sm mb-6">New events are added daily. Hosting something here? List it for free.</p>
             <div className="flex flex-wrap gap-3 justify-center">

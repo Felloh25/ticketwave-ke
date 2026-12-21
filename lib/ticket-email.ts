@@ -46,7 +46,7 @@ function buildEmailHtml(data: TicketEmailData): string {
       </div>
 
       <div style="text-align:center;margin-bottom:24px;">
-        <div style="font-size:48px;">🎟️</div>
+        <div style="font-size:13px;letter-spacing:3px;font-weight:800;color:#4ade80;">YOUR TICKET</div>
         <h1 style="color:#fff;font-size:22px;margin:8px 0;">Booking Confirmed!</h1>
         <p style="color:#9ca3af;font-size:14px;">Hi ${e(data.name)}, your spot is reserved.</p>
       </div>

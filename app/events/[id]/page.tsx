@@ -1,4 +1,5 @@
 "use client";
+import { FiBell, FiCalendar, FiHeart, FiMapPin, FiSearch, FiStar, FiThumbsDown, FiUserCheck, FiUsers } from "react-icons/fi";
 import { EventCard } from "@/components/EventCard";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
@@ -230,7 +231,7 @@ export default function EventDetailPage() {
   if (!event) {
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center text-center px-6">
-        <span className="text-5xl mb-4 block">🔍</span>
+        <FiSearch className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
         <h1 className="text-gray-900 font-bold text-xl mb-2">Event not found</h1>
         <p className="text-gray-500 text-sm mb-6">This event may have been removed or does not exist.</p>
         <Link href="/events" className="bg-red-600 text-white px-6 py-3 rounded-full text-sm font-bold hover:bg-red-700 transition">
@@ -271,19 +272,19 @@ export default function EventDetailPage() {
 
         <div className="flex flex-wrap gap-4 mb-6">
           <div className="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">
-            <span>📅</span><span>{eventDateRange(event.date, event.end_date)}</span>
+            <FiCalendar className="shrink-0 mt-0.5" aria-hidden="true" /><span>{eventDateRange(event.date, event.end_date)}</span>
           </div>
           <div className="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">
-            <span>📍</span><span>{event.location}</span>
+            <FiMapPin className="shrink-0 mt-0.5" aria-hidden="true" /><span>{event.location}</span>
           </div>
           {counts.going + reservedCount > 0 && (
             <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 border border-green-200 rounded-full px-4 py-2 font-medium">
-              <span>👥</span><span>{counts.going + reservedCount} {counts.going + reservedCount === 1 ? "person" : "people"} going</span>
+              <FiUsers className="shrink-0 mt-0.5" aria-hidden="true" /><span>{counts.going + reservedCount} {counts.going + reservedCount === 1 ? "person" : "people"} going</span>
             </div>
           )}
           {avgRating && (
             <div className="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">
-              <span>⭐</span><span>{avgRating} ({reviews.length} reviews)</span>
+              <FiStar className="shrink-0 mt-0.5" aria-hidden="true" /><span>{avgRating} ({reviews.length} reviews)</span>
             </div>
           )}
         </div>
@@ -296,25 +297,25 @@ export default function EventDetailPage() {
             onClick={() => toggleReaction("like")}
             className={"flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border transition " +
               (myReactions.has("like") ? "bg-red-600 text-white border-red-600" : "border-gray-200 text-gray-600 hover:border-red-600/40 hover:text-red-600")}>
-            ❤️ Save <span className="opacity-70">{counts.like}</span>
+            <FiHeart className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />Save <span className="opacity-70">{counts.like}</span>
           </button>
           <button
             onClick={() => toggleReaction("dislike")}
             className={"flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border transition " +
               (myReactions.has("dislike") ? "bg-rose-600 text-[#fff] border-rose-600" : "border-gray-200 text-gray-600 hover:border-rose-400/40 hover:text-rose-400")}>
-            👎 Dislike <span className="opacity-70">{counts.dislike}</span>
+            <FiThumbsDown className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />Dislike <span className="opacity-70">{counts.dislike}</span>
           </button>
           <button
             onClick={() => toggleReaction("going")}
             className={"flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border transition " +
               (myReactions.has("going") ? "bg-green-600 text-white border-green-600" : "border-gray-200 text-gray-600 hover:border-green-600/40 hover:text-green-700")}>
-            🙋 Going <span className="opacity-70">{counts.going}</span>
+            <FiUserCheck className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />Going <span className="opacity-70">{counts.going}</span>
           </button>
           <button
             onClick={() => toggleReaction("remind")}
             className={"flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border transition " +
               (myReactions.has("remind") ? "bg-blue-600 text-[#fff] border-blue-600" : "border-gray-200 text-gray-600 hover:border-blue-400/40 hover:text-blue-400")}>
-            🔔 Remind Me <span className="opacity-70">{counts.remind}</span>
+            <FiBell className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />Remind Me <span className="opacity-70">{counts.remind}</span>
           </button>
         </div>
 
@@ -337,7 +338,7 @@ export default function EventDetailPage() {
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-xs text-red-600 border border-red-600/30 px-4 py-2 rounded-full hover:bg-red-600/10 transition">
-            📍 View on Google Maps
+            <FiMapPin className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />View on Google Maps
           </a>
         </div>
 
@@ -437,11 +438,11 @@ export default function EventDetailPage() {
                 value={reviewForm.rating}
                 onChange={(e) => setReviewForm({ ...reviewForm, rating: parseInt(e.target.value) })}
                 className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:border-red-600/50 transition">
-                <option value={5}>⭐⭐⭐⭐⭐ Excellent</option>
-                <option value={4}>⭐⭐⭐⭐ Good</option>
-                <option value={3}>⭐⭐⭐ Average</option>
-                <option value={2}>⭐⭐ Poor</option>
-                <option value={1}>⭐ Bad</option>
+                <option value={5}>5 stars — Excellent</option>
+                <option value={4}>4 stars — Good</option>
+                <option value={3}>3 stars — Average</option>
+                <option value={2}>2 stars — Poor</option>
+                <option value={1}>1 star — Bad</option>
               </select>
             </div>
             <textarea
@@ -469,7 +470,7 @@ export default function EventDetailPage() {
                 <div key={review.id} className="bg-gray-50 border border-gray-200 rounded-2xl p-4">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-gray-900 font-medium text-sm">{review.name}</span>
-                    <span className="text-yellow-400 text-xs">{"⭐".repeat(review.rating)}</span>
+                    <span className="text-yellow-400 text-xs">{"★".repeat(review.rating)}</span>
                   </div>
                   <p className="text-gray-600 text-sm leading-relaxed">{review.comment}</p>
                 </div>

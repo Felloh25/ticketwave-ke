@@ -1,4 +1,5 @@
 "use client";
+import { FiCamera, FiCheckCircle, FiEdit3, FiImage } from "react-icons/fi";
 import { useRef, useState } from "react";
 import Link from "next/link";
 
@@ -176,7 +177,7 @@ export default function SubmitPage() {
             }}
             className="block border-2 border-dashed border-gray-300 hover:border-red-600 rounded-3xl p-12 text-center cursor-pointer transition">
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
-            <p className="text-5xl mb-4">📸</p>
+            <FiCamera className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <p className="text-gray-900 font-semibold mb-1">Upload the event poster</p>
             <p className="text-gray-500 text-sm">Tap to take a photo or choose a screenshot · JPG, PNG or WEBP · up to 6 MB</p>
           </label>
@@ -194,7 +195,7 @@ export default function SubmitPage() {
                 setStep("review");
               }}
               className="border border-gray-300 hover:border-red-600 text-gray-900 text-sm font-semibold px-6 py-3 rounded-full transition">
-              ✍️ Type the details myself
+              <FiEdit3 className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />Type the details myself
             </button>
           </div>
         )}
@@ -214,7 +215,7 @@ export default function SubmitPage() {
                 <img src={preview} alt="Your poster" className="w-full rounded-2xl border border-gray-200" />
               ) : (
                 <div className="w-full md:aspect-[3/4] rounded-2xl border-2 border-dashed border-gray-300 flex md:flex-col items-center justify-center gap-2 text-center p-4">
-                  <p className="text-2xl md:text-3xl">🖼️</p>
+                  <FiImage className="w-7 h-7 md:w-8 md:h-8 mx-auto" aria-hidden="true" />
                   <p className="text-xs text-gray-500">No poster — we&apos;ll use a TicketWave image</p>
                 </div>
               )}
@@ -306,7 +307,7 @@ export default function SubmitPage() {
 
         {step === "done" && result && (
           <div className="text-center py-14">
-            <p className="text-5xl mb-4">🙌</p>
+            <FiCheckCircle className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <p className="text-gray-900 text-lg font-semibold mb-2">{result.message}</p>
             <div className="flex flex-wrap gap-3 justify-center mt-6">
               {result.event_id && (

@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CLUB_CATEGORIES, clubStyle, type Club } from "@/lib/clubs";
+import { CLUB_CATEGORIES, type Club } from "@/lib/clubs";
+import { ClubArt } from "@/components/ClubCard";
 
 type Row = Club & { status: string; submitted_by?: string | null; created_at?: string };
 type Form = {
@@ -98,7 +99,7 @@ export default function AdminClubsPage() {
             <div className="sm:col-span-2"><label className={label}>Name</label><input className={input} required value={form.name} onChange={(e) => set("name", e.target.value)} /></div>
             <div><label className={label}>Type</label>
               <select className={input} value={form.category} onChange={(e) => set("category", e.target.value)}>
-                {CLUB_CATEGORIES.map((c) => <option key={c.name} value={c.name}>{c.emoji} {c.name}</option>)}
+                {CLUB_CATEGORIES.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
               </select></div>
             <div><label className={label}>Town</label><input className={input} required value={form.town} onChange={(e) => set("town", e.target.value)} /></div>
             <div className="sm:col-span-2"><label className={label}>One line (shown on the card)</label><input className={input} value={form.blurb} onChange={(e) => set("blurb", e.target.value)} /></div>
@@ -133,9 +134,9 @@ export default function AdminClubsPage() {
           {shown.map((c) => (
             <div key={c.id} className="bg-gray-50 border border-gray-200 rounded-xl p-3">
               <div className="flex items-center gap-3">
-                <span className={"w-11 h-11 shrink-0 rounded-lg bg-gradient-to-br flex items-center justify-center text-xl " + clubStyle(c.category).gradient}>{clubStyle(c.category).emoji}</span>
+                <span className="w-14 h-11 shrink-0 rounded-lg overflow-hidden"><ClubArt club={c} /></span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-gray-900 truncate">{c.featured && "⭐ "}{c.name}</p>
+                  <p className="text-sm font-semibold text-gray-900 truncate">{c.featured && "Popular · "}{c.name}</p>
                   <p className="text-xs text-gray-500 truncate">{c.category} · {c.town}{c.meets ? " · " + c.meets : ""}{c.cost ? " · " + c.cost : ""}</p>
                 </div>
                 {c.status === "approved" && <Link href={"/clubs/" + c.slug} target="_blank" className="text-xs text-gray-500 hover:text-gray-900 px-2">View</Link>}

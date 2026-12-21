@@ -1,4 +1,5 @@
 "use client";
+import { FiCompass } from "react-icons/fi";
 import { useState } from "react";
 import { ExperienceCard } from "@/components/ExperienceCard";
 import { EXPERIENCE_CATEGORIES, GOOD_FOR, type Experience } from "@/lib/experiences";
@@ -38,10 +39,10 @@ export function ExperiencesBrowser({ items }: { items: Experience[] }) {
   return (
     <div>
       <div className="flex gap-2 overflow-x-auto pb-2 mb-4 -mx-6 px-6 md:mx-0 md:px-0 md:flex-wrap">
-        <button className={chip(category === "All")} onClick={() => setCategory("All")}>✨ All</button>
+        <button className={chip(category === "All")} onClick={() => setCategory("All")}>All</button>
         {categories.map((c) => (
           <button key={c.name} className={chip(category === c.name)} onClick={() => setCategory(c.name)}>
-            {c.emoji} {c.name}
+            <c.icon className="inline -mt-0.5 mr-1.5 w-4 h-4" aria-hidden="true" />{c.name}
           </button>
         ))}
       </div>
@@ -74,7 +75,7 @@ export function ExperiencesBrowser({ items }: { items: Experience[] }) {
 
       {shown.length === 0 ? (
         <div className="text-center py-16 border border-dashed border-gray-300 rounded-3xl">
-          <p className="text-4xl mb-3">🧭</p>
+          <FiCompass className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
           <p className="text-gray-900 font-semibold mb-1">Nothing matches yet</p>
           <p className="text-gray-500 text-sm">Try another town or activity.</p>
         </div>

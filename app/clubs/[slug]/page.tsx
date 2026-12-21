@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { FaWhatsapp, FaInstagram } from "react-icons/fa";
+import { FiArrowLeft, FiCalendar, FiCreditCard, FiExternalLink, FiMapPin, FiSearch, FiStar } from "react-icons/fi";
 import { getSupabasePublic } from "@/lib/supabase-public";
-import { CLUB_COLUMNS, clubLinks, clubStyle, type Club } from "@/lib/clubs";
+import { CLUB_COLUMNS, clubLinks, clubStyle, priceShort, type Club } from "@/lib/clubs";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { siteUrl } from "@/lib/ticket-code";
 import { ClubCard } from "@/components/ClubCard";
@@ -59,24 +60,35 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
     .slice(0, 3);
 
   const style = clubStyle(club.category);
+  const Icon = style.icon;
+  const price = priceShort(club.cost);
   const links = clubLinks(club);
   const pageUrl = `${siteUrl()}/clubs/${club.slug}`;
   const share = `https://wa.me/?text=${encodeURIComponent(`Let's join ${club.name}! ${club.blurb || ""}\n${pageUrl}`)}`;
   const facts = [
-    { icon: "🗓️", label: "When", value: club.meets },
-    { icon: "💸", label: "Cost", value: club.cost },
-    { icon: "📍", label: "Where", value: club.area && club.area !== club.town ? `${club.area}, ${club.town}` : club.town },
+    { icon: FiCreditCard, label: "Price to join", value: club.cost || "Ask the club" },
+    { icon: FiCalendar, label: "When", value: club.meets },
+    { icon: FiMapPin, label: "Where", value: club.area && club.area !== club.town ? `${club.area}, ${club.town}` : club.town },
   ].filter((f) => f.value);
 
   return (
     <main className="min-h-screen bg-white">
       <section className={"relative overflow-hidden bg-gradient-to-br text-[#fff] " + style.gradient}>
-        <span className="absolute -right-6 -bottom-16 text-[260px] opacity-20 select-none leading-none" aria-hidden="true">{style.emoji}</span>
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-12 md:py-16">
-          <Link href="/clubs" className="text-sm text-[#fff]/80 hover:text-[#fff]">← All clubs</Link>
+        {club.image_url ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={club.image_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            <span className="absolute inset-0 bg-gradient-to-r from-[#000]/85 via-[#000]/55 to-[#000]/15" aria-hidden="true" />
+          </>
+        ) : (
+          <Icon className="absolute -right-6 -bottom-10 w-72 h-72 opacity-15" aria-hidden="true" />
+        )}
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-14 md:py-20">
+          <Link href="/clubs" className="inline-flex items-center gap-1.5 text-sm text-[#fff]/80 hover:text-[#fff]"><FiArrowLeft /> All clubs</Link>
           <div className="flex flex-wrap items-center gap-2 mt-4 mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider bg-[#000]/25 rounded-full px-3 py-1">{style.emoji} {club.category}</span>
-            {club.featured && <span className="text-xs font-bold bg-[#000]/25 rounded-full px-3 py-1">⭐ Popular</span>}
+            <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-[#000]/35 rounded-full px-3 py-1"><Icon className="w-3.5 h-3.5" /> {club.category}</span>
+            {club.featured && <span className="flex items-center gap-1 text-xs font-bold bg-[#000]/35 rounded-full px-3 py-1"><FiStar className="w-3.5 h-3.5" /> Popular</span>}
+            <span className={"text-xs font-extrabold rounded-full px-3 py-1 " + (price.free ? "bg-[#4ade80] text-[#052e16]" : "bg-[#fff] text-[#111]")}>{price.label}</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-tight max-w-3xl">{club.name}</h1>
           {club.blurb && <p className="text-[#fff]/90 text-lg mt-3 max-w-2xl">{club.blurb}</p>}
@@ -87,7 +99,7 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10">
           {facts.map((f) => (
             <div key={f.label} className="bg-gray-50 border border-gray-200 rounded-2xl p-4">
-              <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">{f.icon} {f.label}</p>
+              <p className="flex items-center gap-1.5 text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1"><f.icon className="w-3.5 h-3.5" /> {f.label}</p>
               <p className="text-gray-900 font-semibold">{f.value}</p>
             </div>
           ))}
@@ -116,7 +128,7 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
             <div className="flex flex-col gap-2.5">
               {links.website && (
                 <a href={links.website} target="_blank" rel="noopener noreferrer" className="text-center bg-red-600 text-white py-3 rounded-full text-sm font-bold hover:bg-red-700 transition">
-                  Visit their page ↗
+                  <span className="inline-flex items-center gap-1.5">Visit their page <FiExternalLink /></span>
                 </a>
               )}
               {links.instagram && (
@@ -126,14 +138,22 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
               )}
               {!links.website && !links.instagram && (
                 <a href={links.search} target="_blank" rel="noopener noreferrer" className="text-center bg-red-600 text-white py-3 rounded-full text-sm font-bold hover:bg-red-700 transition">
-                  Find them online ↗
+                  <span className="inline-flex items-center gap-1.5"><FiSearch /> Find them online</span>
                 </a>
               )}
               <a href={share} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-green-600 text-white py-3 rounded-full text-sm font-semibold hover:bg-green-700 transition">
                 <FaWhatsapp /> Invite a friend to join with you
               </a>
             </div>
-            <p className="text-[11px] text-gray-400 mt-4 leading-relaxed">Times and fees can change — check with the club before you go.</p>
+            <p className="text-[11px] text-gray-400 mt-4 leading-relaxed">Times and prices can change — check with the club before you go.</p>
+            {club.image_credit && (
+              <p className="text-[10px] text-gray-400 mt-2">
+                {club.image_source && /^https:\/\//.test(club.image_source) ? (
+                  <a href={club.image_source} target="_blank" rel="noopener noreferrer" className="hover:text-gray-600">{club.image_credit}</a>
+                ) : club.image_credit}
+                {" "}(photo of the area or activity)
+              </p>
+            )}
           </aside>
         </div>
 

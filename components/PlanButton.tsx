@@ -1,4 +1,5 @@
 "use client";
+import { FiUsers } from "react-icons/fi";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { planToken } from "@/components/PlanBoard";
@@ -53,13 +54,13 @@ export function PlanButton({ eventId, className = "" }: { eventId: number; class
     <>
       <button type="button" onClick={start}
         className={"flex items-center justify-center gap-2 border border-red-600/50 text-red-600 font-bold rounded-full hover:bg-red-600/10 transition " + className}>
-        👥 Plan with friends
+        <FiUsers className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />Plan with friends
       </button>
       {open && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-4" onClick={() => !busy && setOpen(false)}>
           <form onSubmit={create} onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md bg-gray-50 border border-gray-200 rounded-3xl p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-1">👥 Plan it with friends</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-1">Plan it with friends</h2>
             <p className="text-sm text-gray-500 mb-5">
               Get a link for your WhatsApp group. Friends tap <b>I&apos;m in</b>, <b>Maybe</b> or <b>Can&apos;t</b> — no sign-up — and everyone sees who&apos;s coming.
             </p>

@@ -1,3 +1,4 @@
+import { FiUsers } from "react-icons/fi";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSupabasePublic } from "@/lib/supabase-public";
@@ -55,7 +56,7 @@ export default async function ClubsPage() {
         <ClubsBrowser items={items} />
 
         <div className="mt-14 text-center border border-gray-200 bg-gray-50 rounded-3xl p-8">
-          <p className="text-3xl mb-2">👥</p>
+          <FiUsers className="w-9 h-9 mx-auto mb-2 text-gray-400" aria-hidden="true" />
           <p className="text-gray-900 font-semibold mb-1">Run a club or part of one?</p>
           <p className="text-gray-500 text-sm mb-4">Add it for free so new members can find you.</p>
           <Link href="/clubs/suggest" className="inline-block bg-red-600 text-white px-6 py-3 rounded-full text-sm font-bold hover:bg-red-700 transition">

@@ -1,4 +1,5 @@
 "use client";
+import { FiCheckCircle, FiClock, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { FaTiktok, FaXTwitter, FaInstagram, FaWhatsapp } from "react-icons/fa6";
@@ -71,7 +72,7 @@ export default function ContactPage() {
             <div className="flex flex-col gap-4">
               <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5 flex items-center gap-4">
                 <div className="w-11 h-11 rounded-xl bg-red-600/10 border border-red-600/20 flex items-center justify-center text-xl flex-shrink-0">
-                  📧
+                  <FiMail className="w-5 h-5 text-red-600" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider mb-0.5">Email</p>
@@ -81,7 +82,7 @@ export default function ContactPage() {
 
               <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5 flex items-center gap-4">
                 <div className="w-11 h-11 rounded-xl bg-red-600/10 border border-red-600/20 flex items-center justify-center text-xl flex-shrink-0">
-                  📞
+                  <FiPhone className="w-5 h-5 text-red-600" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider mb-0.5">Phone</p>
@@ -91,7 +92,7 @@ export default function ContactPage() {
 
               <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5 flex items-center gap-4">
                 <div className="w-11 h-11 rounded-xl bg-red-600/10 border border-red-600/20 flex items-center justify-center text-xl flex-shrink-0">
-                  📍
+                  <FiMapPin className="w-5 h-5 text-red-600" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider mb-0.5">Location</p>
@@ -101,7 +102,7 @@ export default function ContactPage() {
 
               <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5 flex items-center gap-4">
                 <div className="w-11 h-11 rounded-xl bg-red-600/10 border border-red-600/20 flex items-center justify-center text-xl flex-shrink-0">
-                  🕐
+                  <FiClock className="w-5 h-5 text-red-600" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider mb-0.5">Working Hours</p>
@@ -134,7 +135,7 @@ export default function ContactPage() {
           <div>
             {submitted ? (
               <div className="bg-red-600/10 border border-red-600/30 rounded-2xl p-10 text-center h-full flex flex-col items-center justify-center">
-                <span className="text-5xl mb-4 block">✅</span>
+                <FiCheckCircle className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
                 <h3 className="text-red-600 font-bold text-xl mb-2">Message Sent!</h3>
                 <p className="text-gray-600 text-sm leading-relaxed">
                   Thanks for reaching out! Our team will get back to you within 24 hours.

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { FiSearch } from "react-icons/fi";
 import { ClubCard } from "@/components/ClubCard";
 import { CLUB_CATEGORIES, type Club } from "@/lib/clubs";
 
@@ -34,10 +35,10 @@ export function ClubsBrowser({ items }: { items: Club[] }) {
   return (
     <div>
       <div className="flex gap-2 overflow-x-auto pb-2 mb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 md:flex-wrap">
-        <button className={chip(category === "All")} onClick={() => setCategory("All")}>✨ All</button>
+        <button className={chip(category === "All")} onClick={() => setCategory("All")}>All</button>
         {categories.map((c) => (
           <button key={c.name} className={chip(category === c.name)} onClick={() => setCategory(c.name)}>
-            {c.emoji} {c.name}
+            <c.icon className="inline -mt-0.5 mr-1.5 w-4 h-4" aria-hidden="true" />{c.name}
           </button>
         ))}
       </div>
@@ -59,7 +60,7 @@ export function ClubsBrowser({ items }: { items: Club[] }) {
         </div>
       ) : (
         <div className="text-center py-16 border border-dashed border-gray-300 rounded-3xl">
-          <p className="text-4xl mb-3">🔎</p>
+          <FiSearch className="w-9 h-9 mx-auto mb-3 text-gray-400" aria-hidden="true" />
           <p className="text-gray-900 font-semibold">No clubs match that yet.</p>
           <p className="text-gray-500 text-sm mt-1">Know one? Add it below so others can find it.</p>
         </div>

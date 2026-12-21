@@ -1,4 +1,5 @@
 "use client";
+import { FiCalendar, FiClock, FiMapPin } from "react-icons/fi";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
@@ -88,7 +89,7 @@ export default function GalleryPage() {
 
         {!loading && pastEvents.length === 0 && (
           <div className="text-center py-24">
-            <span className="text-5xl mb-4 block">🕰️</span>
+            <FiClock className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <h3 className="text-gray-900 font-semibold mb-2">No past events yet</h3>
             <p className="text-gray-500 text-sm">Once events finish, they will appear here for a week.</p>
           </div>
@@ -119,11 +120,11 @@ export default function GalleryPage() {
                     {event.title}
                   </h3>
                   <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-gray-400">📅</span>
+                    <FiCalendar className="text-gray-400" aria-hidden="true" />
                     <p className="text-xs text-gray-500">{cleanEventDate(event.date)}</p>
                   </div>
                   <div className="flex items-center gap-1.5 mb-4">
-                    <span className="text-gray-400">📍</span>
+                    <FiMapPin className="text-gray-400" aria-hidden="true" />
                     <p className="text-xs text-gray-500">{event.location}</p>
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t border-gray-200">

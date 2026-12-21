@@ -1,4 +1,5 @@
 "use client";
+import { FiTag } from "react-icons/fi";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -90,7 +91,7 @@ export default function MyTicketsPage() {
 
         {orders.length === 0 ? (
           <div className="bg-gray-50 border border-gray-200 rounded-2xl p-12 text-center">
-            <span className="text-5xl mb-4 block">🎟️</span>
+            <FiTag className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <h2 className="text-gray-900 font-semibold text-lg mb-2">No tickets yet</h2>
             <p className="text-gray-500 text-sm mb-6">
               Once you book a ticket using this account&apos;s email, it&apos;ll show up here.

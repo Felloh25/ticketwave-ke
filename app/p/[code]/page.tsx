@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { FiMapPin, FiCalendar } from "react-icons/fi";
+import { FiCalendar, FiMapPin } from "react-icons/fi";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { isPlanCode } from "@/lib/plans";
 import type { PlanAnswer } from "@/lib/plan-answers";
@@ -71,12 +71,12 @@ export default async function PlanPage({ params }: { params: Promise<{ code: str
   const over = event.status !== "approved" || !isEventUpcoming(event);
   const heading = plan.title || (plan.host_name ? `${plan.host_name}'s plan` : "Who's coming?");
   const when = eventDateRange(event.date, event.end_date);
-  const shareText = `${plan.host_name ? plan.host_name + " is" : "We're"} going to ${event.title} (${when.split(" · ")[0]}). Are you in? 👇`;
+  const shareText = `${plan.host_name ? plan.host_name + " is" : "We're"} going to ${event.title} (${when.split(" · ")[0]}). Are you in?`;
 
   return (
     <main className="min-h-screen bg-white px-4 sm:px-6 py-8">
       <div className="max-w-2xl mx-auto">
-        <p className="text-xs font-semibold uppercase tracking-widest text-red-600 mb-1">👥 Plan with friends</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-red-600 mb-1">Plan with friends</p>
         <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-5">{heading}</h1>
 
         {/* The event */}
@@ -96,7 +96,7 @@ export default async function PlanPage({ params }: { params: Promise<{ code: str
 
         {over ? (
           <div className="text-center border border-dashed border-gray-300 rounded-3xl py-10 px-6">
-            <p className="text-3xl mb-2">📅</p>
+            <FiCalendar className="w-9 h-9 mx-auto mb-2 text-gray-400" aria-hidden="true" />
             <p className="text-gray-900 font-semibold mb-1">This event has passed</p>
             <p className="text-gray-500 text-sm mb-5">Find something new to plan with your friends.</p>
             <Link href="/this-weekend" className="inline-block bg-red-600 text-white font-bold px-6 py-3 rounded-full">See this weekend</Link>

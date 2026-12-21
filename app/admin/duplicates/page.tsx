@@ -1,4 +1,5 @@
 "use client";
+import { FiCheckCircle } from "react-icons/fi";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { cleanEventDate, eventImage, onEventImageError } from "@/lib/event-display";
@@ -89,7 +90,7 @@ export default function DuplicatesPage() {
 
         {groups && groups.length === 0 && (
           <div className="text-center py-20 border border-dashed border-gray-300 rounded-3xl">
-            <p className="text-4xl mb-3">✨</p>
+            <FiCheckCircle className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <p className="text-gray-900 font-semibold">No duplicates found</p>
           </div>
         )}

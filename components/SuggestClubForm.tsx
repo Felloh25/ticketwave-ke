@@ -1,4 +1,5 @@
 "use client";
+import { FiCheckCircle } from "react-icons/fi";
 import { useState } from "react";
 import Link from "next/link";
 import { CLUB_CATEGORIES } from "@/lib/clubs";
@@ -33,7 +34,7 @@ export function SuggestClubForm() {
   if (state === "done") {
     return (
       <div className="text-center bg-gray-50 border border-gray-200 rounded-3xl p-10">
-        <p className="text-5xl mb-3">🎉</p>
+        <FiCheckCircle className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
         <h2 className="text-2xl font-bold text-gray-900 mb-2">Thanks — we got it!</h2>
         <p className="text-gray-600 text-sm mb-6">We&apos;ll check the details and add <b>{f.name}</b> to the list soon.</p>
         <div className="flex flex-wrap gap-3 justify-center">
@@ -57,7 +58,7 @@ export function SuggestClubForm() {
           <label className={label} htmlFor="c-cat">Type of club *</label>
           <select id="c-cat" required value={f.category} onChange={set("category")} className={field}>
             <option value="">Choose…</option>
-            {CLUB_CATEGORIES.map((c) => <option key={c.name} value={c.name}>{c.emoji} {c.name}</option>)}
+            {CLUB_CATEGORIES.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
           </select>
         </div>
         <div>

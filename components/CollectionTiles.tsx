@@ -39,9 +39,9 @@ export function CollectionTiles({ covers: given }: { covers?: CollectionCover[] 
                 <span className="absolute inset-0 bg-gradient-to-t from-[#000]/85 via-[#000]/35 to-transparent" aria-hidden="true" />
               </>
             ) : (
-              <span className="absolute -top-2 -right-1 text-7xl opacity-30 select-none" aria-hidden="true">{c.emoji}</span>
+              <c.icon className="absolute -top-2 -right-2 w-24 h-24 opacity-25" aria-hidden="true" />
             )}
-            <span className="relative text-2xl mb-1 drop-shadow" aria-hidden="true">{c.emoji}</span>
+            <c.icon className="relative w-7 h-7 mb-1.5 drop-shadow" aria-hidden="true" />
             <span className="relative text-lg font-extrabold leading-tight drop-shadow">{c.title}</span>
             {cover && <span className="relative text-xs text-[#fff]/85 mt-1">{cover.count} ideas</span>}
           </Link>

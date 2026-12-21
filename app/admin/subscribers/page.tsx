@@ -28,7 +28,7 @@ export default async function SubscribersPage() {
     <main className="min-h-screen bg-white px-6 py-10">
       <div className="max-w-3xl mx-auto">
         <Link href="/admin" className="text-sm text-gray-500 hover:text-gray-900">← Back to admin</Link>
-        <h1 className="text-3xl font-bold text-gray-900 mt-4 mb-1">📬 Email subscribers</h1>
+        <h1 className="text-3xl font-bold text-gray-900 mt-4 mb-1">Email subscribers</h1>
         <p className="text-gray-500 text-sm mb-6">People who asked for the weekly &ldquo;What&apos;s on this weekend&rdquo; email.</p>
         {error && <p className="text-sm text-rose-400 mb-4">Couldn&apos;t load the list — has the newsletter SQL been run in Supabase?</p>}
 

@@ -1,4 +1,5 @@
 "use client";
+import { FiMail } from "react-icons/fi";
 import { useState } from "react";
 import { CITIES } from "@/lib/cities";
 
@@ -25,7 +26,7 @@ export function NewsletterSignup({ compact = false }: { compact?: boolean }) {
         setMsg(json.error || "Something went wrong.");
       } else {
         setState("done");
-        setMsg(json.already ? "You're already on the list — see you Thursday! 🎉" : "You're in! The weekend list lands in your inbox every Thursday. 🎉");
+        setMsg(json.already ? "You're already on the list — see you Thursday!" : "You're in! The weekend list lands in your inbox every Thursday.");
       }
     } catch {
       setState("error");
@@ -41,7 +42,7 @@ export function NewsletterSignup({ compact = false }: { compact?: boolean }) {
     <form onSubmit={submit} className="w-full">
       {!compact && (
         <>
-          <p className="text-gray-900 font-bold mb-1">📬 What&apos;s on this weekend — in your inbox</p>
+          <p className="text-gray-900 font-bold mb-1"><FiMail className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />What&apos;s on this weekend — in your inbox</p>
           <p className="text-gray-500 text-sm mb-3">Every Thursday: the best events, matches and movies. Free, unsubscribe anytime.</p>
         </>
       )}

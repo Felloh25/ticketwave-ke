@@ -1,4 +1,5 @@
 "use client";
+import { FiCamera } from "react-icons/fi";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import jsQR from "jsqr";
@@ -117,7 +118,7 @@ export default function CheckInPage() {
           {scanning && <div className="absolute inset-10 border-4 border-white/80 rounded-2xl pointer-events-none" />}
           {!scanning && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-center px-6">
-              <span className="text-5xl">📷</span>
+              <FiCamera className="w-12 h-12" aria-hidden="true" />
               <button onClick={startCamera} className="bg-red-600 text-white px-6 py-3 rounded-full font-bold text-sm hover:bg-red-700 transition">
                 Start scanning
               </button>
@@ -136,7 +137,7 @@ export default function CheckInPage() {
             {checking && <p className="font-semibold">Checking…</p>}
             {!checking && result && (result.status === "ok" || result.status === "already_used") && (
               <>
-                <p className="text-xl font-bold mb-1">{result.status === "ok" ? "✓ Valid — let them in" : "⚠ Already used"}</p>
+                <p className="text-xl font-bold mb-1">{result.status === "ok" ? "✓ Valid — let them in" : "Already used"}</p>
                 <p className="text-sm">{result.ticket.name} · {result.ticket.quantity} ticket(s)</p>
                 <p className="text-sm opacity-90">{result.ticket.event_title}</p>
                 {result.status === "already_used" && (

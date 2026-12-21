@@ -1,4 +1,5 @@
 "use client";
+import { FiFilm } from "react-icons/fi";
 import { EventCard } from "@/components/EventCard";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -156,7 +157,7 @@ export default function MoviesPage() {
 
         {!loading && tab !== "nights" && shownMovies.length === 0 && (
           <div className="text-center py-20 border border-dashed border-gray-300 rounded-3xl">
-            <p className="text-4xl mb-3">🎬</p>
+            <FiFilm className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <p className="text-gray-900 font-semibold mb-1">Movies are on their way</p>
             <p className="text-gray-500 text-sm">The movie list updates every morning. Check back soon.</p>
           </div>
@@ -170,7 +171,7 @@ export default function MoviesPage() {
 
         {!loading && tab === "nights" && nights.length === 0 && (
           <div className="text-center py-20 border border-dashed border-gray-300 rounded-3xl">
-            <p className="text-4xl mb-3">🍿</p>
+            <FiFilm className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <p className="text-gray-900 font-semibold mb-1">No movie nights listed yet</p>
             <p className="text-gray-500 text-sm mb-6">Hosting an outdoor screening or movie night? List it for free.</p>
             <Link href="/planners" className="bg-red-600 text-white px-6 py-3 rounded-full text-sm font-bold hover:bg-red-700 transition">

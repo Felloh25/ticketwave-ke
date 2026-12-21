@@ -1,4 +1,5 @@
 "use client";
+import { FiActivity } from "react-icons/fi";
 import { EventCard } from "@/components/EventCard";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -257,7 +258,7 @@ export default function SportsPage() {
 
         {!loading && tab !== "kenya" && groups.length === 0 && (
           <div className="text-center py-20 border border-dashed border-gray-300 rounded-3xl">
-            <p className="text-4xl mb-3">⚽</p>
+            <FiActivity className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <p className="text-gray-900 font-semibold mb-1">
               {matches.length === 0 ? "Fixtures are on their way" : tab === "upcoming" ? "No upcoming matches here" : "No recent results here"}
             </p>
@@ -292,7 +293,7 @@ export default function SportsPage() {
 
         {!loading && tab === "kenya" && events.length === 0 && (
           <div className="text-center py-20 border border-dashed border-gray-300 rounded-3xl">
-            <p className="text-4xl mb-3">🏃</p>
+            <FiActivity className="w-12 h-12 mx-auto mb-4 text-gray-400" aria-hidden="true" />
             <p className="text-gray-900 font-semibold mb-1">No sports events listed yet</p>
             <p className="text-gray-500 text-sm mb-6">Organising a match, tournament, run or marathon? List it for free.</p>
             <Link href="/planners" className="bg-red-600 text-white px-6 py-3 rounded-full text-sm font-bold hover:bg-red-700 transition">

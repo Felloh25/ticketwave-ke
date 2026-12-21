@@ -1,4 +1,5 @@
 "use client";
+import { FiCamera, FiTag, FiUsers, FiZap } from "react-icons/fi";
 import { EventCard } from "@/components/EventCard";
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -98,7 +99,7 @@ export default function Home() {
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
             <Link href="/this-weekend" className="bg-red-600 text-white px-8 py-3.5 rounded-full text-sm font-bold hover:bg-red-700 transition shadow-lg shadow-red-600/20">
-              🔥 This Weekend
+              <FiZap className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />This Weekend
             </Link>
             <Link href="/events" className="border border-gray-300 text-gray-900 px-8 py-3.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition">
               Browse Events
@@ -110,7 +111,7 @@ export default function Home() {
             )}
             {visitor === "in" && (
               <Link href="/my-tickets" className="border border-gray-300 text-gray-900 px-8 py-3.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition">
-                🎟️ My Tickets
+                <FiTag className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />My Tickets
               </Link>
             )}
           </div>
@@ -162,12 +163,12 @@ export default function Home() {
       {/* CLUBS TEASER */}
       <section className="px-4 sm:px-6 py-12 w-full border-b border-gray-200">
         <Link href="/clubs" className="group block max-w-6xl mx-auto relative overflow-hidden rounded-[24px] bg-gradient-to-br from-orange-500 via-rose-600 to-fuchsia-700 p-7 md:p-10 text-[#fff] shadow-[0_10px_30px_rgba(0,0,0,0.35)]">
-          <span className="absolute -right-4 -bottom-10 text-[150px] md:text-[200px] opacity-20 select-none leading-none" aria-hidden="true">👥</span>
+          <FiUsers className="absolute -right-6 -bottom-8 w-48 h-48 md:w-64 md:h-64 opacity-15" aria-hidden="true" />
           <p className="relative text-xs font-bold uppercase tracking-[0.18em] text-[#fff]/80 mb-2">Clubs & communities</p>
           <h2 className="relative text-2xl md:text-4xl font-black tracking-tight max-w-xl leading-tight">Find your people — every week.</h2>
           <p className="relative text-[#fff]/90 max-w-lg mt-2 text-sm md:text-base">Running clubs, hiking groups, cycling rides, book clubs, tech meetups and open mics. Many are free.</p>
           <div className="relative flex flex-wrap gap-2 mt-5">
-            {["🏃 Running", "🥾 Hiking", "🚴 Cycling", "📚 Books", "💻 Tech", "🎤 Poetry"].map((x) => (
+            {["Running", "Hiking", "Cycling", "Books", "Tech", "Poetry"].map((x) => (
               <span key={x} className="text-xs font-semibold bg-[#000]/20 rounded-full px-3 py-1.5">{x}</span>
             ))}
           </div>
@@ -254,7 +255,7 @@ export default function Home() {
               Get Started as a Planner
             </Link>
             <Link href="/submit" className="border border-gray-300 text-gray-900 px-8 py-3.5 rounded-full text-sm font-semibold hover:border-gray-500 hover:bg-gray-50 transition">
-              📸 Seen a poster? Share it
+              <FiCamera className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />Seen a poster? Share it
             </Link>
           </div>
         </div>

@@ -1,8 +1,8 @@
 "use client";
-import { useState } from "react";
+import { createElement, useState } from "react";
 import Link from "next/link";
-import { FiMapPin } from "react-icons/fi";
-import { categoryStyle, experienceEmoji, priceFromLabel, type Experience } from "@/lib/experiences";
+import { FiMapPin, FiStar, FiUsers } from "react-icons/fi";
+import { categoryStyle, experienceIcon, priceFromLabel, type Experience } from "@/lib/experiences";
 
 /** Photo if there is one (and it loads), otherwise a coloured card with the category's emoji. */
 export function ExperienceArt({ exp, className = "", big = false }: { exp: Pick<Experience, "image_url" | "category" | "name"> & { activities?: string[] | null; image_credit?: string | null }; className?: string; big?: boolean }) {
@@ -15,8 +15,8 @@ export function ExperienceArt({ exp, className = "", big = false }: { exp: Pick<
     );
   }
   return (
-    <div className={"w-full h-full flex items-center justify-center bg-gradient-to-br " + style.gradient + " " + className}>
-      <span className={big ? "text-8xl" : "text-5xl"} aria-hidden="true">{experienceEmoji({ activities: exp.activities || [], category: exp.category, name: exp.name })}</span>
+    <div className={"w-full h-full flex items-center justify-center bg-gradient-to-br text-[#fff] " + style.gradient + " " + className}>
+      {createElement(experienceIcon({ activities: exp.activities || [], category: exp.category, name: exp.name }), { className: big ? "w-28 h-28 opacity-90" : "w-14 h-14 opacity-90", "aria-hidden": true })}
     </div>
   );
 }
@@ -29,7 +29,7 @@ export function ExperienceCard({ exp }: { exp: Experience }) {
       <div className="relative aspect-[16/10] overflow-hidden">
         <ExperienceArt exp={exp} className="group-hover:scale-[1.04] transition duration-500" />
         {exp.featured && (
-          <span className="absolute top-3 right-3 text-[11px] font-bold bg-black/55 backdrop-blur text-[#fff] px-2.5 py-1 rounded-full">⭐ Top pick</span>
+          <span className="absolute top-3 right-3 text-[11px] font-bold bg-black/55 backdrop-blur text-[#fff] px-2.5 py-1 rounded-full"><FiStar className="inline -mt-0.5 mr-1 w-3 h-3" aria-hidden="true" />Top pick</span>
         )}
       </div>
       <div className="p-4 flex flex-col flex-1">
@@ -59,7 +59,7 @@ export function ExperienceCard({ exp }: { exp: Experience }) {
         </p>
         {goodFor.length > 0 && (
           <div className="mt-auto pt-3 border-t border-gray-200 flex items-center gap-2 text-[13px] text-gray-600">
-            <span aria-hidden="true">👥</span>
+            <FiUsers className="shrink-0 text-gray-400" aria-hidden="true" />
             <span className="truncate">Good for {goodFor.join(" & ").toLowerCase()}</span>
           </div>
         )}

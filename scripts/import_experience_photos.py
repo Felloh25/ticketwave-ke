@@ -32,15 +32,23 @@ def commons_info(file_title: str) -> dict | None:
     return info
 
 
+# Which list to import: experiences (default) or clubs.
+TARGETS = {
+    "experiences": ("experiences", "experience_photos.tsv", "experiences"),
+    "clubs": ("clubs", "club_photos.tsv", "clubs"),
+}
+
+
 def main() -> int:
     url = os.environ["NEXT_PUBLIC_SUPABASE_URL"].strip()
     key = os.environ["SUPABASE_SERVICE_ROLE_KEY"].strip()
     db = create_client(url, key)
-    rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(os.path.dirname(__file__), "experience_photos.tsv"), encoding="utf-8")
+    table, tsv, folder = TARGETS[sys.argv[1] if len(sys.argv) > 1 else "experiences"]
+    rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(os.path.dirname(__file__), tsv), encoding="utf-8")
             if l.strip() and not l.startswith("#")]
     done = skipped = failed = 0
     for slug, file_title, artist, licence in rows:
-        exp = db.table("experiences").select("id, image_url").eq("slug", slug).maybe_single().execute()
+        exp = db.table(table).select("id, image_url").eq("slug", slug).maybe_single().execute()
         if not exp or not exp.data:
             print(f"  ? {slug}: not in the database"); skipped += 1; continue
         if exp.data.get("image_url"):
@@ -60,12 +68,12 @@ def main() -> int:
             buf = io.BytesIO()
             pic.save(buf, "JPEG", quality=84, progressive=True)
             data = buf.getvalue()
-            path = f"experiences/commons-{hashlib.sha1(data).hexdigest()[:16]}.jpg"
+            path = f"{folder}/commons-{hashlib.sha1(data).hexdigest()[:16]}.jpg"
             db.storage.from_("event-images").upload(path, data, {"content-type": "image/jpeg", "upsert": "true"})
             public = db.storage.from_("event-images").get_public_url(path).rstrip("?")
             credit = f"Photo: {artist} / Wikimedia Commons, {licence}"
             source = "https://commons.wikimedia.org/wiki/File:" + quote(file_title.replace(" ", "_"))
-            db.table("experiences").update({"image_url": public, "image_credit": credit, "image_source": source}).eq("id", exp.data["id"]).execute()
+            db.table(table).update({"image_url": public, "image_credit": credit, "image_source": source}).eq("id", exp.data["id"]).execute()
             print(f"  ✓ {slug}: {len(data)//1024} KB — {credit}"); done += 1
         except Exception as e:  # keep going with the others
             print(f"  ✗ {slug}: {e}"); failed += 1

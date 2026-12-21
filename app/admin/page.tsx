@@ -275,32 +275,32 @@ export default function AdminPage() {
         <Link
           href="/admin/broadcast"
           className="text-xs border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-full hover:bg-gray-50 transition">
-          📣 Weekly post
+          Weekly post
         </Link>
         <Link
           href="/admin/subscribers"
           className="text-xs border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-full hover:bg-gray-50 transition">
-          📬 Subscribers
+          Subscribers
         </Link>
         <Link
           href="/admin/experiences"
           className="text-xs border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-full hover:bg-gray-50 transition">
-          🧗 Experiences
+          Experiences
         </Link>
         <Link
           href="/admin/clubs"
           className="text-xs border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-full hover:bg-gray-50 transition">
-          👥 Clubs
+          Clubs
         </Link>
         <Link
           href="/admin/duplicates"
           className="text-xs border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-full hover:bg-gray-50 transition">
-          🧹 Find duplicates
+          Find duplicates
         </Link>
         <Link
           href="/admin/checkin"
           className="text-xs bg-red-600 text-white font-bold px-4 py-2 rounded-full hover:bg-red-700 transition">
-          📷 Check-in tickets
+          Check-in tickets
         </Link>
         <button
           onClick={async () => {
@@ -380,14 +380,14 @@ export default function AdminPage() {
                   onClick={() => setMissingOnly((v) => !v)}
                   className={"text-xs font-bold px-3 py-1.5 rounded-full border transition " +
                     (missingOnly ? "bg-red-600 text-white border-red-600" : "border-gray-300 text-gray-700 hover:bg-gray-50")}>
-                  🖼️ Missing poster ({events.filter((e) => e.status === "approved" && needsPoster(e)).length})
+                  Missing poster ({events.filter((e) => e.status === "approved" && needsPoster(e)).length})
                 </button>
                 <span className="text-gray-500 text-xs">{events.length} total</span>
               </div>
             </div>
             {missingOnly && (
               <p className="text-xs text-gray-500 -mt-2">
-                Live events without their own poster saved on TicketWave. The daily scraper tries to fix these itself; for the rest, tap <b>📷 Add poster</b> and upload the flyer.
+                Live events without their own poster saved on TicketWave. The daily scraper tries to fix these itself; for the rest, tap <b>Add poster</b> and upload the flyer.
               </p>
             )}
             {events.length === 0 && (
@@ -418,7 +418,7 @@ export default function AdminPage() {
                       <span className="text-gray-500 text-xs">{event.tag}</span>
                       {event.source === "community" && (
                         <a href={event.image_url} target="_blank" rel="noopener noreferrer" className="text-xs bg-green-600/15 text-green-700 px-2 py-0.5 rounded-full hover:underline">
-                          📸 shared poster — view
+                          Shared poster — view
                         </a>
                       )}
                     </div>
@@ -432,7 +432,7 @@ export default function AdminPage() {
                 <div className="flex gap-2 flex-shrink-0">
                   <label className={"text-xs border px-3 py-1.5 rounded-full cursor-pointer transition " +
                     (needsPoster(event) ? "border-red-600/50 text-red-600 hover:bg-red-600/10" : "border-gray-200 text-gray-500 hover:text-gray-900")}>
-                    {uploadingId === event.id ? "Uploading…" : needsPoster(event) ? "📷 Add poster" : "📷 Change"}
+                    {uploadingId === event.id ? "Uploading…" : needsPoster(event) ? "Add poster" : "Change"}
                     <input type="file" accept="image/*" className="hidden" disabled={uploadingId !== null}
                       onChange={(e) => { uploadPoster(event.id, e.target.files?.[0]); e.target.value = ""; }} />
                   </label>

@@ -1,3 +1,4 @@
+import { FiClock, FiMapPin, FiNavigation, FiPhone, FiUsers } from "react-icons/fi";
 import type { Metadata } from "next";
 import { EventCard } from "@/components/EventCard";
 import Link from "next/link";
@@ -76,7 +77,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
         <div className="relative h-64 md:h-80 rounded-3xl overflow-hidden mb-6">
           <ExperienceArt exp={exp} big />
           <span className="absolute top-4 left-4 text-xs font-bold bg-black/60 text-[#fff] px-3 py-1.5 rounded-full">
-            {style.emoji} {exp.category}
+            {exp.category}
           </span>
           <span className="absolute top-4 right-4 text-sm font-bold bg-black/60 text-[#fff] px-4 py-2 rounded-full">
             {priceFromLabel(exp.price_from)}
@@ -95,10 +96,10 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
 
         <h1 className="text-2xl md:text-4xl font-bold text-gray-900 mb-3 leading-snug">{exp.name}</h1>
         <div className="flex flex-wrap gap-3 mb-6">
-          <span className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">📍 {[exp.area, exp.town].filter(Boolean).join(", ")}</span>
-          {exp.open_hours && <span className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">🕐 {exp.open_hours}</span>}
+          <span className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2"><FiMapPin className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />{[exp.area, exp.town].filter(Boolean).join(", ")}</span>
+          {exp.open_hours && <span className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2"><FiClock className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />{exp.open_hours}</span>}
           {(exp.good_for || []).length > 0 && (
-            <span className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2">👥 Good for {(exp.good_for || []).join(", ").toLowerCase()}</span>
+            <span className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-4 py-2"><FiUsers className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />Good for {(exp.good_for || []).join(", ").toLowerCase()}</span>
           )}
         </div>
 
@@ -120,7 +121,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
         <div className="flex flex-col md:flex-row gap-3 mb-4">
           <a href={mapsUrl(exp)} target="_blank" rel="noopener noreferrer"
             className="flex-1 text-center bg-red-600 text-white py-4 rounded-full font-bold text-sm hover:bg-red-700 transition">
-            📍 Directions
+            <FiNavigation className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />Directions
           </a>
           {website && (
             <a href={website} target="_blank" rel="noopener noreferrer"
@@ -131,7 +132,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ slu
           {exp.phone && (
             <a href={"tel:" + exp.phone.replace(/[^\d+]/g, "")}
               className="flex-1 text-center border border-gray-200 text-gray-900 py-4 rounded-full text-sm font-semibold hover:bg-gray-50 transition">
-              📞 {exp.phone}
+              <FiPhone className="inline -mt-0.5 mr-1 w-4 h-4" aria-hidden="true" />{exp.phone}
             </a>
           )}
         </div>

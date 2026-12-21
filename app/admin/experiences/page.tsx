@@ -174,7 +174,7 @@ export default function AdminExperiencesPage() {
               <div>
                 <label className={label}>Category</label>
                 <select className={input} value={form.category} onChange={(e) => set("category", e.target.value)}>
-                  {EXPERIENCE_CATEGORIES.map((c) => <option key={c.name} value={c.name}>{c.emoji} {c.name}</option>)}
+                  {EXPERIENCE_CATEGORIES.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
                 </select>
               </div>
               <div>
@@ -256,7 +256,7 @@ export default function AdminExperiencesPage() {
               <div className="w-16 h-12 rounded-lg overflow-hidden shrink-0"><ExperienceArt exp={e} /></div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-gray-900 truncate">
-                  {e.featured && "⭐ "}{e.name}
+                  {e.featured && "Featured · "}{e.name}
                   {e.status === "hidden" && <span className="ml-2 text-[10px] uppercase bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">hidden</span>}
                   {!e.image_url && <span className="ml-2 text-[10px] uppercase text-gray-500">no photo</span>}
                 </p>

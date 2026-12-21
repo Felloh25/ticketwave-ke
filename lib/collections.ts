@@ -54,7 +54,7 @@ export const COLLECTIONS: Collection[] = [
   {
     slug: "nightlife",
     title: "Nightlife & parties",
-    emoji: "🪩",
+    emoji: "🌃",
     blurb: "Club nights, concerts and parties after dark across Kenya.",
     gradient: "from-violet-600 to-indigo-800",
     event: (e) => e.tag === "Music" && evening(e),

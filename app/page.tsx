@@ -10,6 +10,7 @@ import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { ExperienceCard } from "@/components/ExperienceCard";
 import { ExperienceShowcase } from "@/components/ExperienceShowcase";
 import { CollectionTiles } from "@/components/CollectionTiles";
+import { TownStrip } from "@/components/TownPicker";
 import { EXPERIENCE_COLUMNS, type Experience } from "@/lib/experiences";
 
 type Event = {
@@ -145,6 +146,13 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {/* YOUR TOWN */}
+      <section className="px-4 sm:px-6 pt-10 w-full">
+        <div className="max-w-6xl mx-auto">
+          <TownStrip />
+        </div>
+      </section>
 
       {/* IDEAS / COLLECTIONS */}
       <section className="px-4 sm:px-6 py-16 w-full border-b border-gray-200">

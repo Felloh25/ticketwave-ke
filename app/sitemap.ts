@@ -31,6 +31,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/terms`, changeFrequency: "yearly", priority: 0.1 },
   ];
 
+  const hubs: MetadataRoute.Sitemap = [
+    { url: `${base}/towns`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    ...CITIES.map((c) => ({ url: `${base}/${c.slug}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.9 })),
+  ];
   const cities: MetadataRoute.Sitemap = CITIES.map((c) => ({
     url: `${base}/events/in/${c.slug}`,
     lastModified: now,
@@ -80,5 +84,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     clubs = [];
   }
 
-  return [...fixed, ...cities, ...events, ...experiences, ...clubs];
+  return [...fixed, ...hubs, ...cities, ...events, ...experiences, ...clubs];
 }

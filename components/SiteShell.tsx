@@ -300,9 +300,9 @@ export default function SiteShell({
             {/* BOTTOM */}
             {/* Events by town — helps people (and Google) find city pages */}
             <div className="border-t border-gray-200 pt-6 pb-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
-              <span className="text-gray-900 font-semibold mr-1">Events in:</span>
+              <Link href="/towns" className="text-gray-900 font-semibold mr-1 hover:underline">What&apos;s on in:</Link>
               {CITIES.map((c) => (
-                <Link key={c.slug} href={`/events/in/${c.slug}`} className="text-gray-500 hover:text-gray-900 transition">
+                <Link key={c.slug} href={`/${c.slug}`} className="text-gray-500 hover:text-gray-900 transition">
                   {c.name}
                 </Link>
               ))}

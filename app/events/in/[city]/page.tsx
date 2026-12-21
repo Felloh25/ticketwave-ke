@@ -71,6 +71,9 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           <p className="text-gray-600 max-w-xl mx-auto">
             Concerts, parties, campus events, sports and more coming up in {city.name}. Updated every day.
           </p>
+          <Link href={`/${city.slug}`} className="inline-block mt-5 text-sm font-semibold text-red-600 hover:underline">
+            See everything in {city.name}: places to go and clubs too →
+          </Link>
         </div>
       </section>
 
@@ -102,12 +105,12 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
           </>
         )}
 
-        <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-4">Events in other towns</h2>
+        <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-4">Other towns</h2>
         <div className="flex flex-wrap gap-2">
           {CITIES.filter((c) => c.slug !== city.slug).map((c) => (
             <Link
               key={c.slug}
-              href={`/events/in/${c.slug}`}
+              href={`/${c.slug}`}
               className="px-4 py-2 rounded-full text-sm border border-gray-200 text-gray-600 hover:text-gray-900 hover:border-gray-300 transition">
               {c.name}
             </Link>

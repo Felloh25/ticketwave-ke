@@ -17,6 +17,12 @@ export const CITIES = [
   { slug: "diani", name: "Diani", match: ["diani", "ukunda", "kwale"] },
   { slug: "malindi", name: "Malindi", match: ["malindi", "watamu", "kilifi"] },
   { slug: "kitale", name: "Kitale", match: ["kitale"] },
+  { slug: "ruiru", name: "Ruiru", match: ["ruiru", "kahawa", "membley", "tatu city"] },
+  { slug: "kitengela", name: "Kitengela", match: ["kitengela", "isinya"] },
+  { slug: "rongai", name: "Rongai", match: ["rongai", "ongata rongai"] },
+  { slug: "kiambu", name: "Kiambu", match: ["kiambu", "limuru", "kikuyu", "ruaka", "kereita"] },
+  { slug: "kericho", name: "Kericho", match: ["kericho"] },
+  { slug: "embu", name: "Embu", match: ["embu"] },
 ] as const;
 
 export type City = (typeof CITIES)[number];
@@ -28,4 +34,9 @@ export function findCity(slug: string): City | undefined {
 export function inCity(location: string | null | undefined, city: City): boolean {
   const loc = (location || "").toLowerCase();
   return city.match.some((m) => loc.includes(m));
+}
+
+/** Does a place (town + area) belong to this city? */
+export function placeInCity(town: string | null | undefined, area: string | null | undefined, city: City): boolean {
+  return inCity(`${town || ""} ${area || ""}`, city);
 }

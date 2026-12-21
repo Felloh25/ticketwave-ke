@@ -1,7 +1,7 @@
 "use client";
 import type { IconType } from "react-icons";
 import { GiAirplane, GiFamilyHouse, GiKnifeFork, GiSoccerBall, GiTheaterCurtains, GiThreeFriends } from "react-icons/gi";
-import { FiBookOpen, FiCamera, FiFeather, FiFilm, FiGrid, FiMonitor, FiMusic, FiSearch } from "react-icons/fi";
+import { FiBookOpen, FiCamera, FiFeather, FiFilm, FiGrid, FiMonitor, FiMusic, FiSearch, FiStar } from "react-icons/fi";
 import { EventCard } from "@/components/EventCard";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useEventSocial } from "@/lib/event-social";
 import { isEventUpcoming, parseEventDate, sortByEventDate } from "@/lib/event-dates";
+import { isFeatured } from "@/lib/featured";
 
 type Event = {
   id: number;
@@ -21,6 +22,7 @@ type Event = {
   tag: string;
   image_url: string;
   status: string;
+  featured_until?: string | null;
 };
 
 const categories: { name: string; label: string; icon: IconType }[] = [
@@ -239,6 +241,26 @@ function EventsPageContent() {
             <h3 className="text-gray-900 font-semibold mb-2">No events found</h3>
             <p className="text-gray-500 text-sm">Try a different search, category, area or time</p>
           </div>
+        )}
+
+        {!loading && filtered.some((e) => isFeatured(e)) && (
+          <section className="mb-10 rounded-[22px] border border-[#facc15]/40 bg-[#facc15]/[0.06] p-4 md:p-5">
+            <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900 mb-4">
+              <FiStar className="text-[#facc15]" aria-hidden="true" /> Featured
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filtered.filter((e) => isFeatured(e)).slice(0, 6).map((event) => (
+                <EventCard
+                  key={"f" + event.id}
+                  event={event}
+                  liked={liked.has(String(event.id))}
+                  likes={stats[String(event.id)]?.likes || 0}
+                  going={stats[String(event.id)]?.going || 0}
+                  onToggleLike={() => toggleLike(event.id)}
+                />
+              ))}
+            </div>
+          </section>
         )}
 
         {!loading && filtered.length > 0 && (

@@ -382,6 +382,10 @@ export default function EventDetailPage() {
             {copied ? "Copied!" : "Share Event"}
           </button>
         </div>
+        <p className="-mt-7 mb-10 text-xs text-gray-500">
+          Organising this event?{" "}
+          <Link href={"/promote?event=" + event.id} className="text-red-600 hover:underline font-semibold">Feature it at the top of TicketWave</Link>
+        </p>
 
         {/* MAKE A DAY OF IT */}
         {(nearbyThings.length > 0 || nearbyEvents.length > 0) && (

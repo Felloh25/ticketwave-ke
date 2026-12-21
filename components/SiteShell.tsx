@@ -264,6 +264,7 @@ export default function SiteShell({
                     <Link href="/experiences" className="text-gray-500 text-sm hover:text-gray-900 transition">Things to do</Link>
                     <Link href="/collections" className="text-gray-500 text-sm hover:text-gray-900 transition">Ideas for you</Link>
                     <Link href="/clubs" className="text-gray-500 text-sm hover:text-gray-900 transition">Clubs & communities</Link>
+                    <Link href="/promote" className="text-gray-500 text-sm hover:text-gray-900 transition">Promote your event</Link>
                     <Link href="/gallery" className="text-gray-500 text-sm hover:text-gray-900 transition">Gallery</Link>
                     <Link href="/tickets" className="text-gray-500 text-sm hover:text-gray-900 transition">Get Tickets</Link>
                   </div>

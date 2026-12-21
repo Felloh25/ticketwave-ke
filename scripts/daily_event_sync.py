@@ -502,8 +502,10 @@ class EventScraper:
             f"upcoming events in {self.city} {self.country} {months} concerts parties festivals tickets",
             f"{self.city} things to do for young people campus events comedy movie night {months}",
         ]
-        if self.city.lower() not in ("nairobi", "mombasa", "kisumu"):
-            queries = queries[:1]
+        # One search per town: the free search quota only covers about a dozen
+        # searches a day, so spread them across towns instead of spending two
+        # on the big cities (which already get events from ticketing sites).
+        queries = queries[:1]
 
         all_events: list[dict] = []
         seen_names: set = set()
@@ -1022,8 +1024,10 @@ REGIONAL_TOWNS = [
     ("Kisii", "Kenya"), ("Naivasha", "Kenya"), ("Nanyuki", "Kenya"), ("Malindi", "Kenya"),
     ("Diani", "Kenya"), ("Kericho", "Kenya"), ("Embu", "Kenya"), ("Kitale", "Kenya"),
     ("Bungoma", "Kenya"), ("Kitui", "Kenya"), ("Kilifi", "Kenya"), ("Lamu", "Kenya"),
+    ("Ruiru", "Kenya"), ("Kitengela", "Kenya"), ("Rongai", "Kenya"), ("Kiambu", "Kenya"),
+    ("Juja", "Kenya"), ("Athi River", "Kenya"),
 ]
-TOWNS_PER_RUN = 2
+TOWNS_PER_RUN = 4
 
 
 def todays_regional_towns(today=None) -> list[tuple[str, str]]:
@@ -1518,7 +1522,9 @@ def search_kenya_sports() -> list[dict]:
     months = f"{scraper.today.strftime('%B')} {(scraper.today + timedelta(days=31)).strftime('%B %Y')}"
     found: list[dict] = []
     seen: set[str] = set()
-    for q in KENYA_SPORTS_QUERIES:
+    # Just the first query: European leagues come from football-data.org, and
+    # the search quota is better spent finding events in towns.
+    for q in KENYA_SPORTS_QUERIES[:1]:
         query = q.format(months=months)
         prompt = f"""
 Search Google for real upcoming sports fixtures and sports events in Kenya.
@@ -1570,8 +1576,28 @@ Return a JSON array only. No markdown. Return [] if none found.
     return found
 
 
+def order_by_need(cities: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Towns with the fewest events on TicketWave go first, so the small daily
+    Google-search quota is spent where events are missing (Nairobi already
+    gets plenty from ticketing sites and goes last)."""
+    url = os.getenv("NEXT_PUBLIC_SUPABASE_URL", "").strip()
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if not url or not key:
+        return cities
+    try:
+        rows = create_client(url, key).table("events").select("location").eq("status", "approved").execute().data or []
+    except Exception as e:
+        print(f"  (couldn't count events per town: {e})")
+        return cities
+    locations = [(r.get("location") or "").lower() for r in rows]
+    counts = {c: sum(c.lower() in loc for loc in locations) for c, _ in cities}
+    ordered = sorted(cities, key=lambda c: (counts[c[0]], c[0]))
+    print("Events already listed per town: " + ", ".join(f"{c} {counts[c]}" for c, _ in ordered))
+    return ordered
+
+
 def main():
-    cities = parse_cities()
+    cities = order_by_need(parse_cities())
     all_events: list[dict] = []
 
     print("TICKETWAVE KE — DAILY EVENT SYNC")

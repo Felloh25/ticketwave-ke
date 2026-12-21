@@ -288,6 +288,11 @@ export default function AdminPage() {
           Experiences
         </Link>
         <Link
+          href="/admin/promotions"
+          className="text-xs border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-full hover:bg-gray-50 transition">
+          Featured listings
+        </Link>
+        <Link
           href="/admin/clubs"
           className="text-xs border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-full hover:bg-gray-50 transition">
           Clubs

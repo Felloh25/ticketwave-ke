@@ -6,6 +6,7 @@ import { EXPERIENCE_COLUMNS, type Experience } from "@/lib/experiences";
 import { CLUB_COLUMNS, type Club } from "@/lib/clubs";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { eventWeekendDay, weekendDays } from "@/lib/weekend";
+import { featuredFirst } from "@/lib/featured";
 
 export type HubEvent = {
   id: number;
@@ -18,9 +19,10 @@ export type HubEvent = {
   image_url: string | null;
   source: string | null;
   ticket_url: string | null;
+  featured_until?: string | null;
 };
 
-const EVENT_COLUMNS = "id, title, date, end_date, location, price, tag, image_url, source, ticket_url";
+const EVENT_COLUMNS = "id, title, date, end_date, location, price, tag, image_url, source, ticket_url, featured_until";
 
 async function loadAll() {
   const db = getSupabasePublic();
@@ -38,7 +40,7 @@ async function loadAll() {
 
 function forCity(all: Awaited<ReturnType<typeof loadAll>>, city: City) {
   const days = weekendDays();
-  const events = sortByEventDate(all.events.filter((e) => inCity(e.location, city)));
+  const events = featuredFirst(sortByEventDate(all.events.filter((e) => inCity(e.location, city))));
   const weekend = events.filter((e) => eventWeekendDay(e.date, days, e.end_date));
   const later = events.filter((e) => !weekend.includes(e));
   const places = all.places

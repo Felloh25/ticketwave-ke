@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { hasAccountHint } from "@/lib/account-hint";
 import { useEventSocial } from "@/lib/event-social";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
+import { featuredFirst } from "@/lib/featured";
 import { ExperienceCard } from "@/components/ExperienceCard";
 import { ExperienceShowcase } from "@/components/ExperienceShowcase";
 import { CollectionTiles } from "@/components/CollectionTiles";
@@ -25,6 +26,7 @@ type Event = {
   image_url: string;
   ticket_url: string | null;
   source: string | null;
+  featured_until?: string | null;
 };
 
 export default function Home() {
@@ -56,7 +58,7 @@ export default function Home() {
         console.error("Error:", error);
       } else {
         // Soonest upcoming events first.
-        setEvents(sortByEventDate((data || []).filter((e) => isEventUpcoming(e))).slice(0, 6));
+        setEvents(featuredFirst(sortByEventDate((data || []).filter((e) => isEventUpcoming(e)))).slice(0, 6));
       }
       setLoading(false);
     }

@@ -5,6 +5,8 @@ import { FiMapPin } from "react-icons/fi";
 import { parseEventDate, eventEnd } from "@/lib/event-dates";
 import { cleanEventDate, eventImage, isExternalSource, onEventImageError, priceLabel } from "@/lib/event-display";
 import { whatsappShareUrl } from "@/lib/event-social";
+import { isFeatured } from "@/lib/featured";
+import { FiStar } from "react-icons/fi";
 
 export type CardEvent = {
   id: number | string;
@@ -18,6 +20,7 @@ export type CardEvent = {
   source?: string | null;
   ticket_url?: string | null;
   description?: string | null;
+  featured_until?: string | null;
 };
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -78,6 +81,11 @@ export function EventCard({
               {multiDay && end && end.getMonth() === start.getMonth() ? <span className="text-xs font-bold">–{end.getDate()}</span> : null}
             </p>
           </div>
+        )}
+        {isFeatured(event) && (
+          <span className="absolute bottom-3 left-3 flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wide bg-[#facc15] text-[#111] px-2.5 py-1 rounded-full shadow-md">
+            <FiStar className="w-3 h-3" aria-hidden="true" /> Featured
+          </span>
         )}
         {onToggleLike && (
           <button

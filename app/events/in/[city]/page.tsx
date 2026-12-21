@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSupabasePublic } from "@/lib/supabase-public";
 import { CITIES, findCity, inCity } from "@/lib/cities";
+import { activeTowns } from "@/lib/town-hub";
 import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
 
 // Server-rendered "Events in <town>" pages, so Google can read the list for
@@ -107,7 +108,7 @@ export default async function CityPage({ params }: { params: Promise<{ city: str
 
         <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 mb-4">Other towns</h2>
         <div className="flex flex-wrap gap-2">
-          {CITIES.filter((c) => c.slug !== city.slug).map((c) => (
+          {(await activeTowns()).filter((c) => c.slug !== city.slug).map((c) => (
             <Link
               key={c.slug}
               href={`/${c.slug}`}

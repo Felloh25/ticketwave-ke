@@ -6,6 +6,21 @@ import { CITIES } from "@/lib/cities";
 
 const KEY = "tw_town";
 
+type Town = { slug: string; name: string };
+let townsCache: Promise<Town[]> | null = null;
+
+/** Towns that have something on (empty ones hidden); [] until loaded. */
+export function useActiveTowns(): Town[] {
+  const [towns, setTowns] = useState<Town[]>([]);
+  useEffect(() => {
+    let alive = true;
+    townsCache ??= fetch("/api/towns").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    townsCache.then((t) => { if (alive && Array.isArray(t)) setTowns(t); });
+    return () => { alive = false; };
+  }, []);
+  return towns;
+}
+
 export function savedTown(): string | null {
   try { return localStorage.getItem(KEY); } catch { return null; }
 }
@@ -35,12 +50,13 @@ export function MakeMyTown({ slug, name }: { slug: string; name: string }) {
 export function TownStrip() {
   const [town, setTown] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const towns = useActiveTowns();
   useEffect(() => {
     const id = setTimeout(() => { setTown(savedTown()); setReady(true); }, 0);
     return () => clearTimeout(id);
   }, []);
-  const city = CITIES.find((c) => c.slug === town);
-  if (!ready) return <div className="h-[92px]" aria-hidden="true" />;
+  const city = towns.find((c) => c.slug === town) || (towns.length === 0 ? CITIES.find((c) => c.slug === town) : undefined);
+  if (!ready || towns.length === 0) return <div className="h-[92px]" aria-hidden="true" />;
 
   if (city) {
     return (
@@ -62,7 +78,7 @@ export function TownStrip() {
     <div className="bg-gray-50 border border-gray-200 rounded-[20px] p-5">
       <p className="text-gray-900 font-bold mb-3 flex items-center gap-2"><FiMapPin className="text-red-600" /> Where are you? See everything in your town</p>
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-        {CITIES.map((c) => (
+        {towns.map((c) => (
           <Link key={c.slug} href={"/" + c.slug} onClick={() => saveTown(c.slug)}
             className="px-4 py-2 rounded-full text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:border-red-600/50 hover:text-gray-900 transition whitespace-nowrap">
             {c.name}
@@ -70,5 +86,17 @@ export function TownStrip() {
         ))}
       </div>
     </div>
+  );
+}
+
+/** Footer links to the towns that have something on. */
+export function TownLinks({ className = "" }: { className?: string }) {
+  const towns = useActiveTowns();
+  return (
+    <>
+      {towns.map((c) => (
+        <Link key={c.slug} href={"/" + c.slug} className={className}>{c.name}</Link>
+      ))}
+    </>
   );
 }

@@ -73,3 +73,10 @@ export async function townsOverview() {
     };
   });
 }
+
+/** Towns with at least one event, place or club — empty towns are hidden. */
+export async function activeTowns() {
+  return (await townsOverview())
+    .filter((t) => t.events + t.places + t.clubs > 0)
+    .sort((a, b) => b.events + b.places + b.clubs - (a.events + a.places + a.clubs) || a.name.localeCompare(b.name));
+}

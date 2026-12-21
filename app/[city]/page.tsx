@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FiArrowRight, FiCalendar, FiCamera, FiCompass, FiUsers } from "react-icons/fi";
 import { CITIES, findCity } from "@/lib/cities";
-import { townHub } from "@/lib/town-hub";
+import { activeTowns, townHub } from "@/lib/town-hub";
 import { weekendRangeLabel } from "@/lib/weekend";
 import { EventCard } from "@/components/EventCard";
 import { ExperienceCard } from "@/components/ExperienceCard";
@@ -51,11 +51,13 @@ function SectionHead({ title, sub, href, link }: { title: string; sub?: string; 
 
 export default async function TownPage({ params }: { params: Promise<{ city: string }> }) {
   const { city: slug } = await params;
-  const hub = await townHub(slug);
+  const [hub, active] = await Promise.all([townHub(slug), activeTowns()]);
   if (!hub) notFound();
   const { city, days, weekend, later, places, clubs, cover } = hub;
   const total = weekend.length + later.length;
-  const others = CITIES.filter((c) => c.slug !== city.slug);
+  // Towns with nothing on yet are hidden until something is added there.
+  if (total + places.length + clubs.length === 0) notFound();
+  const others = active.filter((c) => c.slug !== city.slug);
 
   const jump = [
     { href: "#weekend", label: "This weekend", n: weekend.length, icon: FiCalendar },

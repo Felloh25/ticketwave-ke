@@ -2,6 +2,7 @@ import { COLLECTIONS } from "@/lib/collections";
 import type { MetadataRoute } from "next";
 import { getSupabasePublic } from "@/lib/supabase-public";
 import { CITIES } from "@/lib/cities";
+import { activeTowns } from "@/lib/town-hub";
 import { isEventUpcoming } from "@/lib/event-dates";
 import { siteUrl } from "@/lib/ticket-code";
 
@@ -33,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const hubs: MetadataRoute.Sitemap = [
     { url: `${base}/towns`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
-    ...CITIES.map((c) => ({ url: `${base}/${c.slug}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.9 })),
+    ...(await activeTowns().catch(() => [])).map((c) => ({ url: `${base}/${c.slug}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.9 })),
   ];
   const cities: MetadataRoute.Sitemap = CITIES.map((c) => ({
     url: `${base}/events/in/${c.slug}`,

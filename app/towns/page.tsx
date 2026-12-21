@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FiMapPin } from "react-icons/fi";
-import { townsOverview } from "@/lib/town-hub";
+import { activeTowns } from "@/lib/town-hub";
 
 export const revalidate = 1800;
 
@@ -17,9 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TownsPage() {
-  const towns = (await townsOverview()).sort(
-    (a, b) => b.events + b.places + b.clubs - (a.events + a.places + a.clubs) || a.name.localeCompare(b.name),
-  );
+  const towns = await activeTowns();
   return (
     <main className="min-h-screen bg-white px-4 sm:px-6 py-10">
       <div className="max-w-6xl mx-auto">

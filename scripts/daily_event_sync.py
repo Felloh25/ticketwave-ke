@@ -9,6 +9,7 @@ import sys
 import json
 import time
 from datetime import datetime, timedelta
+import html
 import re
 import hashlib
 
@@ -1404,6 +1405,24 @@ def titles_look_same(a: str, b: str) -> bool:
     return shared >= 2 and shared / min(len(wa), len(wb)) >= 0.5
 
 
+# Emoji and other picture symbols (the site uses icons, not emoji).
+_EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D\u2B50\u2B55\u231A-\u231B\u23E9-\u23FA]")
+
+
+def clean_text(value) -> str:
+    """'&amp;' -> '&', no emoji, single spaces."""
+    text = html.unescape(str(value or ""))
+    text = _EMOJI.sub("", text)
+    return re.sub(r"\s{2,}", " ", text).strip(" -|·,")
+
+
+def clean_location(value) -> str:
+    """Also drops the ', NA' some ticket sites add for a missing region."""
+    text = clean_text(value)
+    text = re.sub(r"(,\s*NA)+\s*$", "", text)
+    return text.strip(" ,") or "TBA"
+
+
 def safe_http_url(value) -> str | None:
     """Only keep real http(s) links — scraped text could contain javascript: URLs."""
     url = (value or "").strip() if isinstance(value, str) else ""
@@ -1453,7 +1472,7 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
     rejected_private = 0
 
     for event in events:
-        name = (event.get("name") or "").strip()
+        name = clean_text(event.get("name"))
         description = (event.get("description") or "").strip()
         date_val = event.get("date")
         if not name or not date_val:
@@ -1544,7 +1563,7 @@ def persist_events_to_supabase(events: list[dict]) -> tuple[int, int]:
             "description": description,
             "date": display_date,
             "end_date": end_display(event, event_day),
-            "location": event.get("location") or "TBA",
+            "location": clean_location(event.get("location")),
             "price": parse_price_to_kes(event.get("cost")),
             "tag": CATEGORY_MAP.get(event.get("category") or "", "Networking"),
             "image_url": image_url,

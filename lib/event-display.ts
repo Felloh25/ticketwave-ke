@@ -118,5 +118,8 @@ export function placeLabel(location: string | null | undefined): string {
   const loc = (location || "").trim();
   if (!loc || /^(tba|tbc|to be (announced|confirmed)!?)$/i.test(loc)) return "Venue to be announced";
   if (/^(online|online event|virtual)$/i.test(loc)) return "Online event";
-  return loc.replace(/^(tba|to be confirmed!?),\s*/i, "Venue TBA, ");
+  return loc
+    .replace(/&amp;/g, "&")
+    .replace(/(,\s*NA)+\s*$/, "") // some ticket sites add ", NA" for a missing region
+    .replace(/^(tba|to be confirmed!?),\s*/i, "Venue TBA, ");
 }

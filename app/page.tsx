@@ -18,7 +18,7 @@ export default async function Home() {
   ]);
   const upcoming = featuredFirst(sortByEventDate(((eventsRes.data || []) as HomeEvent[]).filter((e) => isEventUpcoming(e))));
   // First impressions: events with a real venue before "TBA" / online ones.
-  const vague = (e: HomeEvent) => placeLabel(e.location) !== e.location;
+  const vague = (e: HomeEvent) => /^(Venue|Online event)/.test(placeLabel(e.location));
   const events = [...upcoming.filter((e) => !vague(e)), ...upcoming.filter(vague)].slice(0, 6);
   return <HomeClient initialEvents={events} places={(placesRes.data || []) as Experience[]} />;
 }

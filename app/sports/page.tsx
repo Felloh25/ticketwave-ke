@@ -309,6 +309,12 @@ export default function SportsPage() {
             ))}
           </div>
         )}
+
+        {/* Credit required by football-data.org's terms (section 7.1) */}
+        <p className="text-[11px] text-gray-500 mt-12 text-center">
+          Football data provided by the{" "}
+          <a href="https://www.football-data.org/" target="_blank" rel="noopener noreferrer" className="underline hover:text-gray-900">Football-Data.org API</a>.
+        </p>
       </div>
     </div>
   );

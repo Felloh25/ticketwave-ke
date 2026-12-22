@@ -307,12 +307,6 @@ export default function SiteShell({
               <TownLinks className="text-gray-500 hover:text-gray-900 transition" />
             </div>
 
-            {/* Data credits required by our data providers' terms */}
-            <p className="text-[11px] text-gray-500 pb-4">
-              Football data provided by the{" "}
-              <a href="https://www.football-data.org/" target="_blank" rel="noopener noreferrer" className="hover:text-gray-900 underline">Football-Data.org API</a>.
-            </p>
-
             <div className="border-t border-gray-200 pt-6 flex flex-col md:flex-row items-center justify-between gap-2">
               <p className="text-gray-500 text-xs">2026 TicketWave KE. All rights reserved.</p>
               <p className="text-gray-500 text-xs">

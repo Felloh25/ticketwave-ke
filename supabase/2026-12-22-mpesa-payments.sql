@@ -4,6 +4,22 @@
 -- admins can read or write it.
 -- Supabase -> SQL Editor -> New query -> paste -> Run. Safe to run again.
 
+-- An older, empty "payments" table (from a July test) is kept as
+-- payments_old instead of blocking this one. Nothing is deleted.
+do $$
+begin
+  if exists (select 1 from information_schema.tables
+             where table_schema = 'public' and table_name = 'payments')
+     and not exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'payments' and column_name = 'status') then
+    if exists (select 1 from information_schema.tables
+               where table_schema = 'public' and table_name = 'payments_old') then
+      raise exception 'payments_old already exists';
+    end if;
+    alter table public.payments rename to payments_old;
+  end if;
+end $$;
+
 create table if not exists public.payments (
   id                   bigserial primary key,
   kind                 text not null check (kind in ('order', 'promo')),

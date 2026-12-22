@@ -2,7 +2,7 @@
 // prompt to the buyer's phone, and asks Safaricom how a payment went.
 //
 // Settings (Vercel environment variables):
-//   MPESA_ENV               "sandbox" (test, no real money) or "production"
+//   MPESA_ENV               "sandbox" (test, no real money) or "production" / "live"
 //   MPESA_CONSUMER_KEY      from the Daraja app
 //   MPESA_CONSUMER_SECRET   from the Daraja app
 //   MPESA_SHORTCODE         the business short code (test: 174379)
@@ -11,10 +11,13 @@
 //                           (default "CustomerPayBillOnline")
 //   MPESA_PARTY_B           optional: the till number money goes to, when it
 //                           differs from MPESA_SHORTCODE (Buy Goods tills)
+// (MPESA_CALLBACK_URL is not used: the result address is built from the site
+//  address plus a secret, see callbackUrl().)
 import { createHmac } from "crypto";
 import { siteUrl } from "@/lib/ticket-code";
 
-const env = () => (process.env.MPESA_ENV || "sandbox").toLowerCase() === "production" ? "production" : "sandbox";
+// Anything but "production" / "live" / "prod" is the test system.
+const env = () => (/^(production|live|prod)$/i.test((process.env.MPESA_ENV || "").trim()) ? "production" : "sandbox");
 
 function base(): string {
   if (process.env.MPESA_API_BASE) return process.env.MPESA_API_BASE.replace(/\/$/, ""); // tests only

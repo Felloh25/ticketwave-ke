@@ -14,6 +14,7 @@ export type SeoEvent = {
   image_url: string | null;
   source: string | null;
   ticket_url: string | null;
+  created_at?: string | null;
 };
 
 /** A real poster we can show in link previews (WhatsApp, X...), or null. */
@@ -47,7 +48,8 @@ export function eventJsonLd(e: SeoEvent): Record<string, unknown> | null {
     name: e.title,
     description: (e.description || "").trim() || `${e.title} — ${cleanEventDate(e.date)} at ${e.location}.`,
     startDate: start,
-    ...(e.end_date && eventStartISO(e.end_date) ? { endDate: eventStartISO(e.end_date) } : {}),
+    // Google wants an end; without one we say 3 hours after the start.
+    endDate: (e.end_date && eventStartISO(e.end_date)) || threeHoursAfter(start),
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: {
@@ -71,10 +73,36 @@ export function eventJsonLd(e: SeoEvent): Record<string, unknown> | null {
       priceCurrency: "KES",
       availability: "https://schema.org/InStock",
       url: e.ticket_url || page,
+      ...(e.created_at ? { validFrom: new Date(e.created_at).toISOString() } : {}),
     };
   }
+  // Who runs it: us for our own events; for others, the site selling the
+  // tickets (we don't know the organiser's name, and won't make one up).
   if (own) {
     data.organizer = { "@type": "Organization", name: "TicketWave KE", url: siteUrl() };
+  } else {
+    const host = hostOf(e.ticket_url);
+    if (host) data.organizer = { "@type": "Organization", name: host, url: e.ticket_url };
   }
   return data;
+}
+
+function threeHoursAfter(iso: string): string {
+  if (/^\d{4}-\d\d-\d\d$/.test(iso)) return iso; // all-day: ends the same day
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return iso;
+  // Keep the same "+03:00" style as the start.
+  const m = iso.match(/([+-]\d\d:\d\d|Z)$/);
+  const off = m ? m[1] : "+03:00";
+  const mins = off === "Z" ? 0 : (off[0] === "-" ? -1 : 1) * (Number(off.slice(1, 3)) * 60 + Number(off.slice(4, 6)));
+  const local = new Date(t + 3 * 3600_000 + mins * 60_000).toISOString().slice(0, 19);
+  return local + (off === "Z" ? "Z" : off);
+}
+
+function hostOf(url: string | null): string | null {
+  try {
+    return url ? new URL(url).hostname.replace(/^www\./, "") : null;
+  } catch {
+    return null;
+  }
 }

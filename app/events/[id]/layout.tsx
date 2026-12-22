@@ -12,7 +12,7 @@ const getEvent = cache(async (id: string): Promise<SeoEvent | null> => {
   if (!/^\d+$/.test(id)) return null;
   const { data } = await getSupabasePublic()
     .from("events")
-    .select("id, title, description, date, end_date, location, price, tag, image_url, source, ticket_url")
+    .select("id, title, description, date, end_date, location, price, tag, image_url, source, ticket_url, created_at")
     .eq("id", Number(id))
     .eq("status", "approved")
     .maybeSingle();

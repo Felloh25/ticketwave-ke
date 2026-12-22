@@ -35,14 +35,14 @@ export async function POST(request: NextRequest) {
     const { data } = await db.from("events").select("id").eq("id", eventId).eq("status", "approved").maybeSingle();
     validEvent = data ? eventId : null;
   }
-  const { error } = await db.from("promo_requests").insert([{
+  const { data: saved, error } = await db.from("promo_requests").insert([{
     event_id: validEvent,
     event_text: eventText || null,
     name,
     contact,
     plan: plan.id,
     message: str(b.message, 600) || null,
-  }]);
+  }]).select("id").single();
   if (error) return NextResponse.json({ error: "Couldn't send it. Please try again." }, { status: 500 });
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, requestId: saved?.id ?? null, price: plan.price });
 }

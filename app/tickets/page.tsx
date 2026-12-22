@@ -1,6 +1,7 @@
 "use client";
 import { FiDownload, FiTag } from "react-icons/fi";
-import { useState, useEffect, Suspense } from "react";
+import { useCallback, useState, useEffect, Suspense } from "react";
+import { MpesaWaiting, type PayResult } from "@/components/MpesaWaiting";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -9,7 +10,8 @@ import { isEventUpcoming, sortByEventDate } from "@/lib/event-dates";
 import { cleanEventDate, eventDateRange, eventImage, isExternalSource, onEventImageError, placeLabel } from "@/lib/event-display";
 
 // Online payments are switched off for now (see payments-disabled/README.md).
-// Free events can be booked here; paid events show "Sales coming soon".
+// Free events are reserved here; paid events are paid with M-Pesa once
+// payments are switched on (otherwise they show "Sales coming soon").
 
 type Event = {
   id: number;
@@ -40,9 +42,6 @@ const tagColors: Record<string, string> = {
   Movies: "bg-fuchsia-500 text-[#fff]",
 };
 
-function isBookable(event: Event) {
-  return event.price === 0;
-}
 
 function TicketsPageContent() {
   const searchParams = useSearchParams();
@@ -61,9 +60,27 @@ function TicketsPageContent() {
   const [submitted, setSubmitted] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
   const [ticketCode, setTicketCode] = useState<string | null>(null);
+  const [paying, setPaying] = useState<{ checkoutId: string; total: number } | null>(null);
+  const [payTest, setPayTest] = useState(false);
+  const [payOn, setPayOn] = useState(false); // from /api/pay/config
+  const isBookable = (event: Event) => event.price === 0 || payOn;
+  const onPaid = useCallback((r: PayResult) => {
+    if (r.status !== "paid") return;
+    setTicketCode(r.ticketCode ?? null);
+    setEmailSent(true);
+    setPaying(null);
+    setSubmitted(true);
+  }, []);
 
   useEffect(() => {
     async function fetchEvents() {
+      let paymentsOn = false;
+      try {
+        const cfg = await fetch("/api/pay/config").then((r) => r.json());
+        paymentsOn = Boolean(cfg.enabled);
+        setPayOn(paymentsOn);
+        setPayTest(Boolean(cfg.enabled && cfg.test));
+      } catch {}
       const { data, error } = await supabase
         .from("events")
         .select("*")
@@ -86,7 +103,7 @@ function TicketsPageContent() {
           null;
         if (match) {
           setSelectedEvent(match);
-          if (isBookable(match)) setStep(2);
+          if (match.price === 0 || paymentsOn) setStep(2);
         }
       }
       setLoadingEvents(false);
@@ -119,6 +136,8 @@ function TicketsPageContent() {
 
       if (!res.ok) {
         setError(data.error || "Something went wrong. Please try again.");
+      } else if (data.paying && data.checkoutId) {
+        setPaying({ checkoutId: data.checkoutId, total: Number(data.total) || 0 });
       } else {
         setEmailSent(Boolean(data.emailSent));
         setTicketCode(typeof data.ticketCode === "string" ? data.ticketCode : null);
@@ -165,7 +184,7 @@ function TicketsPageContent() {
       <div className="min-h-screen bg-white flex items-center justify-center px-6 py-12">
         <div className="bg-white border border-gray-200 shadow-sm rounded-2xl p-8 md:p-12 text-center max-w-md w-full">
           <FiTag className="w-14 h-14 mx-auto mb-6 text-gray-400" aria-hidden="true" />
-          <h2 className="text-2xl font-bold text-red-600 mb-2">Spot Reserved!</h2>
+          <h2 className="text-2xl font-bold text-red-600 mb-2">{selectedEvent.price > 0 ? "Payment received!" : "Spot Reserved!"}</h2>
           <p className="text-gray-600 text-sm mb-6 leading-relaxed">
             You&apos;re booked for <span className="text-gray-900 font-medium">{selectedEvent.title}</span>.{" "}
             {emailSent ? (
@@ -202,7 +221,7 @@ function TicketsPageContent() {
             </div>
             <div className="flex justify-between pt-2 border-t border-gray-200">
               <span className="text-gray-500 text-xs">Tickets</span>
-              <span className="text-red-600 text-xs font-bold">{quantity} × Free</span>
+              <span className="text-red-600 text-xs font-bold">{quantity} × {selectedEvent.price > 0 ? `KES ${selectedEvent.price.toLocaleString()}` : "Free"}</span>
             </div>
           </div>
           <button
@@ -229,7 +248,7 @@ function TicketsPageContent() {
             Book your experience
           </h1>
           <p className="text-gray-500 text-sm max-w-md mx-auto">
-            Reserve your spot at free events across Kenya. Online sales for paid events are coming soon.
+            Reserve free events, or pay for tickets with M-Pesa. Your QR ticket comes by email straight away.
           </p>
         </div>
       </section>
@@ -296,7 +315,7 @@ function TicketsPageContent() {
                         </div>
                         <span className={"text-[10px] font-bold px-2 py-1 rounded-full flex-shrink-0 " +
                           (bookable ? "bg-red-600/20 text-red-600" : "bg-gray-100 text-gray-600")}>
-                          {bookable ? "FREE" : "Sales coming soon"}
+                          {event.price === 0 ? "FREE" : bookable ? `KES ${event.price.toLocaleString()}` : "Sales coming soon"}
                         </span>
                       </button>
                     );
@@ -327,8 +346,8 @@ function TicketsPageContent() {
 
                 <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5 mb-6">
                   <div className="flex justify-between items-center mb-4">
-                    <p className="text-gray-900 font-medium text-sm">Free Entry</p>
-                    <span className="text-red-600 font-bold text-sm">Free</span>
+                    <p className="text-gray-900 font-medium text-sm">{selectedEvent && selectedEvent.price > 0 ? "Regular ticket" : "Free Entry"}</p>
+                    <span className="text-red-600 font-bold text-sm">{selectedEvent && selectedEvent.price > 0 ? `KES ${selectedEvent.price.toLocaleString()} each` : "Free"}</span>
                   </div>
                   <p className="text-gray-900 font-medium text-sm mb-4">Quantity</p>
                   <div className="flex items-center gap-4">
@@ -369,6 +388,15 @@ function TicketsPageContent() {
                   </div>
                 )}
 
+                {paying ? (
+                  <MpesaWaiting
+                    checkoutId={paying.checkoutId}
+                    amount={paying.total}
+                    phone={form.phone}
+                    onDone={onPaid}
+                    onRetry={() => setPaying(null)}
+                  />
+                ) : (
                 <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                   <input type="text" name="company" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -396,7 +424,7 @@ function TicketsPageContent() {
                     </div>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <label className="text-xs text-gray-600 uppercase tracking-wider">Phone Number</label>
+                    <label className="text-xs text-gray-600 uppercase tracking-wider">{selectedEvent && selectedEvent.price > 0 ? "M-Pesa number" : "Phone Number"}</label>
                     <input
                       required
                       type="tel"
@@ -411,9 +439,17 @@ function TicketsPageContent() {
                     type="submit"
                     disabled={loading}
                     className="bg-red-600 text-white py-3.5 rounded-full font-bold text-sm hover:bg-red-700 transition mt-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                    {loading ? "Reserving..." : "Reserve Free Ticket"}
+                    {loading
+                      ? selectedEvent && selectedEvent.price > 0 ? "Sending M-Pesa prompt..." : "Reserving..."
+                      : selectedEvent && selectedEvent.price > 0
+                        ? `Pay KES ${(selectedEvent.price * quantity).toLocaleString()} with M-Pesa`
+                        : "Reserve Free Ticket"}
                   </button>
                 </form>
+                )}
+                {payTest && selectedEvent && selectedEvent.price > 0 && !paying && (
+                  <p className="text-xs text-gray-500 mt-3">Test mode: payments go to Safaricom&apos;s test system and no real money is taken.</p>
+                )}
               </div>
             )}
           </div>
@@ -441,7 +477,7 @@ function TicketsPageContent() {
                       </div>
                       <div className="flex justify-between pt-3 border-t border-gray-200 mt-1">
                         <span className="text-gray-900 text-sm font-bold">Total</span>
-                        <span className="text-red-600 text-sm font-bold">Free</span>
+                        <span className="text-red-600 text-sm font-bold">{selectedEvent.price > 0 ? `KES ${(selectedEvent.price * quantity).toLocaleString()}` : "Free"}</span>
                       </div>
                     </>
                   ) : (

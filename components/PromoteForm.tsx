@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
-import { FiCheckCircle } from "react-icons/fi";
+import { useCallback, useEffect, useState } from "react";
+import { MpesaWaiting, type PayResult } from "@/components/MpesaWaiting";
+import { FiCheckCircle, FiStar } from "react-icons/fi";
 import { PROMO_PLANS } from "@/lib/featured";
 
 type Option = { id: number; title: string; date: string };
@@ -12,6 +13,37 @@ export function PromoteForm({ events, initialEvent }: { events: Option[]; initia
   });
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState<{ requestId: number; price: number } | null>(null);
+  const [payOn, setPayOn] = useState(false);
+  const [payPhone, setPayPhone] = useState("");
+  const [paying, setPaying] = useState<string | null>(null);
+  const [payBusy, setPayBusy] = useState(false);
+  const [paid, setPaid] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/pay/config").then((r) => r.json()).then((c) => setPayOn(Boolean(c.enabled))).catch(() => {});
+  }, []);
+  const onPaid = useCallback((r: PayResult) => {
+    if (r.status === "paid") {
+      setPaid(true);
+      setPaying(null);
+    }
+  }, []);
+
+  async function pay() {
+    if (!saved) return;
+    setError(null);
+    setPayBusy(true);
+    try {
+      const res = await fetch("/api/promote/pay", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestId: saved.requestId, phone: payPhone }) });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok && j.checkoutId) setPaying(j.checkoutId);
+      else setError(j.error || "Couldn't start the payment.");
+    } catch {
+      setError("No connection. Please try again.");
+    }
+    setPayBusy(false);
+  }
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
@@ -22,6 +54,10 @@ export function PromoteForm({ events, initialEvent }: { events: Option[]; initia
       const res = await fetch("/api/promote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, event_id: Number(f.event_id) || null }) });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) { setError(json.error || "Couldn't send it."); setState("idle"); return; }
+      if (json.requestId) {
+        setSaved({ requestId: json.requestId, price: Number(json.price) || 0 });
+        if (/^\+?[\d\s-]{9,}$/.test(f.contact)) setPayPhone(f.contact);
+      }
       setState("done");
     } catch {
       setError("No connection. Please try again.");
@@ -30,11 +66,43 @@ export function PromoteForm({ events, initialEvent }: { events: Option[]; initia
   }
 
   if (state === "done") {
+    const box = "text-center bg-gray-50 border border-gray-200 rounded-3xl p-8 md:p-10";
+    if (paid) {
+      return (
+        <div className={box}>
+          <FiStar className="w-12 h-12 mx-auto mb-4 text-[#facc15]" aria-hidden="true" />
+          <h3 className="text-2xl font-bold text-gray-900 mb-2">Paid. Thank you!</h3>
+          <p className="text-gray-600 text-sm">
+            {f.event_id ? "Your event is now featured at the top of TicketWave." : "We'll add your event and feature it shortly. We'll contact you on " + f.contact + "."}
+          </p>
+        </div>
+      );
+    }
+    if (paying && saved) {
+      return (
+        <div className={box}>
+          <MpesaWaiting checkoutId={paying} amount={saved.price} phone={payPhone} onDone={onPaid} onRetry={() => setPaying(null)} />
+        </div>
+      );
+    }
     return (
-      <div className="text-center bg-gray-50 border border-gray-200 rounded-3xl p-10">
+      <div className={box}>
         <FiCheckCircle className="w-12 h-12 mx-auto mb-4 text-red-600" aria-hidden="true" />
         <h3 className="text-2xl font-bold text-gray-900 mb-2">Request received</h3>
-        <p className="text-gray-600 text-sm">We&apos;ll contact you on <b>{f.contact}</b> with the M-Pesa payment details. Your event goes to the top as soon as payment is confirmed.</p>
+        {payOn && saved ? (
+          <div className="max-w-sm mx-auto">
+            <p className="text-gray-600 text-sm mb-4">Pay now and {f.event_id ? "your event goes to the top straight away" : "we'll feature it as soon as it's added"}.</p>
+            <label htmlFor="p-pay" className="block text-left text-sm font-semibold text-gray-900 mb-1.5">M-Pesa number</label>
+            <input id="p-pay" type="tel" value={payPhone} onChange={(e) => setPayPhone(e.target.value)} placeholder="0712 345 678" className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 mb-3" />
+            {error && <p className="text-sm text-red-500 mb-3" role="alert">{error}</p>}
+            <button onClick={pay} disabled={payBusy || payPhone.trim().length < 9} className="w-full bg-red-600 text-white font-bold rounded-full py-3 disabled:opacity-50">
+              {payBusy ? "Sending M-Pesa prompt..." : `Pay KSh ${saved.price.toLocaleString()} with M-Pesa`}
+            </button>
+            <p className="text-xs text-gray-500 mt-3">Or we&apos;ll contact you on <b>{f.contact}</b> with other ways to pay.</p>
+          </div>
+        ) : (
+          <p className="text-gray-600 text-sm">We&apos;ll contact you on <b>{f.contact}</b> with the M-Pesa payment details. Your event goes to the top as soon as payment is confirmed.</p>
+        )}
       </div>
     );
   }

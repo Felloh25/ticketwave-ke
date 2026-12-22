@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { settleStalePayments } from "@/lib/payments";
+import { mpesaConfigured } from "@/lib/mpesa";
 
 const MONTHS: Record<string, number> = {
   Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
@@ -88,8 +90,19 @@ export async function GET(request: Request) {
 
     if (deleteError) throw deleteError;
 
+    // M-Pesa prompts nobody came back to: ask Safaricom how they ended.
+    let paymentsSettled = 0;
+    if (mpesaConfigured()) {
+      try {
+        paymentsSettled = await settleStalePayments();
+      } catch (e) {
+        console.error("settling payments failed:", e);
+      }
+    }
+
     return NextResponse.json({
       success: true,
+      paymentsSettled,
       movedToGallery: movedCount,
       failed: failedCount,
       permanentlyDeleted: deletedOld?.length || 0,

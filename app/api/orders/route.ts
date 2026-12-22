@@ -3,6 +3,8 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { sendTicketEmail } from "@/lib/ticket-email";
 import { cleanEventDate, isExternalSource } from "@/lib/event-display";
 import { clientIp, isBot, rateLimited } from "@/lib/guard";
+import { normalizePhone, paymentsAvailable } from "@/lib/mpesa";
+import { startPayment } from "@/lib/payments";
 
 // Creates a booking for a FREE event. Everything that matters (which event,
 // whether it's free, whether it can be booked here) is checked on the server
@@ -72,15 +74,20 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    if (Number(event.price) !== 0) {
+    const price = Number(event.price) || 0;
+    if (price > 0 && !(await paymentsAvailable())) {
       return NextResponse.json(
         { error: "Online ticket sales for paid events are coming soon." },
         { status: 400 }
       );
     }
+    const mpesaPhone = price > 0 ? normalizePhone(phone) : null;
+    if (price > 0 && !mpesaPhone) {
+      return NextResponse.json({ error: "Please enter your M-Pesa number, like 0712 345 678." }, { status: 400 });
+    }
 
     // At most 10 tickets per email for one event, across all bookings.
-    const { data: earlier } = await supabase.from("orders").select("quantity").eq("event_id", event.id).eq("email", email);
+    const { data: earlier } = await supabase.from("orders").select("quantity").eq("event_id", event.id).eq("email", email).neq("payment_status", "failed");
     const already = (earlier || []).reduce((n, o) => n + (Number(o.quantity) || 0), 0);
     if (already + quantity > 10) {
       return NextResponse.json(
@@ -89,22 +96,41 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const total = price * quantity;
     const { data: order, error: insertError } = await supabase.from("orders").insert([{
       event_id: event.id,
       event_title: event.title,
-      ticket_type: "Free",
+      ticket_type: price > 0 ? "Regular" : "Free",
       quantity,
-      total: 0,
+      total,
       name,
       email,
-      phone,
-      payment_method: "free",
-      payment_status: "completed",
+      phone: mpesaPhone || phone,
+      payment_method: price > 0 ? "mpesa" : "free",
+      payment_status: price > 0 ? "pending" : "completed",
     }]).select("id, ticket_code").single();
 
     if (insertError) {
       console.error("Failed to save order:", insertError);
       return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
+    }
+
+    // Paid event: send the M-Pesa prompt. The ticket is emailed only once
+    // Safaricom confirms the payment (see lib/payments.ts).
+    if (price > 0 && mpesaPhone) {
+      const pay = await startPayment({
+        kind: "order",
+        refId: order.id,
+        amount: total,
+        phone: mpesaPhone,
+        reference: `TW${order.id}`,
+        description: "Tickets",
+      });
+      if (!pay.ok) {
+        await supabase.from("orders").update({ payment_status: "failed" }).eq("id", order.id);
+        return NextResponse.json({ error: pay.error }, { status: 502 });
+      }
+      return NextResponse.json({ success: true, paying: true, checkoutId: pay.checkoutId, total });
     }
 
     const emailSent = await sendTicketEmail({

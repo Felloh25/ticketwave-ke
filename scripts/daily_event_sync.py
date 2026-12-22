@@ -27,8 +27,21 @@ MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash-lite-00
 # Gemini helpers
 # ---------------------------------------------------------------------------
 
+# The free plan allows about 15 calls a minute; spacing calls ~4.5s apart
+# stays under it instead of hitting the limit and waiting 15s each time.
+_last_call = [0.0]
+
+
+def _pace() -> None:
+    gap = time.monotonic() - _last_call[0]
+    if gap < 4.5:
+        time.sleep(4.5 - gap)
+    _last_call[0] = time.monotonic()
+
+
 def generate(prompt: str) -> str:
     for model_id in MODELS:
+        _pace()
         try:
             response = client.models.generate_content(
                 model=model_id,
@@ -41,6 +54,9 @@ def generate(prompt: str) -> str:
             if "429" in msg or "quota" in msg.lower():
                 match = re.search(r"retry_delay\s*\{\s*seconds:\s*(\d+)", msg)
                 wait = int(match.group(1)) + 2 if match else 15
+                if re.search(r"per ?day|PerDay|daily", msg, re.I):
+                    print(f"  Daily allowance used up on {model_id}, trying next model")
+                    continue
                 print(f"  Quota hit on {model_id}, waiting {wait}s...")
                 time.sleep(wait)
                 continue
@@ -52,7 +68,9 @@ def generate(prompt: str) -> str:
 
 
 # Search-grounded models (grounding only available on flash variants)
-SEARCH_MODELS = ["gemini-2.0-flash-001", "gemini-2.5-flash"]
+# flash-lite first: it has the biggest free allowance. (gemini-2.0-flash is
+# retired, so it is no longer tried.)
+SEARCH_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash"]
 
 _SEARCH_EXHAUSTED = False
 
@@ -65,6 +83,7 @@ def generate_with_search(prompt: str) -> tuple[str, list[str]]:
     if _SEARCH_EXHAUSTED:
         raise RuntimeError("All search models quota exceeded.")
     for model_id in SEARCH_MODELS:
+        _pace()
         try:
             response = client.models.generate_content(
                 model=model_id,
@@ -85,11 +104,33 @@ def generate_with_search(prompt: str) -> tuple[str, list[str]]:
         except Exception as e:
             msg = str(e)
             if "429" in msg or "quota" in msg.lower():
-                match = re.search(r"retry_delay\s*\{\s*seconds:\s*(\d+)", msg)
+                # A used-up DAILY allowance won't come back by waiting.
+                if re.search(r"per ?day|PerDay|daily", msg, re.I):
+                    print(f"  Search daily allowance used up on {model_id}: {msg[:160]}")
+                    continue
+                match = re.search(r"retry_delay\s*\{\s*seconds:\s*(\d+)", msg) or re.search(r"retry in (\d+)", msg, re.I)
                 wait = int(match.group(1)) + 2 if match else 15
-                print(f"  Search quota hit on {model_id}, waiting {wait}s...")
+                print(f"  Search per-minute limit on {model_id}, waiting {wait}s: {msg[:120]}")
                 time.sleep(wait)
-                continue
+                try:
+                    response = client.models.generate_content(
+                        model=model_id,
+                        contents=prompt,
+                        config=types.GenerateContentConfig(
+                            temperature=0.1,
+                            tools=[types.Tool(google_search=types.GoogleSearch())],
+                        ),
+                    )
+                    urls = []
+                    try:
+                        chunks = response.candidates[0].grounding_metadata.grounding_chunks
+                        urls = [c.web.uri for c in chunks if c.web and c.web.uri]
+                    except Exception:
+                        pass
+                    return response.text, urls
+                except Exception as e2:
+                    print(f"  Still limited on {model_id}: {str(e2)[:120]}")
+                    continue
             if "billing" in msg.lower() or "not enabled" in msg.lower():
                 print(f"  Search grounding requires billing — skipping")
                 raise RuntimeError("billing_required")

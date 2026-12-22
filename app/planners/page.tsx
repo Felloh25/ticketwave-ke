@@ -1,7 +1,6 @@
 "use client";
 import { FiCamera, FiCheckCircle, FiMessageCircle, FiSpeaker, FiTag, FiTrendingUp } from "react-icons/fi";
 import { useState } from "react";
-import { supabase } from "@/lib/supabase";
 
 const benefits = [
   {
@@ -128,19 +127,15 @@ export default function PlannersPage() {
     let imageUrl = "";
 
     if (imageFile) {
-      const fileExt = imageFile.name.split(".").pop();
-      const filePath = `${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from("event-images")
-        .upload(filePath, imageFile);
-
-      if (uploadError) {
-        console.error("Error uploading image:", uploadError);
+      try {
+        const fd = new FormData();
+        fd.append("poster", imageFile);
+        const up = await fetch("/api/planners/poster", { method: "POST", body: fd });
+        const j = await up.json().catch(() => ({}));
+        if (up.ok && j.image_url) imageUrl = j.image_url;
+        else alert((j.error || "We couldn't upload your image.") + " You can still submit without it.");
+      } catch {
         alert("We couldn't upload your image. You can still submit without it, or try a different file.");
-      } else {
-        const { data } = supabase.storage.from("event-images").getPublicUrl(filePath);
-        imageUrl = data.publicUrl;
       }
     }
 

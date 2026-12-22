@@ -71,18 +71,18 @@ export function HomeClient({ initialEvents, places }: { initialEvents: HomeEvent
     <div className="flex flex-col bg-white">
 
       {/* HERO SECTION */}
-      <section className="relative min-h-[90vh] flex flex-col items-center justify-center text-center px-6 overflow-hidden border-b border-gray-200">
+      <section className="relative py-12 md:py-0 md:min-h-[75vh] flex flex-col items-center justify-center text-center px-6 overflow-hidden border-b border-gray-200">
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute top-1/2 left-1/4 w-[300px] h-[300px] bg-green-600/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10">
-          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-red-600 border border-red-600/30 bg-red-600/10 px-4 py-1.5 rounded-full mb-8">
+          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-red-600 border border-red-600/30 bg-red-600/10 px-4 py-1.5 rounded-full mb-5 md:mb-8">
             Kenya&apos;s growing events platform
           </span>
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tight max-w-4xl leading-tight mb-6 text-gray-900">
+          <h1 className="text-4xl md:text-7xl font-bold tracking-tight max-w-4xl leading-tight mb-4 md:mb-6 text-gray-900">
             Discover Events.<br />
             <span className="text-red-600">Create Memories.</span>
           </h1>
-          <p className="text-lg text-gray-600 max-w-xl mx-auto mb-10 leading-relaxed">
+          <p className="text-base md:text-lg text-gray-600 max-w-xl mx-auto mb-6 md:mb-10 leading-relaxed">
             Concerts, family days, hackathons, food festivals and more —
             discover events near you, for every age and every mood.
           </p>
@@ -104,10 +104,53 @@ export function HomeClient({ initialEvents, places }: { initialEvents: HomeEvent
               </Link>
             )}
           </div>
-          <div className="flex flex-wrap gap-6 justify-center mt-12 text-xs text-gray-500 font-medium">
+          <div className="hidden sm:flex flex-wrap gap-6 justify-center mt-12 text-xs text-gray-500 font-medium">
             <span className="flex items-center gap-1"><span className="text-red-600">✓</span> Free to browse</span>
             <span className="flex items-center gap-1"><span className="text-red-600">✓</span> Free event reservations</span>
             <span className="flex items-center gap-1"><span className="text-red-600">✓</span> New events daily</span>
+          </div>
+        </div>
+      </section>
+
+      {/* UPCOMING EVENTS SECTION */}
+      <section className="px-4 sm:px-6 py-8 md:py-16 w-full border-b border-gray-200">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-end justify-between mb-6 md:mb-10">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-1">Upcoming Events</h2>
+              <p className="text-gray-500 text-sm">Don&apos;t miss out on these experiences</p>
+            </div>
+            <Link href="/events" className="text-sm font-medium text-red-600 hover:text-red-700 transition">
+              View all →
+            </Link>
+          </div>
+
+          {loading && (
+            <div className="text-center py-24">
+              <div className="w-8 h-8 border-2 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+              <p className="text-gray-500 text-sm">Loading events...</p>
+            </div>
+          )}
+
+          {!loading && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {events.map((event) => (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  liked={liked.has(String(event.id))}
+                  likes={stats[String(event.id)]?.likes || 0}
+                  going={stats[String(event.id)]?.going || 0}
+                  onToggleLike={() => toggleLike(event.id)}
+                />
+              ))}
+            </div>
+          )}
+
+          <div className="text-center mt-12">
+            <Link href="/events" className="border border-red-600/50 text-red-600 px-8 py-3 rounded-full text-sm font-semibold hover:bg-red-600 hover:text-white transition">
+              View All Events
+            </Link>
           </div>
         </div>
       </section>
@@ -170,49 +213,6 @@ export function HomeClient({ initialEvents, places }: { initialEvents: HomeEvent
           </div>
           <span className="relative inline-block mt-6 bg-[#fff] text-[#111] font-bold text-sm px-5 py-2.5 rounded-full group-hover:scale-105 transition">Browse clubs →</span>
         </Link>
-      </section>
-
-      {/* UPCOMING EVENTS SECTION */}
-      <section className="px-6 py-20 w-full border-b border-gray-200">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-end justify-between mb-10">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-1">Upcoming Events</h2>
-              <p className="text-gray-500 text-sm">Don&apos;t miss out on these experiences</p>
-            </div>
-            <Link href="/events" className="text-sm font-medium text-red-600 hover:text-red-700 transition">
-              View all →
-            </Link>
-          </div>
-
-          {loading && (
-            <div className="text-center py-24">
-              <div className="w-8 h-8 border-2 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-              <p className="text-gray-500 text-sm">Loading events...</p>
-            </div>
-          )}
-
-          {!loading && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {events.map((event) => (
-                <EventCard
-                  key={event.id}
-                  event={event}
-                  liked={liked.has(String(event.id))}
-                  likes={stats[String(event.id)]?.likes || 0}
-                  going={stats[String(event.id)]?.going || 0}
-                  onToggleLike={() => toggleLike(event.id)}
-                />
-              ))}
-            </div>
-          )}
-
-          <div className="text-center mt-12">
-            <Link href="/events" className="border border-red-600/50 text-red-600 px-8 py-3 rounded-full text-sm font-semibold hover:bg-red-600 hover:text-white transition">
-              View All Events
-            </Link>
-          </div>
-        </div>
       </section>
 
       {/* HOW IT WORKS SECTION */}
